@@ -1,0 +1,124 @@
+# Redesign der Fahrzeugoberfläche: Plan (Phase 0)
+
+Stand: 24.12.2026 · Ausgangsversion 0.3.35 (95) · Zielgerät: Leapmotor C10, 1920x882
+Mockups (privat): https://claude.ai/artifact/CejSknw2xSXJihhh9d72qS
+
+Pfade ohne Angabe liegen in `app/src/main/java/com/headqlink/link/`.
+
+## 1. Entscheidungen
+
+| Thema | Entscheidung | Grund |
+|---|---|---|
+| Karte | Google Maps aus Android Auto (AA) als feste Hauptfläche | Eigene Google-Karte im Fahrzeugsystem ist laut Google-Bedingungen nicht erlaubt (Abschnitt 3) |
+| Navigation | Sechs Symbole in einer Reihe unten in der linken Spalte statt Leiste über die ganze Breite | AA nutzt immer die volle Höhe: `CarUi.Listener.onAaRegion(x, w)` kennt nur x und Breite. Eine Leiste darunter bräuchte Änderungen am Videocode |
+| Breite | Spalte 520 px, AA fest 1400 px (73 %) | Jede Änderung der AA-Breite startet AA sichtbar neu (Kommentar in `CarUi.applyLayout`) |
+| Panels | Liegen rechts über der Karte (880x834), AA läuft weiter, die Abbiegehinweise links bleiben frei | `onFloatRects` und `GlFrameRelay.drawFloat` zeichnen heute schon Karten über AA |
+| Eckenradius der Panels | 24 px | `GlFrameRelay.FLOAT_RADIUS` ist fest 24 |
+| Vollbild (Fahranalyse, Web, TV, Spiele) | Eigener Bildschirm über der Kartenfläche, nur im Stand | Bestehender Weg über `CarScreen` |
+| Alte Oberfläche | Bleibt per Einstellung wählbar | Rückweg im Auto ohne neue APK |
+
+### Gestaltung
+
+Vorlage ist die Tesla-Beschreibung aus [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/tesla). Sie beschreibt die Website, nicht das Fahrzeug. Übernommen sind die Prinzipien; Grössen und Abstände sind für das Auto neu festgelegt. Keine Logos, Schriften, Symbole oder Bilder von Tesla.
+
+- Das eigene C10 ist das einzige Bild in der Spalte. Quelle ist das vorhandene Modell `assets/c10.glb` (CC BY 4.0, Nachweis in `NOTICE`), als fertig gerendertes Bild in Wagenfarbe. Keine erfundene Umgebungserkennung.
+- Keine Kacheln, Schatten, Verläufe, Pillen und farbigen Symbolkästen. Gliederung durch Abstand und Haarlinien.
+- Zwei Schriftstärken (400, 500). Schrift Hanken Grotesk (SIL OFL) statt Roboto, als Datei in der App.
+- Eine Akzentfarbe: `#2B63D9` am Tag; nachts `#3A6BE0` für Flächen und `#8FB3FF` für Symbole. Grün und Rot nur für Annehmen und Ablehnen, Bernstein nur für Warnungen.
+- Tasten 8 px Radius, mindestens 80 px hoch. Kein Ripple; gedrückt wird die Fläche dunkler.
+- Symbole: Phosphor Icons (MIT) als Vektorgrafiken.
+
+| | Tag | Nacht |
+|---|---|---|
+| Spalte | `#FFFFFF` | `#131517` |
+| Panel | `#FFFFFF` | `#282C31` |
+| Taste | `#EFF1F3` | `#3A4047` |
+| Text | `#16191D` | `#F2F3F5` |
+| Nebentext | `#5A5F66` | `#B0B6BE` |
+| Linie | `#E4E6E9` | `#40464E` |
+
+## 2. Wo jede heutige Funktion hinkommt
+
+| Heute | Neu | Während der Fahrt |
+|---|---|---|
+| Android Auto | Karte | ja |
+| Auto › Route (Ziel, Ladeplan, Filter, Ladestationen in der Nähe, Stopp ändern/hinzufügen, Ad-hoc-Preise, Höhenprofil, Wetter, Laden live) | Ladestopp-Karte in der Spalte und Panel „Route“; Filter und Profil als Unterseiten | Übersicht und Sprache; Filter nur im Stand |
+| Auto › Fahren (Manöver, Fahrspuren, Tempo, Limit, Steigung) | Tempo und Limit in der Spalte, Manöver in Google Maps; Detailansicht unter Apps › Instrumente | ja |
+| Auto › Fahrten (Verlauf, Karte, Geist, Rekorde) | Apps › Fahrten, auch über Fahranalyse › Alle Fahrten | laufende Fahrt ja, Verlauf im Stand |
+| Auto › Instrumente (Tacho, G-Kräfte, Sanftheit, Stoppuhr) | Apps › Instrumente | ja |
+| Auto › Effizienz | Leistungsbalken in der Spalte und Auto › Fahranalyse | nur ein kurzer Tipp |
+| Auto › Status (Reifen, Türen, 3D-Modell, km) | Auto | ja, 3D-Modell im Stand |
+| Auto › Bedienung (Leapmotor Mate) und `CarCommand` | Auto, Tasten unten | ja, Entriegeln mit Bestätigung |
+| Radio, Meine Musik, Mini-Radio | Medien | ja |
+| Reiseführer | Apps | ja |
+| Home Assistant, angeheftete Tasten | Apps, angeheftete Tasten zuoberst | ja, Schlösser mit Bestätigung |
+| Begleiter (Claude) | Assistent | ja |
+| Fotos, Videos, Web, TV, Karaoke, Spiele samt Konsolen und Aquarium | Apps | nein |
+| Einstellungen im Auto | Apps | nein |
+| Bildschirm teilen, Seiten tauschen | Entfallen als Tasten: Panels über der Karte ersetzen sie. In der alten Oberfläche weiter vorhanden | – |
+| Seitenleiste: Farbe, Seite, Reihenfolge, automatisch ausblenden | Seite wählbar (links/rechts); Farbe folgt Tag/Nacht; Reihenfolge gilt für Apps | nein |
+| Wetter, Handy-Akku in der Leiste | Panel „Auto“ | ja |
+| Warnkarten (Ladeplan, Akku vorheizen, Laden fertig), Sprachansagen | Karte über der Karte, wie der Anruf | ja |
+| Bild-Marker (VideoHud), Kabelhinweis, Nachladen der Verbindung | Unverändert | – |
+| Handy-App, Widget, Monatsbericht, günstiges Laden | Unverändert, nicht Teil des Umbaus | – |
+
+**Zu bestätigen:** Mit „Bildschirm teilen“ fallen Web, Video und TV neben der Karte in der neuen Oberfläche weg.
+
+## 3. Karte: geprüfte Optionen
+
+**A – Google Maps in Android Auto (gewählt).** Verkehr, Sprache, Offline-Karten und Konto sind schon da, ohne Zusatzkosten. Unsere App liest Restweg und Ankunft weiter über `MapsNavListener`.
+Grenze: Aussehen und Bedienung der Karte bestimmt Google.
+
+**B – Google Maps SDK in eigener Fläche (verworfen).**
+- Die [Google-Bedingungen](https://cloud.google.com/maps-platform/terms) verbieten in 3.2.3(f) die Nutzung „in connection with any Customer Application or device embedded in a vehicle“. Es gibt Ausnahmen in den Service Specific Terms, aber keine gefundene, die diesen Fall klar abdeckt. Die [EWR-Fassung](https://cloud.google.com/terms/maps-platform/eea) weicht ab, nennt die Schweiz aber nicht als erfasst. Das ist keine Rechtsberatung.
+- 3.2.3(e) verbietet die Nutzung zusammen mit einer Nicht-Google-Karte. Die App zeigt OSM-Karten.
+- Ein SurfaceView bleibt bei ausgeschaltetem Handy schwarz (`PhoneOffRenderer`). Ob das SDK hier betroffen ist, sagen die gelesenen Google-Seiten nicht; es wurde nicht getestet.
+- Dazu kämen API-Kosten und eine offene Lizenzfrage mit der AGPL-3.0.
+
+## 4. Telefon: geprüfte Wege
+
+| Weg | Was er bringt | Nachteil |
+|---|---|---|
+| **1. Benachrichtigungszugriff (empfohlen)** | Name des Anrufers sowie Annehmen, Ablehnen und Auflegen über die Tasten der Anruf-Benachrichtigung. Der Zugriff ist für Google Maps schon vorgesehen | Hängt von der Telefon-App ab; Stumm nur, wenn sie die Taste anbietet |
+| 2. `TelecomManager` | `acceptRingingCall`/`endCall` mit `ANSWER_PHONE_CALLS`; Anrufen mit `CALL_PHONE` | Annehmen und Auflegen sind seit API 29 veraltet; als Reserve für Weg 1 |
+| 3. Standard-Telefon-App | Volle Kontrolle samt Stumm | Qonecta+ müsste die Telefon-App des Handys ganz ersetzen |
+| 4. Companion mit `MANAGE_ONGOING_CALLS` | `InCallService` ohne Standard-App | Berechtigung ist `signature|appop` und für Wearables beschrieben; mit einem Auto unbelegt |
+
+Quellen: [InCallService](https://developer.android.com/reference/android/telecom/InCallService), [TelecomManager](https://developer.android.com/reference/android/telecom/TelecomManager), [Berechtigungen](https://developer.android.com/reference/android/Manifest.permission).
+
+Neue Berechtigungen für Weg 1 mit Reserve 2: `ANSWER_PHONE_CALLS`, `CALL_PHONE`, `READ_CONTACTS` (Favoriten), `READ_CALL_LOG` (letzte Anrufe). Jede wird erst beim ersten Gebrauch erfragt; ohne sie fehlt nur der jeweilige Teil.
+
+**Risiko:** Android Auto kann selbst eine Anrufkarte zeigen. Unsere darf nicht doppelt erscheinen. Das lässt sich nur am Gerät klären.
+
+## 5. Regeln für die Umsetzung
+
+- Fahrzustand: `CarSensors.movingWithin()` reicht allein nicht, denn ohne GPS darf die App nicht „steht“ annehmen. Neue reine Funktion mit Test: steht nur bei frischem Tempo unter 1 km/h, sonst „fährt“.
+- Farben nur über `CarTheme`; Werte aus Abschnitt 1. Keine Verläufe (`CarStyle.accent` entfällt in der neuen Oberfläche).
+- Texte in allen 9 von `TranslationsTest` geprüften Verzeichnissen.
+- Andere Bildschirmgrössen (T03, 1024 px): bleiben bei der alten Oberfläche.
+- Handynamen, Nummern, Orte und Gesprächstexte nie ins Log.
+
+## 6. Phasen
+
+1. Designsystem, Spalte, Panels, Apps, Fahrzustand, Umschalter alt/neu
+2. Route
+3. Telefon
+4. Assistent mit Aktionen (Tool-Use), Bestätigung vor Anruf und Fahrzeugbefehl
+5. Fahranalyse
+
+## 7. Ausgangsstand (24.12.2026)
+
+`:qdcore:test :qdsim:test :app:testGithubDebugUnitTest :app:assembleGithubDebug`: BUILD SUCCESSFUL.
+
+| Modul | Tests | Fehler | Übersprungen |
+|---|---|---|---|
+| qdcore | 169 | 0 | 0 |
+| qdsim | 9 | 0 | 0 |
+| app | 4233 | 0 | 18 |
+
+## 8. Nur im Auto oder am Handy prüfbar
+
+- Bleibt AA bei 1400 px Breite in der normalen Kartenansicht (Mindestbreite laut Code rund 1014 px)?
+- Reagieren Panels über AA auf Berührungen, und bleibt AA darunter flüssig?
+- Erscheinen Anrufkarten doppelt?
+- Lesbarkeit bei Sonne und Nacht
