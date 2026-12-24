@@ -183,6 +183,52 @@ class CarUiLookTest {
         assertEquals(View.GONE, all(field<View>("root"), CarKeyboard::class.java).single().visibility)
     }
 
+    private fun call(rings: Boolean) = CallFeed.Call().apply { key = "k"; name = "Anna"; ringing = rings }
+
+    @Test fun aCallShowsItsCardOverTheMapAndLeavesWithIt() {
+        val u = start(Look.CALM)
+        assertFalse(u.floatHit(1800f, 100f))
+        CallFeed.setForTest(call(true))
+        settle()
+        assertTrue(u.floatHit(1800f, 100f))
+        assertFalse(u.floatHit(1100f, 100f))
+        button(R.string.hql_ph_answer).performClick()
+        // Ohne Taste der Telefon-App sagt die Karte, dass es nur am Handy geht.
+        assertTrue(all(field<View>("root"), android.widget.TextView::class.java).any { it.text == Str.get(R.string.hql_ph_on_phone) })
+        // Klingeln auch über einem Panel, das Gespräch nur über der Karte.
+        open("radio")
+        assertNotNull(field<View?>("callCard"))
+        CallFeed.setForTest(call(false))
+        settle()
+        assertNull(field<View?>("callCard"))
+        open("aa")
+        assertNotNull(field<View?>("callCard"))
+        button(R.string.hql_ph_hangup)
+        CallFeed.setForTest(null)
+        settle()
+        assertNull(field<View?>("callCard"))
+        assertFalse(u.floatHit(1800f, 100f))
+    }
+
+    @Test fun thePhonePanelReplacesTheCard() {
+        start(Look.TILES)
+        CallFeed.setForTest(call(true))
+        settle()
+        open("phone")
+        assertNull(field<View?>("callCard"))
+        button(R.string.hql_ph_decline)
+        CallFeed.setForTest(null)
+        open("aa")
+    }
+
+    @Test fun theClassicStyleKeepsCallsToAndroidAuto() {
+        start(Look.CLASSIC)
+        CallFeed.setForTest(call(true))
+        settle()
+        assertNull(field<View?>("callCard"))
+        CallFeed.setForTest(null)
+    }
+
     @Test fun theRoutePanelBecomesTheRouteTabInTheClassicStyle() {
         start(Look.CALM)
         open("route")

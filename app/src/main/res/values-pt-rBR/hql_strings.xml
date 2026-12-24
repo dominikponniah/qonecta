@@ -894,7 +894,7 @@
     <string name="hql_maps_listener_label">Qonecta+: rota do Google Maps</string>
     <string name="hql_maps_read">Ler a rota do Google Maps</string>
     <string name="hql_maps_read_on">Ler a rota do Google Maps ✓</string>
-    <string name="hql_maps_read_help">Ative o Qonecta+: ele lê a notificação de navegação do Google Maps (km da rota e hora de chegada) para o plano seguir a mesma rota. Só lê a do Google Maps.</string>
+    <string name="hql_maps_read_help">Ative o Qonecta+: ele lê a notificação de navegação do Google Maps (km da rota e hora de chegada) para o plano seguir a mesma rota. Não lê outras, exceto chamadas se você ativar “Telefone no carro”.</string>
     <string name="hql_tab_connection">Conexão</string>
     <string name="hql_tab_home">Casa</string>
     <string name="hql_ins_car">Seu carro agora</string>

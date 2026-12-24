@@ -1500,6 +1500,9 @@ final class CarUi {
             infoRect = null;
             edgeTabRect = null;
             sheetRect = null;
+            callRect = null;
+            callCard = null;
+            CallFeed.removeListener(callChange);
             pushRects();
             if (RoutePlanner.chargeAlerts == chargeAlert) RoutePlanner.chargeAlerts = null;
             if (RoutePlanner.destGuesses == destGuess) RoutePlanner.destGuesses = null;
@@ -1826,12 +1829,16 @@ final class CarUi {
         floatCard.setVisibility(View.GONE);
         root.addView(floatCard, new FrameLayout.LayoutParams(FloatCard.W, FloatCard.H, Gravity.TOP | Gravity.LEFT));
         root.addView(buildEdgeTab(c), new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.LEFT));
+        callCard = null;
+        callRect = null;
+        CallFeed.setListener(callChange);
+        main.post(this::refreshCall);
         return root;
     }
 
     /** ¿Cae (x, y) en la tarjeta flotante? Hilo del coche: sus toques van a nuestra interfaz, no a AA. */
     boolean floatHit(float x, float y) {
-        return inside(panelRect, x, y) || inside(sheetRect, x, y) || inside(edgeTabRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
+        return inside(panelRect, x, y) || inside(sheetRect, x, y) || inside(callRect, x, y) || inside(edgeTabRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
     }
 
     private static boolean inside(int[] r, float x, float y) {
@@ -1861,7 +1868,7 @@ final class CarUi {
     /** Manda al relay los trozos que hay ahora (si han cambiado). */
     private void pushRects() {
         java.util.List<int[]> l = new java.util.ArrayList<>();
-        for (int[] r : new int[][]{panelRect, sheetRect, edgeTabRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
+        for (int[] r : new int[][]{panelRect, sheetRect, callRect, edgeTabRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
         int[][] now = l.isEmpty() ? null : l.toArray(new int[0][]);
         if (java.util.Arrays.deepEquals(now, sentRects)) return;
         sentRects = now;
@@ -2588,6 +2595,55 @@ final class CarUi {
         return Math.min("car".equals(name) ? Look.SHEET_WIDE : Look.SHEET_W, width - Look.COLUMN_W - 2 * Look.SHEET_MARGIN);
     }
 
+    /** Karte eines Anrufs über Android Auto und die Fläche, die das Relay dafür zeichnet. */
+    private CallView callCard;
+    private String callShown = "";
+    private volatile int[] callRect;
+    private final Runnable callChange = () -> main.post(this::refreshCall);
+
+    /**
+     * Klingelt es, steht die Karte immer oben rechts, auch über einem Panel; während des Gesprächs nur über der freien
+     * Karte. Im Panel «Telefon» braucht es sie nicht. Nur in der neuen Oberfläche.
+     */
+    private void refreshCall() {
+        if (root == null) return;
+        CallFeed.recheck(ctx);
+        CallFeed.Call call = columnUi() ? CallFeed.current() : null;
+        if ("phone".equals(sheetName) || (call != null && !call.ringing && (sheetName != null || !aaShown))) call = null;
+        if (call == null) {
+            if (callCard == null) return;
+            root.removeView(callCard);
+            callCard = null;
+            callRect = null;
+            pushRects();
+            return;
+        }
+        String id = CallView.id(call);
+        if (callCard != null && id.equals(callShown)) {
+            callCard.tick();
+            return;
+        }
+        if (callCard != null) root.removeView(callCard);
+        callShown = id;
+        CallView card = new CallView(root.getContext(), call, true);
+        callCard = card;
+        // Rand statt Schatten: die Karte liegt auch auf Panels derselben Farbe.
+        card.setBackground(CarKit.outlined(CarTheme.colors().sheet, CarTheme.colors().line, 24));
+        card.setClickable(true);
+        card.measure(View.MeasureSpec.makeMeasureSpec(CallView.CARD_W, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+        int h = card.getMeasuredHeight();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(CallView.CARD_W, h, Gravity.TOP | Gravity.LEFT);
+        lp.leftMargin = aaRegX + aaRegW - CallView.CARD_W - Look.SHEET_MARGIN;
+        lp.topMargin = Look.SHEET_MARGIN;
+        root.addView(card, lp);
+        // Erst zeichnen, dann melden (wie openSheet).
+        main.postDelayed(() -> {
+            if (callCard != card) return;
+            callRect = new int[]{lp.leftMargin, lp.topMargin, CallView.CARD_W, h};
+            pushRects();
+        }, FLOAT_DRAW_MS);
+    }
+
     private void openSheet(String wanted) {
         String name = wanted;
         if (root == null || content == null) return;
@@ -2670,6 +2726,7 @@ final class CarUi {
             pushRects();
         }, FLOAT_DRAW_MS);
         L.i("CarUi: Panel " + name);
+        refreshCall();
     }
 
     private void closeSheet() {
@@ -2686,6 +2743,7 @@ final class CarUi {
         sheet = null;
         sheetBody = null;
         markNav();
+        refreshCall();
     }
 
     private final CarScreen.Host sheetHost = new CarScreen.Host() {
@@ -2763,6 +2821,7 @@ final class CarUi {
                 if (now && DriveState.parkedOnly(screenName) && !aaShown) open("aa");
                 else if ("apps".equals(sheetName)) openSheet("apps");
             }
+            refreshCall();
             main.postDelayed(this, 1000);
         }
     };

@@ -949,6 +949,15 @@ final class Config {
         return sp.getBoolean(DGT_TRAFFIC, true);
     }
 
+    /** «Telefon im Auto»: Anrufe aus den Benachrichtigungen zeigen. Aus, bis der Nutzer es einschaltet. */
+    boolean carPhone() {
+        return sp.getBoolean("car_phone", false);
+    }
+
+    void setCarPhone(boolean on) {
+        sp.edit().putBoolean("car_phone", on).apply();
+    }
+
     /** Avisar por voz si el plan de carga cambia durante el viaje. */
     boolean planVoice() {
         return sp.getBoolean("plan_voice", true);

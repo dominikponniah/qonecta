@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Sin datos actuales de la batería.</string>
     <string name="hql_col_parked">Con el coche parado</string>
     <string name="hql_col_parked_wait">Disponible cuando el coche esté parado</string>
-    <string name="hql_col_phone_note">Ahora las llamadas van por Android Auto. Aquí estará la gestión de llamadas propia.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Decir destino</string>
     <string name="hql_rt_type">Escribir</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Servicio no disponible ahora, se reintentará</string>
     <string name="hql_ch_none">Sin avisos de tráfico en el resto de la ruta.</string>
     <string name="hql_ch_source">Fuente de datos: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Desconocido</string>
+    <string name="hql_ph_incoming">Llamada entrante</string>
+    <string name="hql_ph_active">En llamada</string>
+    <string name="hql_ph_hangup">Colgar</string>
+    <string name="hql_ph_decline">Rechazar</string>
+    <string name="hql_ph_answer">Contestar</string>
+    <string name="hql_ph_on_phone">Solo se puede en el móvil</string>
+    <string name="hql_ph_say">Di un contacto o número</string>
+    <string name="hql_ph_off">Activa en el móvil, en Ajustes, «Teléfono en el coche». Aquí verás entonces las llamadas, los favoritos y las últimas llamadas.</string>
+    <string name="hql_ph_favs">Favoritos</string>
+    <string name="hql_ph_no_favs">Marca contactos con la estrella en el móvil y aparecerán aquí.</string>
+    <string name="hql_ph_no_contacts">Los contactos no están permitidos: en el móvil, Ajustes › «Teléfono en el coche».</string>
+    <string name="hql_ph_recent">Últimas llamadas</string>
+    <string name="hql_ph_missed">Perdida</string>
+    <string name="hql_ph_fillers">llama|llamar|a|por|favor</string>
+    <string name="hql_ph_not_found">«%1$s» no está en tus contactos.</string>
+    <string name="hql_ph_calling">Llamando a %1$s</string>
+    <string name="hql_ph_emergency">Marca los números de emergencia en el propio móvil.</string>
+    <string name="hql_ph_no_dial">No está permitido llamar: en el móvil, Ajustes › «Teléfono en el coche».</string>
+    <string name="hql_ph_set">Teléfono en el coche</string>
+    <string name="hql_ph_set_sum">Desactivado. Muestra llamadas, favoritos y últimas llamadas en la pantalla del coche.</string>
+    <string name="hql_ph_set_on">Activado</string>
+    <string name="hql_ph_set_partly">Activado, pero faltan permisos</string>
+    <string name="hql_ph_set_no_access">Activado, pero sin acceso a notificaciones no aparecen las llamadas</string>
+    <string name="hql_ph_set_text">Vale para los diseños nuevos del coche. Los nombres y números se quedan en el móvil: Qonecta+ no los guarda, no los envía ni los escribe en el registro. Solo llama cuando tocas un contacto. Los nombres que dices los reconoce el servicio de voz del móvil, según su configuración por internet.</string>
+    <string name="hql_ph_switch">Mostrar llamadas en el coche</string>
+    <string name="hql_ph_access">Permitir acceso a notificaciones</string>
+    <string name="hql_ph_perms">Permitir contactos y llamadas</string>
+    <string name="hql_ph_done">hecho</string>
 </resources>

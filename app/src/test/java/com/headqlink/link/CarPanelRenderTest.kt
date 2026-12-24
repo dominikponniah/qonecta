@@ -111,10 +111,31 @@ class CarPanelRenderTest {
                     cfg.setRecentPlaces(PlaceSearch.remember(PlaceSearch.remember("", pl("Hallenbad", "Uferstrasse 12, Beispielstadt", 37.3, -5.2)),
                         pl("Bahnhof Beispielstadt", "Bahnhofplatz 1, Beispielstadt", 37.4, -5.9)))
                 }
+                // «phone», «phone@anruf», «aa@klingelt», «aa@anruf»: erfundene Kontakte und Anrufe.
+                CallFeed.setForTest(null)
+                PhoneSheet.preview = null
+                if (name.startsWith("phone") && name != "phone@aus") {
+                    fun en(n: String, nr: String, id: Long, min: Int = 0) = PhoneBook.Entry().apply {
+                        this.name = n; number = nr; contact = id; star = true; atMs = System.currentTimeMillis() - min * 60_000L
+                    }
+                    PhoneSheet.preview = listOf(listOf(en("Anna Muster", "1", 1), en("Zuhause", "2", 2), en("Beat Beispiel", "3", 3), en("Garage Musterhausen AG", "4", 4)),
+                        listOf(en("Anna Muster", "1", 1, 12).apply { missed = true }, en("Beat Beispiel", "3", 3, 95), en("044 000 00 00", "5", 5, 1500).apply { outgoing = true }))
+                }
+                val rings = name.endsWith("@klingelt")
+                if (rings || name.endsWith("@anruf")) CallFeed.setForTest(CallFeed.Call().apply {
+                    this.name = "Anna Muster"; ringing = rings
+                    if (!ringing) sinceMs = System.currentTimeMillis() - 187_000
+                    if (!ringing) { extras.add(CallFeed.Extra("Stumm", null)); extras.add(CallFeed.Extra("Lautsprecher", null)) }
+                })
                 // «route@sin_ruta»: mit einem Zustand der Demo (DemoMode.applyState).
-                if ('@' in name) DemoMode.applyState(name.substringAfter('@'))
+                if ('@' in name && name.substringAfter('@') !in listOf("klingelt", "anruf", "aus", "gefunden")) DemoMode.applyState(name.substringAfter('@'))
                 ui.showForPreview(name.substringBefore('@').substringBefore("-panel"))
                 idle(1800)
+                if (name == "phone@gefunden") {
+                    val sheet = CarUi::class.java.getDeclaredField("sheetScreen").apply { isAccessible = true }.get(ui)
+                    PhoneSheet::class.java.getDeclaredMethod("find", String::class.java).apply { isAccessible = true }.invoke(sheet, "Rufe Anna an")
+                    idle(500)
+                }
                 // «route@verkehr»: zwei erfundene Meldungen vor dem Auto.
                 if (name.endsWith("@verkehr")) {
                     val p = RoutePlanner.start(act).plan()!!

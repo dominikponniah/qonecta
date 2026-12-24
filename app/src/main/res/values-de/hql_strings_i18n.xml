@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Keine aktuellen Akkudaten.</string>
     <string name="hql_col_parked">Im Stand</string>
     <string name="hql_col_parked_wait">Verfügbar, sobald du stehst</string>
-    <string name="hql_col_phone_note">Anrufe laufen im Moment über Android Auto. Hier entsteht die eigene Anrufverwaltung.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Ziel sagen</string>
     <string name="hql_rt_type">Eintippen</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Dienst zurzeit nicht erreichbar, wird erneut versucht</string>
     <string name="hql_ch_none">Keine Verkehrsmeldungen auf der restlichen Route.</string>
     <string name="hql_ch_source">Datenquelle: Verkehrsdaten-Plattform (VDP) ASTRA</string>
+    <string name="hql_ph_unknown">Unbekannt</string>
+    <string name="hql_ph_incoming">Anruf</string>
+    <string name="hql_ph_active">Im Gespräch</string>
+    <string name="hql_ph_hangup">Auflegen</string>
+    <string name="hql_ph_decline">Ablehnen</string>
+    <string name="hql_ph_answer">Annehmen</string>
+    <string name="hql_ph_on_phone">Geht nur am Handy</string>
+    <string name="hql_ph_say">Kontakt oder Nummer sagen</string>
+    <string name="hql_ph_off">Schalte am Handy unter Einstellungen «Telefon im Auto» ein. Dann siehst du hier Anrufe, Favoriten und die letzten Anrufe.</string>
+    <string name="hql_ph_favs">Favoriten</string>
+    <string name="hql_ph_no_favs">Markiere Kontakte am Handy mit dem Stern, dann stehen sie hier.</string>
+    <string name="hql_ph_no_contacts">Kontakte sind nicht freigegeben: am Handy unter Einstellungen › «Telefon im Auto».</string>
+    <string name="hql_ph_recent">Letzte Anrufe</string>
+    <string name="hql_ph_missed">Verpasst</string>
+    <string name="hql_ph_fillers">rufe|ruf|anrufen|bitte|mal|an</string>
+    <string name="hql_ph_not_found">«%1$s» steht nicht in deinen Kontakten.</string>
+    <string name="hql_ph_calling">%1$s wird angerufen</string>
+    <string name="hql_ph_emergency">Notrufe bitte direkt am Handy wählen.</string>
+    <string name="hql_ph_no_dial">Anrufen ist nicht freigegeben: am Handy unter Einstellungen › «Telefon im Auto».</string>
+    <string name="hql_ph_set">Telefon im Auto</string>
+    <string name="hql_ph_set_sum">Aus. Zeigt Anrufe, Favoriten und letzte Anrufe auf dem Autobildschirm.</string>
+    <string name="hql_ph_set_on">Ein</string>
+    <string name="hql_ph_set_partly">Ein, aber es fehlen Berechtigungen</string>
+    <string name="hql_ph_set_no_access">Ein, aber ohne Benachrichtigungszugriff erscheinen keine Anrufe</string>
+    <string name="hql_ph_set_text">Gilt für die neuen Gestaltungen im Auto. Namen und Nummern bleiben auf dem Handy: Qonecta+ speichert und sendet sie nicht und schreibt sie nicht ins Protokoll. Gewählt wird erst, wenn du auf einen Kontakt tippst. Gesprochene Namen versteht die Spracherkennung deines Handys, je nach Einstellung über das Internet.</string>
+    <string name="hql_ph_switch">Anrufe im Auto zeigen</string>
+    <string name="hql_ph_access">Benachrichtigungszugriff erlauben</string>
+    <string name="hql_ph_perms">Kontakte und Anrufe erlauben</string>
+    <string name="hql_ph_done">erledigt</string>
 </resources>

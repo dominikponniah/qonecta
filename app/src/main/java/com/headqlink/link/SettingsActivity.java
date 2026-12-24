@@ -117,6 +117,14 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
     }
 
     @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        // Leere Antwort: Rückfrage abgebrochen, nicht abgelehnt.
+        if (code == PhoneAccess.REQ && results.length > 0) PhoneAccess.onResult(this);
+        refreshAll();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         LinkState.addListener(this);
@@ -279,6 +287,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 L.i("tráfico DGT: " + (on ? "activado" : "desactivado"));
             });
         }
+        row(Str.get(R.string.hql_ph_set), () -> PhoneAccess.summary(this)).setOnClickListener(v -> PhoneAccess.show(this, this::refreshAll));
         if (AstraTraffic.supported()) {
             row(Str.get(R.string.hql_ch_setting), () -> AstraSetup.summary(this)).setOnClickListener(v -> AstraSetup.show(this, this::refreshAll));
         }

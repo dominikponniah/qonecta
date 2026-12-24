@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Sem dados atuais da bateria.</string>
     <string name="hql_col_parked">Com o carro parado</string>
     <string name="hql_col_parked_wait">Disponível quando o carro estiver parado</string>
-    <string name="hql_col_phone_note">Por enquanto as chamadas passam pelo Android Auto. O gerenciamento próprio de chamadas ficará aqui.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Dizer destino</string>
     <string name="hql_rt_type">Digitar</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Serviço indisponível no momento, tentando novamente</string>
     <string name="hql_ch_none">Sem avisos de trânsito no restante da rota.</string>
     <string name="hql_ch_source">Fonte dos dados: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Desconhecido</string>
+    <string name="hql_ph_incoming">Chamada recebida</string>
+    <string name="hql_ph_active">Em chamada</string>
+    <string name="hql_ph_hangup">Desligar</string>
+    <string name="hql_ph_decline">Recusar</string>
+    <string name="hql_ph_answer">Atender</string>
+    <string name="hql_ph_on_phone">Só é possível no celular</string>
+    <string name="hql_ph_say">Diga um contato ou número</string>
+    <string name="hql_ph_off">No celular, ative “Telefone no carro” nas Configurações. Aqui aparecerão as chamadas, os favoritos e as chamadas recentes.</string>
+    <string name="hql_ph_favs">Favoritos</string>
+    <string name="hql_ph_no_favs">Marque contatos com a estrela no celular e eles aparecerão aqui.</string>
+    <string name="hql_ph_no_contacts">Os contatos não estão liberados: no celular, Configurações › “Telefone no carro”.</string>
+    <string name="hql_ph_recent">Chamadas recentes</string>
+    <string name="hql_ph_missed">Perdida</string>
+    <string name="hql_ph_fillers">ligar|ligue|liga|para|por|favor</string>
+    <string name="hql_ph_not_found">“%1$s” não está nos seus contatos.</string>
+    <string name="hql_ph_calling">Ligando para %1$s</string>
+    <string name="hql_ph_emergency">Ligue para números de emergência no próprio celular.</string>
+    <string name="hql_ph_no_dial">Ligar não está liberado: no celular, Configurações › “Telefone no carro”.</string>
+    <string name="hql_ph_set">Telefone no carro</string>
+    <string name="hql_ph_set_sum">Desativado. Mostra chamadas, favoritos e chamadas recentes na tela do carro.</string>
+    <string name="hql_ph_set_on">Ativado</string>
+    <string name="hql_ph_set_partly">Ativado, mas faltam permissões</string>
+    <string name="hql_ph_set_no_access">Ativado, mas sem acesso às notificações as chamadas não aparecem</string>
+    <string name="hql_ph_set_text">Vale para os novos visuais no carro. Nomes e números ficam no celular: o Qonecta+ não os guarda, não os envia nem os grava no registro. Só liga quando você toca em um contato. Os nomes falados são reconhecidos pelo serviço de voz do celular, conforme a configuração pela internet.</string>
+    <string name="hql_ph_switch">Mostrar chamadas no carro</string>
+    <string name="hql_ph_access">Permitir acesso às notificações</string>
+    <string name="hql_ph_perms">Permitir contatos e chamadas</string>
+    <string name="hql_ph_done">feito</string>
 </resources>

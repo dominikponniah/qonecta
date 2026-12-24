@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Nessun dato attuale sulla batteria.</string>
     <string name="hql_col_parked">Ad auto ferma</string>
     <string name="hql_col_parked_wait">Disponibile ad auto ferma</string>
-    <string name="hql_col_phone_note">Per ora le chiamate passano da Android Auto. Qui ci sarà la gestione delle chiamate.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Di\' la destinazione</string>
     <string name="hql_rt_type">Scrivi</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Servizio al momento non raggiungibile, nuovo tentativo in corso</string>
     <string name="hql_ch_none">Nessuna notizia sul traffico sul resto del percorso.</string>
     <string name="hql_ch_source">Fonte dei dati: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Sconosciuto</string>
+    <string name="hql_ph_incoming">Chiamata in arrivo</string>
+    <string name="hql_ph_active">In chiamata</string>
+    <string name="hql_ph_hangup">Riaggancia</string>
+    <string name="hql_ph_decline">Rifiuta</string>
+    <string name="hql_ph_answer">Rispondi</string>
+    <string name="hql_ph_on_phone">Possibile solo dal telefono</string>
+    <string name="hql_ph_say">Di’ un contatto o un numero</string>
+    <string name="hql_ph_off">Sul telefono, attiva «Telefono in auto» nelle Impostazioni. Qui vedrai le chiamate, i preferiti e le chiamate recenti.</string>
+    <string name="hql_ph_favs">Preferiti</string>
+    <string name="hql_ph_no_favs">Aggiungi la stella ai contatti sul telefono e appariranno qui.</string>
+    <string name="hql_ph_no_contacts">I contatti non sono autorizzati: sul telefono, Impostazioni › «Telefono in auto».</string>
+    <string name="hql_ph_recent">Chiamate recenti</string>
+    <string name="hql_ph_missed">Persa</string>
+    <string name="hql_ph_fillers">chiama|chiamare|per|favore</string>
+    <string name="hql_ph_not_found">«%1$s» non è tra i tuoi contatti.</string>
+    <string name="hql_ph_calling">Chiamata a %1$s</string>
+    <string name="hql_ph_emergency">Componi i numeri di emergenza direttamente dal telefono.</string>
+    <string name="hql_ph_no_dial">Le chiamate non sono autorizzate: sul telefono, Impostazioni › «Telefono in auto».</string>
+    <string name="hql_ph_set">Telefono in auto</string>
+    <string name="hql_ph_set_sum">Disattivato. Mostra chiamate, preferiti e chiamate recenti sullo schermo dell’auto.</string>
+    <string name="hql_ph_set_on">Attivo</string>
+    <string name="hql_ph_set_partly">Attivo, ma mancano autorizzazioni</string>
+    <string name="hql_ph_set_no_access">Attivo, ma senza accesso alle notifiche le chiamate non appaiono</string>
+    <string name="hql_ph_set_text">Vale per i nuovi stili in auto. Nomi e numeri restano sul telefono: Qonecta+ non li salva, non li invia e non li scrive nel registro. Chiama solo quando tocchi un contatto. I nomi pronunciati sono riconosciuti dal servizio vocale del telefono, secondo le impostazioni via internet.</string>
+    <string name="hql_ph_switch">Mostra le chiamate in auto</string>
+    <string name="hql_ph_access">Consenti accesso alle notifiche</string>
+    <string name="hql_ph_perms">Consenti contatti e chiamate</string>
+    <string name="hql_ph_done">fatto</string>
 </resources>

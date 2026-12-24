@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Aucune donnée actuelle sur la batterie.</string>
     <string name="hql_col_parked">À l\'arrêt</string>
     <string name="hql_col_parked_wait">Disponible à l\'arrêt</string>
-    <string name="hql_col_phone_note">Pour l\'instant, les appels passent par Android Auto. La gestion des appels sera ici.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Dire la destination</string>
     <string name="hql_rt_type">Saisir</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Service indisponible pour le moment, nouvel essai en cours</string>
     <string name="hql_ch_none">Aucune info trafic sur le reste de l\'itinéraire.</string>
     <string name="hql_ch_source">Source des données : Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Inconnu</string>
+    <string name="hql_ph_incoming">Appel entrant</string>
+    <string name="hql_ph_active">En communication</string>
+    <string name="hql_ph_hangup">Raccrocher</string>
+    <string name="hql_ph_decline">Refuser</string>
+    <string name="hql_ph_answer">Répondre</string>
+    <string name="hql_ph_on_phone">Possible uniquement sur le téléphone</string>
+    <string name="hql_ph_say">Dites un contact ou un numéro</string>
+    <string name="hql_ph_off">Sur le téléphone, activez « Téléphone en voiture » dans les Réglages. Vous verrez ici les appels, les favoris et les appels récents.</string>
+    <string name="hql_ph_favs">Favoris</string>
+    <string name="hql_ph_no_favs">Marquez des contacts d’une étoile sur le téléphone, ils apparaîtront ici.</string>
+    <string name="hql_ph_no_contacts">Les contacts ne sont pas autorisés : sur le téléphone, Réglages › « Téléphone en voiture ».</string>
+    <string name="hql_ph_recent">Appels récents</string>
+    <string name="hql_ph_missed">Manqué</string>
+    <string name="hql_ph_fillers">appelle|appeler|appelez|s|il|te|vous|plaît</string>
+    <string name="hql_ph_not_found">« %1$s » ne figure pas dans vos contacts.</string>
+    <string name="hql_ph_calling">Appel de %1$s en cours</string>
+    <string name="hql_ph_emergency">Composez les numéros d’urgence directement sur le téléphone.</string>
+    <string name="hql_ph_no_dial">Les appels ne sont pas autorisés : sur le téléphone, Réglages › « Téléphone en voiture ».</string>
+    <string name="hql_ph_set">Téléphone en voiture</string>
+    <string name="hql_ph_set_sum">Désactivé. Affiche les appels, les favoris et les appels récents sur l’écran de la voiture.</string>
+    <string name="hql_ph_set_on">Activé</string>
+    <string name="hql_ph_set_partly">Activé, mais des autorisations manquent</string>
+    <string name="hql_ph_set_no_access">Activé, mais sans accès aux notifications les appels n’apparaissent pas</string>
+    <string name="hql_ph_set_text">Concerne les nouveaux styles en voiture. Les noms et numéros restent sur le téléphone : Qonecta+ ne les enregistre pas, ne les envoie pas et ne les écrit pas dans le journal. L’appel ne part que lorsque vous touchez un contact. Les noms prononcés sont reconnus par le service vocal du téléphone, selon ses réglages via internet.</string>
+    <string name="hql_ph_switch">Afficher les appels en voiture</string>
+    <string name="hql_ph_access">Autoriser l’accès aux notifications</string>
+    <string name="hql_ph_perms">Autoriser contacts et appels</string>
+    <string name="hql_ph_done">fait</string>
 </resources>

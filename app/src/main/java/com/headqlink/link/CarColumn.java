@@ -173,7 +173,7 @@ final class CarColumn extends LinearLayout {
                 }
             }
         }
-        if (sentence != null) set(sentence, d.sentence);
+        if (sentence != null) set(sentence, d.sentence.replace(" %", "\u00a0%"));
     }
 
     private int barColor() {

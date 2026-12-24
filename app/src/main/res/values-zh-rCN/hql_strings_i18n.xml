@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">暂无最新电量数据。</string>
     <string name="hql_col_parked">停车时</string>
     <string name="hql_col_parked_wait">停车后可用</string>
-    <string name="hql_col_phone_note">目前通话由 Android Auto 处理。通话管理功能将显示在这里。</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">说出目的地</string>
     <string name="hql_rt_type">输入</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">服务暂时不可用，正在重试</string>
     <string name="hql_ch_none">剩余路线上没有路况信息。</string>
     <string name="hql_ch_source">数据来源：Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">未知号码</string>
+    <string name="hql_ph_incoming">来电</string>
+    <string name="hql_ph_active">通话中</string>
+    <string name="hql_ph_hangup">挂断</string>
+    <string name="hql_ph_decline">拒接</string>
+    <string name="hql_ph_answer">接听</string>
+    <string name="hql_ph_on_phone">只能在手机上操作</string>
+    <string name="hql_ph_say">说出联系人或号码</string>
+    <string name="hql_ph_off">请在手机的设置中开启“车内电话”。之后这里会显示来电、收藏的联系人和最近通话。</string>
+    <string name="hql_ph_favs">收藏</string>
+    <string name="hql_ph_no_favs">在手机上为联系人加星标，即可显示在这里。</string>
+    <string name="hql_ph_no_contacts">未允许访问联系人：请在手机上打开设置 ›“车内电话”。</string>
+    <string name="hql_ph_recent">最近通话</string>
+    <string name="hql_ph_missed">未接</string>
+    <string name="hql_ph_fillers">打电话给|呼叫|请</string>
+    <string name="hql_ph_not_found">联系人中没有“%1$s”。</string>
+    <string name="hql_ph_calling">正在呼叫 %1$s</string>
+    <string name="hql_ph_emergency">紧急号码请直接在手机上拨打。</string>
+    <string name="hql_ph_no_dial">未允许拨打电话：请在手机上打开设置 ›“车内电话”。</string>
+    <string name="hql_ph_set">车内电话</string>
+    <string name="hql_ph_set_sum">已关闭。在车机屏幕上显示来电、收藏和最近通话。</string>
+    <string name="hql_ph_set_on">已开启</string>
+    <string name="hql_ph_set_partly">已开启，但缺少部分权限</string>
+    <string name="hql_ph_set_no_access">已开启，但没有通知使用权就无法显示来电</string>
+    <string name="hql_ph_set_text">适用于车内的新界面风格。姓名和号码只留在手机上：Qonecta+ 不保存、不发送，也不写入日志。只有点按联系人后才会拨号。说出的姓名由手机的语音服务识别，视其设置可能通过互联网处理。</string>
+    <string name="hql_ph_switch">在车内显示来电</string>
+    <string name="hql_ph_access">允许通知使用权</string>
+    <string name="hql_ph_perms">允许联系人和电话</string>
+    <string name="hql_ph_done">已完成</string>
 </resources>

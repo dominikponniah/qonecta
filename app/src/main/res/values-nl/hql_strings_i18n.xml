@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">Geen actuele accugegevens.</string>
     <string name="hql_col_parked">Bij stilstand</string>
     <string name="hql_col_parked_wait">Beschikbaar zodra de auto stilstaat</string>
-    <string name="hql_col_phone_note">Gesprekken lopen nu via Android Auto. Hier komt ons eigen gespreksbeheer.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Bestemming zeggen</string>
     <string name="hql_rt_type">Typen</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Dienst nu niet bereikbaar, wordt opnieuw geprobeerd</string>
     <string name="hql_ch_none">Geen verkeersmeldingen op de rest van de route.</string>
     <string name="hql_ch_source">Gegevensbron: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Onbekend</string>
+    <string name="hql_ph_incoming">Inkomende oproep</string>
+    <string name="hql_ph_active">In gesprek</string>
+    <string name="hql_ph_hangup">Ophangen</string>
+    <string name="hql_ph_decline">Weigeren</string>
+    <string name="hql_ph_answer">Opnemen</string>
+    <string name="hql_ph_on_phone">Kan alleen op de telefoon</string>
+    <string name="hql_ph_say">Zeg een contact of nummer</string>
+    <string name="hql_ph_off">Zet op de telefoon bij Instellingen ‘Telefoon in de auto’ aan. Dan zie je hier oproepen, favorieten en recente oproepen.</string>
+    <string name="hql_ph_favs">Favorieten</string>
+    <string name="hql_ph_no_favs">Geef contacten op de telefoon een ster, dan staan ze hier.</string>
+    <string name="hql_ph_no_contacts">Contacten zijn niet toegestaan: op de telefoon, Instellingen › ‘Telefoon in de auto’.</string>
+    <string name="hql_ph_recent">Recente oproepen</string>
+    <string name="hql_ph_missed">Gemist</string>
+    <string name="hql_ph_fillers">bel|bellen|alsjeblieft</string>
+    <string name="hql_ph_not_found">‘%1$s’ staat niet in je contacten.</string>
+    <string name="hql_ph_calling">%1$s wordt gebeld</string>
+    <string name="hql_ph_emergency">Bel noodnummers op de telefoon zelf.</string>
+    <string name="hql_ph_no_dial">Bellen is niet toegestaan: op de telefoon, Instellingen › ‘Telefoon in de auto’.</string>
+    <string name="hql_ph_set">Telefoon in de auto</string>
+    <string name="hql_ph_set_sum">Uit. Toont oproepen, favorieten en recente oproepen op het autoscherm.</string>
+    <string name="hql_ph_set_on">Aan</string>
+    <string name="hql_ph_set_partly">Aan, maar er ontbreken machtigingen</string>
+    <string name="hql_ph_set_no_access">Aan, maar zonder meldingstoegang verschijnen er geen oproepen</string>
+    <string name="hql_ph_set_text">Geldt voor de nieuwe stijlen in de auto. Namen en nummers blijven op de telefoon: Qonecta+ bewaart en verstuurt ze niet en schrijft ze niet in het logboek. Er wordt pas gebeld als je op een contact tikt. Uitgesproken namen worden herkend door de spraakdienst van je telefoon, afhankelijk van de instellingen via internet.</string>
+    <string name="hql_ph_switch">Oproepen in de auto tonen</string>
+    <string name="hql_ph_access">Meldingstoegang toestaan</string>
+    <string name="hql_ph_perms">Contacten en oproepen toestaan</string>
+    <string name="hql_ph_done">klaar</string>
 </resources>

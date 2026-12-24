@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
  * en metros (barra de progreso: total y recorrido), la hora de llegada con el tráfico («Llegada: 21:19») y la próxima
  * indicación («hacia Av. …»). Con eso el plan elige la misma ruta que Google, usa sus tiempos y se rehace si Google
  * cambia de ruta. No se guarda ni se registra nada de su contenido (lleva calles).
+ * <p>
+ * Mit «Telefon im Auto» (aus, bis der Nutzer es einschaltet) gehen auch Anruf-Benachrichtigungen an CallFeed.
  */
 public class MapsNavListener extends NotificationListenerService {
     static final String MAPS = "com.google.android.apps.maps";
@@ -106,6 +108,8 @@ public class MapsNavListener extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         instance = null;
+        // Ohne Zugriff erführen wir das Ende nicht: lieber keine Karte als eine, die stehen bleibt.
+        CallFeed.clear();
     }
 
     /** ¿Tiene HeadQLink el acceso a notificaciones? */
@@ -127,7 +131,9 @@ public class MapsNavListener extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        if (sbn == null || !MAPS.equals(sbn.getPackageName())) return;
+        if (sbn == null) return;
+        CallFeed.posted(this, sbn);
+        if (!MAPS.equals(sbn.getPackageName())) return;
         Notification n = sbn.getNotification();
         if (n == null || !Notification.CATEGORY_NAVIGATION.equals(n.category)) return;
         Bundle x = n.extras;
@@ -153,7 +159,9 @@ public class MapsNavListener extends NotificationListenerService {
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
-        if (sbn == null || !MAPS.equals(sbn.getPackageName())) return;
+        if (sbn == null) return;
+        CallFeed.removed(sbn.getKey());
+        if (!MAPS.equals(sbn.getPackageName())) return;
         Notification n = sbn.getNotification();
         if (n != null && Notification.CATEGORY_NAVIGATION.equals(n.category)) {
             info = new Info();

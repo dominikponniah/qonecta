@@ -28,7 +28,6 @@
     <string name="hql_col_sentence_none">No current battery data.</string>
     <string name="hql_col_parked">While stopped</string>
     <string name="hql_col_parked_wait">Available once the car is stopped</string>
-    <string name="hql_col_phone_note">Calls currently run through Android Auto. Call management of our own will appear here.</string>
     <!-- Panel Route (RouteSheet, RouteInfo). -->
     <string name="hql_rt_say">Say destination</string>
     <string name="hql_rt_type">Type</string>
@@ -61,4 +60,33 @@
     <string name="hql_ch_offline">Service currently unavailable, retrying</string>
     <string name="hql_ch_none">No traffic reports on the rest of the route.</string>
     <string name="hql_ch_source">Data source: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
+    <string name="hql_ph_unknown">Unknown</string>
+    <string name="hql_ph_incoming">Incoming call</string>
+    <string name="hql_ph_active">On a call</string>
+    <string name="hql_ph_hangup">Hang up</string>
+    <string name="hql_ph_decline">Decline</string>
+    <string name="hql_ph_answer">Answer</string>
+    <string name="hql_ph_on_phone">Only possible on the phone</string>
+    <string name="hql_ph_say">Say a contact or number</string>
+    <string name="hql_ph_off">On the phone, turn on “Phone in the car” in Settings. You will then see calls, favourites and recent calls here.</string>
+    <string name="hql_ph_favs">Favourites</string>
+    <string name="hql_ph_no_favs">Star contacts on the phone and they will appear here.</string>
+    <string name="hql_ph_no_contacts">Contacts are not allowed: on the phone, Settings › “Phone in the car”.</string>
+    <string name="hql_ph_recent">Recent calls</string>
+    <string name="hql_ph_missed">Missed</string>
+    <string name="hql_ph_fillers">call|phone|ring|please</string>
+    <string name="hql_ph_not_found">“%1$s” is not in your contacts.</string>
+    <string name="hql_ph_calling">Calling %1$s</string>
+    <string name="hql_ph_emergency">Please dial emergency numbers on the phone itself.</string>
+    <string name="hql_ph_no_dial">Calling is not allowed: on the phone, Settings › “Phone in the car”.</string>
+    <string name="hql_ph_set">Phone in the car</string>
+    <string name="hql_ph_set_sum">Off. Shows calls, favourites and recent calls on the car screen.</string>
+    <string name="hql_ph_set_on">On</string>
+    <string name="hql_ph_set_partly">On, but some permissions are missing</string>
+    <string name="hql_ph_set_no_access">On, but calls do not appear without notification access</string>
+    <string name="hql_ph_set_text">Applies to the new designs in the car. Names and numbers stay on the phone: Qonecta+ does not store or send them, nor write them to the log. It only dials when you tap a contact. Spoken names are recognised by your phone’s speech service, depending on its settings over the internet.</string>
+    <string name="hql_ph_switch">Show calls in the car</string>
+    <string name="hql_ph_access">Allow notification access</string>
+    <string name="hql_ph_perms">Allow contacts and calls</string>
+    <string name="hql_ph_done">done</string>
 </resources>
