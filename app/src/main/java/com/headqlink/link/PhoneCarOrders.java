@@ -31,6 +31,7 @@ final class PhoneCarOrders {
     private final Runnable onChange = this::refresh;
 
     PhoneCarOrders(Activity act) {
+        PhoneCharts.use(act);
         this.act = act;
         row = new LinearLayout(act);
         row.setGravity(Gravity.CENTER);
@@ -64,7 +65,7 @@ final class PhoneCarOrders {
         painted = key;
         row.removeAllViews();
         if (lock.single()) {
-            add(lock.icon(), Str.get(lock.label()), Str.get(lock.description()), on, lock.what(), lock.color(), lock.tint(), true,
+            add(lock.icon(), Str.get(lock.label()), Str.get(lock.description()), on, lock.what(), lockColor(lock), PhoneCharts.SOFT, true,
                     lock.busy(lock.what()));
         } else {
             addLock(lock, R.drawable.hql_ic_cw_unlock, R.string.hql_cw_unlock, on, "unlock");
@@ -81,16 +82,21 @@ final class PhoneCarOrders {
     private void addLock(CarOrders.LockButton lock, int icon, int label, boolean on, String what) {
         if (on && lock.current(what)) {
             String name = Str.get(label);
-            add(icon, name, name, on, what, lock.color(), lock.tint(), true, lock.busy(what));
+            add(icon, name, name, on, what, lockColor(lock), PhoneCharts.SOFT, true, lock.busy(what));
         } else {
             add(icon, label, on, what, lock.busy(what));
         }
     }
 
+    /** Verriegelt oder offen in den Farben der App, die auch auf hellem Grund lesbar sind. */
+    private static int lockColor(CarOrders.LockButton lock) {
+        return lock.color() == CarOrders.LOCKED_COLOR ? PhoneCharts.OK : PhoneCharts.BAD;
+    }
+
     /** Un botón sin color de estado. */
     private void add(int icon, int label, boolean on, String what, boolean busy) {
         String name = Str.get(label);
-        add(icon, name, name, on, what, on ? PhoneCharts.TEXT : PhoneCharts.FAINT, on ? 0xFF16202B : 0xFF111821, false, busy);
+        add(icon, name, name, on, what, on ? PhoneCharts.TEXT : PhoneCharts.FAINT, on ? PhoneCharts.SOFT : PhoneCharts.CARD, false, busy);
     }
 
     /**
@@ -108,9 +114,9 @@ final class PhoneCarOrders {
         circle.setRadius(dp(CIRCLE_DP / 2f));
         circle.setCardElevation(0);
         circle.setCardBackgroundColor(fill);
-        circle.setStrokeColor(state ? color : on ? 0xFF2A3A4C : 0xFF1C2631);
+        circle.setStrokeColor(state ? color : on ? PhoneCharts.GRID : PhoneCharts.TRACK);
         circle.setStrokeWidth(dp(1));
-        circle.setRippleColor(ColorStateList.valueOf(0x3300E5C7));
+        circle.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
         circle.setContentDescription(description);
         // Mientras se manda, no se manda otra vez.
         circle.setClickable(!busy);
@@ -132,7 +138,7 @@ final class PhoneCarOrders {
         }
         v.addView(circle, new LinearLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)));
         TextView t = new TextView(act);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium);
+        t.setTextAppearance(R.style.HQL_Type_LabelMedium);
         t.setText(label);
         t.setTextColor(state ? color : on ? PhoneCharts.DIM : PhoneCharts.FAINT);
         t.setGravity(Gravity.CENTER);

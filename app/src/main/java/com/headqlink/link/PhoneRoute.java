@@ -110,6 +110,7 @@ final class PhoneRoute {
 
     PhoneRoute(Activity act) {
         this.act = act;
+        PhoneCharts.use(act);
         root = new ScrollView(act);
         root.setFillViewport(true);
         root.setBackgroundColor(0x00000000);
@@ -188,7 +189,7 @@ final class PhoneRoute {
 
     private void build() {
         col.addView(PhoneUi.title(act, Str.get(R.string.hql_pr_title), 4));
-        TextView intro = text(Str.get(R.string.hql_pr_intro), com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
+        TextView intro = text(Str.get(R.string.hql_pr_intro), R.style.HQL_Type_BodyMedium,
                 PhoneCharts.DIM);
         intro.setPadding(dp(4), 0, dp(4), dp(12));
         col.addView(intro);
@@ -327,23 +328,23 @@ final class PhoneRoute {
         LinearLayout v = new LinearLayout(act);
         v.setGravity(Gravity.CENTER_VERTICAL);
         v.setPadding(0, dp(8), 0, 0);
-        TextView l = text(lead, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge, PhoneCharts.ACCENT);
+        TextView l = text(lead, R.style.HQL_Type_LabelLarge, PhoneCharts.ACCENT);
         l.setPadding(0, 0, dp(10), 0);
         v.addView(l);
         LinearLayout t = new LinearLayout(act);
         t.setOrientation(LinearLayout.VERTICAL);
-        TextView name = text(p.name, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium, PhoneCharts.TEXT);
+        TextView name = text(p.name, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.addView(name);
         if (p.detail != null && !p.detail.isEmpty() && !p.detail.equals(p.name)) {
-            TextView d = text(p.detail, com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.FAINT);
+            TextView d = text(p.detail, R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
             d.setSingleLine(true);
             d.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(d);
         }
         v.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView x = text("✕", com.google.android.material.R.style.TextAppearance_Material3_TitleMedium, PhoneCharts.FAINT);
+        TextView x = text("✕", R.style.HQL_Type_TitleMedium, PhoneCharts.FAINT);
         x.setPadding(dp(14), dp(6), dp(6), dp(6));
         x.setClickable(true);
         x.setBackgroundResource(android.R.drawable.list_selector_background);
@@ -813,7 +814,7 @@ final class PhoneRoute {
         }
         MaterialCardView card = card();
         LinearLayout in = inner();
-        TextView title = text(p.destination, com.google.android.material.R.style.TextAppearance_Material3_TitleLarge, PhoneCharts.TEXT);
+        TextView title = text(p.destination, R.style.HQL_Type_TitleLarge, PhoneCharts.TEXT);
         title.setSingleLine(true);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         in.addView(title);
@@ -823,9 +824,9 @@ final class PhoneRoute {
         String sum = stops ? Str.get(R.string.hql_pr_summary, p.totalKm, drive, DriveTab.duration(Math.round(cp.chargeMinutes * 60)))
                 : cp != null && cp.outcome == ChargePlanner.Outcome.NO_STOPS ? Str.get(R.string.hql_pr_summary_nostop, p.totalKm, drive)
                 : Str.get(R.string.hql_pr_summary_drive, p.totalKm, drive);
-        in.addView(text(sum, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge, PhoneCharts.TEXT));
+        in.addView(text(sum, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT));
         if (cp != null && cp.outcome != ChargePlanner.Outcome.NO_CHARGER) {
-            TextView arrive = text(Str.get(R.string.hql_pr_arrive, cp.arrivalPct), com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+            TextView arrive = text(Str.get(R.string.hql_pr_arrive, cp.arrivalPct), R.style.HQL_Type_TitleMedium,
                     cp.arrivalPct < new Config(act).planArrivePct() - 0.5 ? PhoneCharts.WARN : PhoneCharts.OK);
             arrive.setPadding(0, dp(4), 0, 0);
             in.addView(arrive);
@@ -895,14 +896,14 @@ final class PhoneRoute {
     /** La ruta guardada para el próximo viaje: a dónde, con cuántas paradas, hasta cuándo vale y «Quitar». */
     private View savedCard(PlannedTrip t) {
         MaterialCardView card = card();
-        card.setStrokeColor(0xFF1E5A4E);
+        card.setStrokeColor(PhoneCharts.ACCENT);
         LinearLayout in = inner();
-        in.addView(text("✓ " + Str.get(R.string.hql_pr_saved_title), com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+        in.addView(text("✓ " + Str.get(R.string.hql_pr_saved_title), R.style.HQL_Type_TitleMedium,
                 PhoneCharts.OK));
         String until = android.text.format.DateFormat.format(
                 android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEjmm"), t.expiresAtMs()).toString();
         TextView body = text(Str.get(R.string.hql_pr_saved_text, t.dest.name, PlannedTrip.stopsText(t.stops.size()), until),
-                com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, PhoneCharts.DIM);
+                R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
         body.setPadding(0, dp(4), 0, 0);
         in.addView(body);
         if (RoutePlanner.get() != null) in.addView(small(Str.get(R.string.hql_pr_saved_now)));
@@ -963,7 +964,7 @@ final class PhoneRoute {
             block.setOrientation(LinearLayout.VERTICAL);
             block.setPadding(0, dp(10), 0, 0);
             TextView name = text(n++ + ". " + (draft != null && draft.isPinned(st.charger) ? "📌 " : "") + RoutePlanner.chargerName(st.charger),
-                    com.google.android.material.R.style.TextAppearance_Material3_TitleMedium, PhoneCharts.TEXT);
+                    R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
             name.setSingleLine(true);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             block.addView(name);
@@ -971,19 +972,19 @@ final class PhoneRoute {
             String line = Str.get(R.string.hql_plan_stop_line, cp.kmMark(st.km), st.arrivePct, st.departPct,
                     DriveTab.duration(Math.round(st.minutes * 60))) + " · " + RouteTab.kwText(st.charger)
                     + (low ? " · " + Str.get(R.string.hql_charger_low_volts, st.charger.maxVolts) : "");
-            block.addView(text(line, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, low ? PhoneCharts.WARN : PhoneCharts.ACCENT));
+            block.addView(text(line, R.style.HQL_Type_BodyMedium, low ? PhoneCharts.WARN : PhoneCharts.ACCENT));
             double kwh = Math.max(0, st.departPct - st.arrivePct) / 100.0 * cp.capacityKwh;
             double stopCost = RouteTab.stopCost(st.charger, kwh, st.minutes);
             if (!Double.isNaN(st.charger.adHocKwh)) {
                 String price = RouteTab.adHocText(st.charger)
                         + (Double.isNaN(stopCost) ? "" : " · " + Str.get(R.string.hql_adhoc_stop_cost, Money.formatEur(stopCost)));
-                block.addView(text(price, com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.DIM));
+                block.addView(text(price, R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
             }
             LinearLayout btns = new LinearLayout(act);
             btns.setGravity(Gravity.END);
             if (draft != null && draft.isAdded(st.charger)) {
                 // Una parada añadida a mano no se «cambia»: se quita (y el plan vuelve a elegir).
-                block.addView(text(Str.get(R.string.hql_add_stop_mine), com.google.android.material.R.style.TextAppearance_Material3_LabelMedium,
+                block.addView(text(Str.get(R.string.hql_add_stop_mine), R.style.HQL_Type_LabelMedium,
                         PhoneCharts.ACCENT));
                 MaterialButton drop = M3.button(act, Str.get(R.string.hql_add_stop_remove), false);
                 drop.setOnClickListener(v -> {
@@ -1142,11 +1143,11 @@ final class PhoneRoute {
         LinearLayout item = new LinearLayout(act);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setPadding(0, dp(10), 0, dp(4));
-        item.addView(text(RoutePlanner.chargerName(c), com.google.android.material.R.style.TextAppearance_Material3_TitleSmall, PhoneCharts.TEXT));
+        item.addView(text(RoutePlanner.chargerName(c), R.style.HQL_Type_TitleSmall, PhoneCharts.TEXT));
         item.addView(text(Str.get(R.string.hql_add_stop_line, cp.kmMark(c.kmAlong), RouteTab.kwText(c), e.offKm, Math.max(0, arrive)),
-                com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.DIM));
+                R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
         if (arrive < ChargePlanner.PIN_MIN_PCT) {
-            item.addView(text(Str.get(R.string.hql_add_stop_far), com.google.android.material.R.style.TextAppearance_Material3_BodySmall,
+            item.addView(text(Str.get(R.string.hql_add_stop_far), R.style.HQL_Type_BodySmall,
                     PhoneCharts.WARN));
         }
         item.addView(textButton(Str.get(R.string.hql_add_stop_use), add));
@@ -1192,15 +1193,15 @@ final class PhoneRoute {
             LinearLayout item = new LinearLayout(act);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setPadding(0, dp(10), 0, dp(4));
-            item.addView(text(RoutePlanner.chargerName(c), com.google.android.material.R.style.TextAppearance_Material3_TitleSmall,
+            item.addView(text(RoutePlanner.chargerName(c), R.style.HQL_Type_TitleSmall,
                     a.current ? PhoneCharts.ACCENT : PhoneCharts.TEXT));
             item.addView(text(Str.get(R.string.hql_plan_change_line, cp.kmMark(c.kmAlong), a.arrivePct, RouteTab.kwText(c)),
-                    com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.DIM));
+                    R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
             if (a.current) {
-                item.addView(text(Str.get(R.string.hql_plan_change_in_plan), com.google.android.material.R.style.TextAppearance_Material3_LabelMedium,
+                item.addView(text(Str.get(R.string.hql_plan_change_in_plan), R.style.HQL_Type_LabelMedium,
                         PhoneCharts.ACCENT));
             } else {
-                item.addView(text(RouteTab.deltaText(a, cp), com.google.android.material.R.style.TextAppearance_Material3_BodySmall,
+                item.addView(text(RouteTab.deltaText(a, cp), R.style.HQL_Type_BodySmall,
                         !a.works() ? PhoneCharts.BAD : a.deltaMin > 0.5 ? PhoneCharts.WARN : PhoneCharts.OK));
                 if (a.works()) {
                     item.addView(textButton(Str.get(R.string.hql_plan_change_use), () -> {
@@ -1344,19 +1345,19 @@ final class PhoneRoute {
     private View message(String s, int color) {
         MaterialCardView card = card();
         LinearLayout in = inner();
-        in.addView(text(s, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, color));
+        in.addView(text(s, R.style.HQL_Type_BodyMedium, color));
         card.addView(in);
         return card;
     }
 
     private TextView warn(String s, int color) {
-        TextView t = text(s, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, color);
+        TextView t = text(s, R.style.HQL_Type_BodyMedium, color);
         t.setPadding(0, dp(10), 0, 0);
         return t;
     }
 
     private TextView cardTitle(String s) {
-        return text(s, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium, PhoneCharts.TEXT);
+        return text(s, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
     }
 
     /** Título pequeño dentro de una tarjeta, con una raya encima (como en «Mi coche»). */
@@ -1369,7 +1370,7 @@ final class PhoneRoute {
         llp.topMargin = dp(14);
         llp.bottomMargin = dp(8);
         v.addView(line, llp);
-        v.addView(text(s, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge, PhoneCharts.DIM));
+        v.addView(text(s, R.style.HQL_Type_LabelLarge, PhoneCharts.DIM));
         return v;
     }
 
@@ -1377,12 +1378,12 @@ final class PhoneRoute {
         LinearLayout v = new LinearLayout(act);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setPadding(0, dp(8), 0, dp(4));
-        TextView t = text(title, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge, PhoneCharts.TEXT);
+        TextView t = text(title, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         v.addView(t);
         if (!line.isEmpty()) {
-            TextView l = text(line, com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.DIM);
+            TextView l = text(line, R.style.HQL_Type_BodySmall, PhoneCharts.DIM);
             l.setMaxLines(2);
             l.setEllipsize(android.text.TextUtils.TruncateAt.END);
             v.addView(l);
@@ -1391,7 +1392,7 @@ final class PhoneRoute {
     }
 
     private TextView small(String s) {
-        TextView t = text(s, com.google.android.material.R.style.TextAppearance_Material3_BodySmall, PhoneCharts.FAINT);
+        TextView t = text(s, R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
         t.setPadding(0, dp(6), 0, 0);
         return t;
     }
@@ -1412,10 +1413,10 @@ final class PhoneRoute {
 
     private MaterialCardView card() {
         MaterialCardView c = new MaterialCardView(act, null, com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        c.setCardBackgroundColor(0xFF111821);
-        c.setStrokeColor(0xFF243140);
-        c.setRadius(dp(20));
-        c.setRippleColor(ColorStateList.valueOf(0x3300E5C7));
+        c.setCardBackgroundColor(PhoneCharts.CARD);
+        c.setStrokeColor(PhoneCharts.GRID);
+        c.setRadius(dp(PhoneUi.RADIUS));
+        c.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
         return c;
     }
 

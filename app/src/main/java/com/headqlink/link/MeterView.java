@@ -3,10 +3,8 @@ package com.headqlink.link;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -15,7 +13,7 @@ import com.andrerinas.openheadunit.R;
 
 /**
  * Medidor de barras del panel «En directo» (fps, Mbps): segmentos que crecen de izquierda a derecha, los encendidos en
- * degradado cian → verde y el resto apagados. El cambio de nivel se anima. Solo dibuja; el valor lo pone
+ * el color de la app y el resto apagados. El cambio de nivel se anima. Solo dibuja; el valor lo pone
  * HomeActivity.
  */
 public final class MeterView extends View {
@@ -39,6 +37,7 @@ public final class MeterView extends View {
         float d = getResources().getDisplayMetrics().density;
         gap = 3 * d;
         radius = 1.5f * d;
+        on.setColor(c.getColor(R.color.hql_accent));
         off.setColor(c.getColor(R.color.hql_outline));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -69,13 +68,6 @@ public final class MeterView extends View {
         if (anim != null) anim.cancel();
         if (target >= 0) level = target;
         super.onDetachedFromWindow();
-    }
-
-    @Override
-    protected void onSizeChanged(int w, int h, int ow, int oh) {
-        super.onSizeChanged(w, h, ow, oh);
-        on.setShader(new LinearGradient(0, 0, w, 0, getContext().getColor(R.color.hql_accent),
-                getContext().getColor(R.color.hql_accent_2), Shader.TileMode.CLAMP));
     }
 
     @Override

@@ -26,8 +26,11 @@ final class PhoneUi {
     private PhoneUi() {
     }
 
-    /** Margen lateral de todas las pestañas, en dp (el mismo que el de «Conexión» en hql_activity_home.xml). */
-    static final int SIDE = 16;
+    /** Margen lateral de todas las pestañas, en dp . */
+    static final int SIDE = 20;
+
+    /** Eckenradius der Karten, in dp. */
+    static final int RADIUS = 14;
 
     /** El relleno de la columna de una pestaña. */
     static void pad(LinearLayout col) {
@@ -37,11 +40,31 @@ final class PhoneUi {
     /** El título de arriba de una pestaña; `below` es el hueco hasta lo siguiente, en dp. */
     static TextView title(Context c, String s, int below) {
         TextView t = new TextView(c);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall);
+        t.setTextAppearance(R.style.HQL_Type_HeadlineMedium);
         t.setText(s);
         t.setTextColor(PhoneCharts.TEXT);
-        t.setPadding(dp(c, 4), 0, dp(c, 4), dp(c, below));
+        t.setPadding(0, 0, 0, dp(c, below));
         return t;
+    }
+
+    /** Titel einer Unterseite mit Zurück-Pfeil davor. */
+    static LinearLayout backTitle(Context c, String s, int below, Runnable back) {
+        LinearLayout r = new LinearLayout(c);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(R.drawable.ic_arrow_back);
+        iv.setImageTintList(ColorStateList.valueOf(PhoneCharts.TEXT));
+        iv.setContentDescription(Str.get(R.string.hql_back));
+        int p = dp(c, 12);
+        iv.setPadding(p, p, p, p);
+        iv.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), null, null));
+        iv.setOnClickListener(v -> back.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48));
+        lp.setMarginStart(-p);
+        r.addView(iv, lp);
+        r.addView(title(c, s, 0), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        r.setPadding(0, 0, 0, dp(c, below));
+        return r;
     }
 
     // ------------------------------------------------------------------ estados vacíos
@@ -61,14 +84,14 @@ final class PhoneUi {
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        bg.setColor(0xFF16202B);
+        bg.setColor(PhoneCharts.SOFT);
         img.setBackground(bg);
         int p = dp(c, 12);
         img.setPadding(p, p, p, p);
         v.addView(img, new LinearLayout.LayoutParams(dp(c, 52), dp(c, 52)));
         TextView t = new TextView(c);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        t.setTextAppearance(R.style.HQL_Type_TitleSmall);
+        t.setTypeface(PhoneCharts.MEDIUM);
         t.setText(title);
         t.setTextColor(PhoneCharts.TEXT);
         t.setGravity(Gravity.CENTER);
@@ -76,7 +99,7 @@ final class PhoneUi {
         v.addView(t);
         if (body != null && !body.isEmpty()) {
             TextView b = new TextView(c);
-            b.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+            b.setTextAppearance(R.style.HQL_Type_BodySmall);
             b.setText(body);
             b.setTextColor(PhoneCharts.DIM);
             b.setGravity(Gravity.CENTER);

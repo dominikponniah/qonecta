@@ -93,16 +93,16 @@ final class About {
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(c);
-        logo.setImageResource(R.drawable.hql_logo);
+        logo.setImageResource(R.drawable.hql_logo_phone);
         head.addView(logo, new LinearLayout.LayoutParams(Math.round(52 * dp), Math.round(52 * dp)));
         LinearLayout names = new LinearLayout(c);
         names.setOrientation(LinearLayout.VERTICAL);
         names.setPadding(Math.round(14 * dp), 0, 0, 0);
         TextView app = text(c, "Qonecta+ " + Ui.appVersionLabel(c), R.color.hql_text, 22);
-        app.setTypeface(Typeface.DEFAULT_BOLD);
+        app.setTypeface(PhoneCharts.medium(c));
         names.addView(app);
         TextView by = text(c, Str.get(R.string.hql_about_by, AUTHOR), R.color.hql_accent, 19);
-        by.setTypeface(Typeface.DEFAULT_BOLD);
+        by.setTypeface(PhoneCharts.medium(c));
         by.setOnClickListener(v -> open(c, AUTHOR_URL));
         names.addView(by);
         TextView from = text(c, Str.get(R.string.hql_about_from, BASE_AUTHOR), R.color.hql_accent, 15);
@@ -167,7 +167,7 @@ final class About {
 
     private static void section(Context c, LinearLayout col, int title, String... lines) {
         TextView t = text(c, Str.get(title).toUpperCase(Str.locale()), R.color.hql_text_dim, 12);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(PhoneCharts.medium(c));
         t.setLetterSpacing(0.1f);
         col.addView(t, gap(c, 18));
         for (String l : lines) col.addView(text(c, "• " + l, R.color.hql_text, 14), gap(c, 5));

@@ -9,6 +9,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingStart="24dp"
         android:paddingEnd="24dp">
@@ -64,13 +65,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:elevation="8dp"
                 android:maxLines="1"
                 android:autoSizeTextType="uniform"
                 android:autoSizeMinTextSize="12sp"
-                android:autoSizeMaxTextSize="18sp"
-                android:outlineAmbientShadowColor="@color/hql_accent"
-                android:outlineSpotShadowColor="@color/hql_accent" />
+                android:autoSizeMaxTextSize="18sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -2,8 +2,8 @@
 <!-- Carril del selector de conexión del widget. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="13dp" />
-    <solid android:color="@color/hql_terminal" />
+    <solid android:color="@color/hql_w_terminal" />
     <stroke
         android:width="1dp"
-        android:color="@color/hql_outline" />
+        android:color="@color/hql_w_outline" />
 </shape>

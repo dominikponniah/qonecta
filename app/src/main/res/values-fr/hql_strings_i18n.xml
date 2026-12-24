@@ -151,4 +151,7 @@
     <string name="hql_dr_live_regen">Tu récupères beaucoup d\'énergie.</string>
     <string name="hql_dr_live_steady">Efficace. Continue ainsi.</string>
     <string name="hql_dr_no_sum">Les économies ne s\'additionnent pas simplement.</string>
+    <string name="hql_tab_more">Plus</string>
+    <string name="hql_more_car">Dans la voiture</string>
+    <string name="hql_more_content">Radio, TV et vidéos</string>
 </resources>

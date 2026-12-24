@@ -13,7 +13,7 @@
         android:layout_height="30dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/hql_badge"
-        android:fontFamily="sans-serif"
+        android:fontFamily="@font/hql_sans"
         android:gravity="center"
         android:importantForAccessibility="no"
         android:includeFontPadding="false"

@@ -19,7 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
  * Conectar/Desconectar. Abrirla ya configurada lo pone todo en marcha; si el coche se va,
  * LinkService lo espera con Android Auto en pausa («Esperar al coche») y después lo cierra todo.
  */
-public class HomeActivity extends Activity implements LinkState.Listener {
+public class HomeActivity extends Activity implements LinkState.Listener, PhoneMore.Host {
     private Config cfg;
     private TextView modeView;
     private TextView modeDetail;
@@ -88,6 +88,7 @@ public class HomeActivity extends Activity implements LinkState.Listener {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         L.init(this);
+        PhoneCharts.use(this);
         cfg = new Config(this);
         if (!cfg.setupDone()) {
             startActivity(new Intent(this, SetupActivity.class));
@@ -95,18 +96,11 @@ public class HomeActivity extends Activity implements LinkState.Listener {
             return;
         }
         setContentView(R.layout.hql_activity_home);
-        installTabs();
+        installTabs(b == null);
         modeView = findViewById(R.id.hql_home_mode);
         modeDetail = findViewById(R.id.hql_home_mode_detail);
         hint = findViewById(R.id.hql_home_hint);
         toggle = findViewById(R.id.hql_home_toggle);
-        // Bajo el nombre, la versión y de quién es la app en una línea; al tocar, «Acerca de y créditos».
-        TextView version = findViewById(R.id.hql_home_version);
-        version.setText(About.versionByline(this));
-        About.fitByline(version);
-        // La taza de al lado es un dibujo: se lee «Invítame a un café» (el texto del botón, sin su emoji).
-        version.setContentDescription(version.getText() + ", " + Str.get(R.string.hql_about_donate).replace("☕", "").trim());
-        version.setOnClickListener(v -> About.show(this));
         updateRow = findViewById(R.id.hql_home_update);
         // La novedad estrella (una vez) y, al cerrarla, las novedades de la versión recién instalada (la primera vez que
         // arranca).
@@ -116,9 +110,6 @@ public class HomeActivity extends Activity implements LinkState.Listener {
                 if (r != null && !isFinishing()) showReleaseNotes(Str.get(R.string.hql_whats_new_title, r.version), r, false);
             });
         });
-        View menu = findViewById(R.id.hql_home_menu);
-        menu.setOnClickListener(v -> showMenu(menu));
-        findViewById(R.id.hql_home_carsim).setOnClickListener(v -> openCarSim());
         btAuto = findViewById(R.id.hql_home_bt_auto);
         btAuto.setChecked(cfg.btAutoConnect());
         btAuto.setOnCheckedChangeListener(btAutoListener);
@@ -184,6 +175,7 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         if (phoneHome != null && tab == 2) phoneHome.show();
         if (phoneCar != null && tab == 3) phoneCar.show();
         if (phoneRoute != null && tab == 4) phoneRoute.show();
+        if (phoneMore != null && tab == PAGE_MORE) phoneMore.show();
         // Si este móvil ha planificado rutas por Alemania, el registro oficial de allí al día (con Wi-Fi; barato si no toca).
         BnetzaChargers.refreshIfDue(this);
         // Lo que ha gastado la app en reposo hasta ahora (para la tarjeta de Viajes).
@@ -358,6 +350,11 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         toggle.setEnabled(!starting);
         // Conectar: botón relleno de Material 3 en el acento; en marcha, Desconectar en el contenedor de error (HQL.Button).
         toggle.setActivated(running && !starting);
+        linkButton.setText(toggle.getText());
+        linkButton.setEnabled(!starting);
+        boolean on = LinkState.car == LinkState.Car.CONNECTED;
+        linkState.setText(((TextView) carRow.findViewById(R.id.hql_status_value)).getText());
+        linkIcon.setImageTintList(android.content.res.ColorStateList.valueOf(on ? PhoneCharts.ACCENT : PhoneCharts.TEXT));
         boolean waitServer = waitingForAaServer();
         hint.setOnClickListener(waitServer ? v -> openAaForServer() : null);
         hint.setClickable(waitServer);
@@ -466,12 +463,6 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         sw.setOnCheckedChangeListener(l);
     }
 
-    /**
-     * Menú del engranaje: ajustes, comprobación de requisitos, listas de TV y radio (solo
-     * Auto extendido), datos del coche (cuenta Leapmotor), idioma, añadir el widget (y, con Android 13+, el botón de los
-     * ajustes rápidos) y diagnóstico.
-     * (Sin «Tema»: la app va siempre en oscuro, estilo «Eléctrico».)
-     */
     /** Notas de una versión (de GitHub, en texto llano) con el enlace a la release; download: botón «Descargar». */
     private void showReleaseNotes(String title, UpdateCheck.Release r, boolean download) {
         // En el idioma del móvil (o de la app), si las notas lo traen.
@@ -590,97 +581,176 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         });
     }
 
-    /** Grupos del menú desplegados (mientras viva la app): se abren como se dejaron. */
-    private static final java.util.Set<Integer> openGroups = new java.util.HashSet<>();
+    // ------------------------------------------------------------------ Reiter
 
-    /**
-     * Menú ⚙: panel inferior con Ajustes (SettingsActivity) y el coche virtual arriba, el resto en grupos que se despliegan (Coche, Contenido del modo
-     * extendido, Juegos, App) y Diagnóstico abajo. Así crece sin hacerse una lista interminable (más emuladores, más
-     * listas…).
-     */
-    // ------------------------------------------------------------------ pestañas
-
-    /** Las dos partes de la app: «Conexión» (lo de siempre: modo, estado, conectar, ajustes) y «Viajes» (PhoneInsights). */
+    /** Fahrten und Statistik (PhoneInsights). */
     private PhoneInsights insights;
-    /** Pestaña «Casa» (Home Assistant). */
+    /** Home Assistant, Unterseite von „Mehr". */
     private PhoneHome phoneHome;
-    /** Pestaña «Mi coche» (PhoneCar): la app de Leapmotor a nuestra manera (28-10). */
+    /** Reiter „Auto" (PhoneCar), die Startseite. */
     private PhoneCar phoneCar;
-    /** Pestaña «Ruta» (PhoneRoute): planificar la ruta y las cargas en el móvil para el próximo viaje (3-11). */
+    /** Reiter „Route" (PhoneRoute): Route und Laden für die nächste Fahrt planen. */
     private PhoneRoute phoneRoute;
+    /** Reiter „Mehr" (PhoneMore). */
+    private PhoneMore phoneMore;
+    /** Modus, Verbindung und Messwerte (hql_activity_home.xml), Unterseite von „Auto" und „Mehr". */
     private View connectionPage;
+    /** Seiten: 0 Verbindung, 1 Fahrten, 2 Home Assistant, 3 Auto, 4 Route, 5 Mehr. */
     private int tab;
+    static final int PAGE_CONNECTION = 0;
+    static final int PAGE_TRIPS = 1;
+    static final int PAGE_HOME = 2;
+    static final int PAGE_CAR = 3;
+    static final int PAGE_ROUTE = 4;
+    static final int PAGE_MORE = 5;
+    private static final String K_PAGE = "page";
+    private static final String K_PARENT = "page_parent";
+    /** Reiter, von dem aus eine Unterseite geöffnet wurde. */
+    private int parent = PAGE_CAR;
     private com.google.android.material.bottomnavigation.BottomNavigationView navBar;
+    private boolean navSync;
+    private View shell;
+    /** Verbindungszeile auf der Seite „Auto". */
+    private android.widget.ImageView linkIcon;
+    private TextView linkState;
+    private MaterialButton linkButton;
+    /** Zurück-Geste ab Android 13; nur auf Unterseiten angemeldet, sonst schliesst das System die App wie gewohnt. */
+    private Object backCallback;
+
+    /** Rein: der Reiter, der zu einer Seite leuchtet. Verbindung und Home Assistant gehören zu dem, der sie geöffnet hat. */
+    static int navFor(int page, int parent) {
+        return page == PAGE_CONNECTION || page == PAGE_HOME ? parent : page;
+    }
 
     /**
-     * Pone debajo una barra con dos pestañas y, encima, la pantalla de siempre o la de Viajes. La de siempre se saca del
-     * layout tal cual (sus vistas siguen donde estaban). Se recuerda la última pestaña.
+     * Rein: die Seite beim Öffnen der App. Frisch gestartet nie auf einer Unterseite, nach einem Neuaufbau (hell/dunkel,
+     * Sprache) dort, wo man war.
      */
-    private void installTabs() {
+    static int startPage(int saved, int parent, boolean fresh) {
+        if (saved < PAGE_CONNECTION || saved > PAGE_MORE) return PAGE_CAR;
+        return fresh ? navFor(saved, parent) : saved;
+    }
+
+    /** Setzt die vier Reiter unter die Seiten. Die Seite „Verbindung" kommt unverändert aus dem Layout. */
+    private void installTabs(boolean fresh) {
         android.view.ViewGroup content = findViewById(android.R.id.content);
         connectionPage = content.getChildAt(0);
         content.removeView(connectionPage);
         connectionPage.setFitsSystemWindows(false);
         LinearLayout shell = new LinearLayout(this);
+        this.shell = shell;
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setFitsSystemWindows(true);
-        // Degradado muy leve (28-10, «efecto WOW»): el mismo oscuro arriba y un punto más claro abajo.
-        shell.setBackground(new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF0A0E14, 0xFF0E141C}));
         android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
         pages.addView(connectionPage);
         insights = new PhoneInsights(this);
         pages.addView(insights.view());
         phoneHome = new PhoneHome(this);
+        phoneHome.onBack = this::goBack;
         pages.addView(phoneHome.view());
         phoneCar = new PhoneCar(this);
+        phoneCar.setHeader(carHeader());
         pages.addView(phoneCar.view());
         phoneRoute = new PhoneRoute(this);
         pages.addView(phoneRoute.view());
+        phoneMore = new PhoneMore(this, this);
+        pages.addView(phoneMore.view());
         shell.addView(pages, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        // Barra de navegación de Material 3 (con la píldora en la pestaña activa).
+        ((android.view.ViewGroup) connectionPage.findViewById(R.id.hql_home_head)).addView(
+                PhoneUi.backTitle(this, Str.get(R.string.hql_tab_connection), 0, this::goBack));
+        View line = new View(this);
+        line.setBackgroundColor(PhoneCharts.GRID);
+        shell.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.max(1, Math.round(0.75f * getResources().getDisplayMetrics().density))));
         com.google.android.material.bottomnavigation.BottomNavigationView bar =
                 new com.google.android.material.bottomnavigation.BottomNavigationView(this);
-        bar.setBackgroundColor(0xFF0D131B);
+        bar.setBackgroundColor(PhoneCharts.PAGE);
+        bar.setElevation(0);
         bar.setLabelVisibilityMode(com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED);
         android.view.Menu menu = bar.getMenu();
-        menu.add(0, 0, 0, Str.get(R.string.hql_tab_connection)).setIcon(R.drawable.hql_ic_aa);
-        menu.add(0, 1, 1, Str.get(R.string.hql_tab_trips)).setIcon(R.drawable.hql_ic_efficiency);
-        // «Casa» y no «Home Assistant» (10-11: con cinco pestañas y la letra grande salía «Home Assi…»); dentro, el nombre entero.
-        menu.add(0, 2, 2, Str.get(R.string.hql_tab_home)).setIcon(R.drawable.hql_ic_home);
-        menu.add(0, 3, 3, Str.get(R.string.hql_car_tab)).setIcon(R.drawable.hql_ln_car);
-        menu.add(0, 4, 4, Str.get(R.string.hql_tab_route)).setIcon(R.drawable.hql_ic_route);
+        menu.add(0, PAGE_CAR, 0, Str.get(R.string.hql_menu_car)).setIcon(R.drawable.hql_nav_auto);
+        menu.add(0, PAGE_ROUTE, 1, Str.get(R.string.hql_tab_route)).setIcon(R.drawable.hql_nav_route);
+        menu.add(0, PAGE_TRIPS, 2, Str.get(R.string.hql_tab_trips)).setIcon(R.drawable.hql_nav_trips);
+        menu.add(0, PAGE_MORE, 3, Str.get(R.string.hql_tab_more)).setIcon(R.drawable.hql_nav_more);
         int[][] states = {{android.R.attr.state_checked}, {}};
-        android.content.res.ColorStateList fg = new android.content.res.ColorStateList(states, new int[]{0xFF00E5C7, 0xFF8296A9});
+        android.content.res.ColorStateList fg = new android.content.res.ColorStateList(states,
+                new int[]{PhoneCharts.ACCENT, PhoneCharts.DIM});
         bar.setItemIconTintList(fg);
+        bar.setItemTextAppearanceActive(R.style.HQL_Type_LabelMedium);
+        bar.setItemTextAppearanceInactive(R.style.HQL_Type_LabelMedium);
         bar.setItemTextColor(fg);
-        bar.setItemActiveIndicatorColor(android.content.res.ColorStateList.valueOf(0xFF0E3B37));
-        // Un latido corto al tocar una pestaña (solo al tocar).
-        bar.setItemRippleColor(android.content.res.ColorStateList.valueOf(0x3300E5C7));
+        bar.setItemActiveIndicatorEnabled(false);
+        bar.setItemRippleColor(android.content.res.ColorStateList.valueOf(PhoneCharts.RIPPLE));
         bar.setOnItemSelectedListener(item -> {
+            if (navSync) return true;
+            if (item.getItemId() == PAGE_MORE) phoneMore.back();
             selectTab(item.getItemId());
             return true;
         });
         navBar = bar;
         shell.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        // Con el teclado abierto (el buscador de Ruta) la barra se esconde: antes se subía encima del teclado y le quitaba
-        // sitio a lo que se escribe (10-11). El hueco del teclado lo sigue dejando la ventana (adjustResize). Se mira en
-        // los márgenes de la ventana entera a cada recolocación: a las vistas, en Android 11, les llegan ya sin el teclado.
+        // Mit offener Tastatur (Suche in „Route") verschwindet die Leiste, sonst läge sie darüber. Den Platz der Tastatur
+        // hält das Fenster frei (adjustResize); geprüft bei jedem Layout, weil Ansichten unter Android 11 sie nicht sehen.
         shell.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat.getRootWindowInsets(shell);
             boolean keyboard = insets != null && insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime());
             int want = keyboard ? View.GONE : View.VISIBLE;
-            if (bar.getVisibility() != want) bar.setVisibility(want);
+            if (bar.getVisibility() != want) {
+                bar.setVisibility(want);
+                line.setVisibility(want);
+            }
         });
         fitTabLabels(bar);
         setContentView(shell);
-        tab = getSharedPreferences("hql_home", MODE_PRIVATE).getInt("tab", 0);
+        android.content.SharedPreferences p = getSharedPreferences("hql_home", MODE_PRIVATE);
+        parent = p.getInt(K_PARENT, PAGE_CAR) == PAGE_MORE ? PAGE_MORE : PAGE_CAR;
+        tab = startPage(p.getInt(K_PAGE, PAGE_CAR), parent, fresh);
         applyTab();
     }
 
+    /** Oben auf „Auto": die Verbindung in einer Zeile (Antippen: Einzelheiten) und der Hinweis auf eine neue Version. */
+    private View carHeader() {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(Math.round(60 * d));
+        row.setBackgroundResource(selectable());
+        row.setOnClickListener(v -> openPage(PAGE_CONNECTION));
+        linkIcon = new android.widget.ImageView(this);
+        linkIcon.setImageResource(R.drawable.hql_ph_plugs);
+        int s = Math.round(24 * d);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(s, s);
+        ilp.setMarginEnd(Math.round(14 * d));
+        row.addView(linkIcon, ilp);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView title = new TextView(this);
+        title.setTextAppearance(R.style.HQL_Type_BodyLarge);
+        title.setTextColor(PhoneCharts.TEXT);
+        title.setText(Str.get(R.string.hql_tab_connection));
+        texts.addView(title);
+        linkState = new TextView(this);
+        linkState.setTextAppearance(R.style.HQL_Type_BodySmall);
+        linkState.setTextColor(PhoneCharts.DIM);
+        texts.addView(linkState);
+        row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        linkButton = new MaterialButton(this, null, androidx.appcompat.R.attr.borderlessButtonStyle);
+        linkButton.setTextColor(PhoneCharts.ACCENT);
+        linkButton.setOnClickListener(v -> toggle.performClick());
+        row.addView(linkButton);
+        box.addView(row);
+        View update = connectionPage.findViewById(R.id.hql_home_update);
+        ((android.view.ViewGroup) update.getParent()).removeView(update);
+        box.addView(update);
+        box.setPadding(0, 0, 0, Math.round(12 * d));
+        return box;
+    }
+
     /**
-     * Las cinco etiquetas de la barra, enteras: con la letra grande del móvil, las más largas («Connessione», «O meu
-     * carro») no caben en un quinto del ancho y salían con «…». Si alguna no cabe, todas encogen lo justo (hasta 9 sp).
+     * Las etiquetas de la barra, enteras: con la letra grande del móvil, las más largas («Connessione», «O meu
+     * carro») no caben en su parte del ancho y salían con «…». Si alguna no cabe, todas encogen lo justo (hasta 9 sp).
      */
     private void fitTabLabels(com.google.android.material.bottomnavigation.BottomNavigationView bar) {
         bar.post(() -> {
@@ -708,7 +778,7 @@ public class HomeActivity extends Activity implements LinkState.Listener {
         }
     }
 
-    /** Lleva a una pestaña (0 Conexión, 1 Viajes, 2 Home Assistant, 3 Mi coche, 4 Ruta): los enlaces «Todos los viajes ›». */
+    /** Wechselt zu einer Seite (PAGE_…), zum Beispiel für „Alle Fahrten". */
     void showTab(int i) {
         selectTab(i);
     }
@@ -716,164 +786,101 @@ public class HomeActivity extends Activity implements LinkState.Listener {
     private void selectTab(int i) {
         if (i == tab) return;
         tab = i;
-        getSharedPreferences("hql_home", MODE_PRIVATE).edit().putInt("tab", i).apply();
+        if (i != PAGE_CONNECTION && i != PAGE_HOME) parent = i;
+        savePage();
         applyTab();
     }
 
+    /** Öffnet eine Unterseite (Verbindung, Home Assistant); Zurück führt zu dem Reiter, von dem man kam. */
+    private void openPage(int page) {
+        if (tab == PAGE_MORE || tab == PAGE_CAR) parent = tab;
+        tab = page;
+        savePage();
+        applyTab();
+    }
+
+    private void savePage() {
+        getSharedPreferences("hql_home", MODE_PRIVATE).edit().putInt(K_PAGE, tab).putInt(K_PARENT, parent).apply();
+    }
+
     private void applyTab() {
-        connectionPage.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
-        insights.view().setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
-        phoneHome.view().setVisibility(tab == 2 ? View.VISIBLE : View.GONE);
-        phoneCar.view().setVisibility(tab == 3 ? View.VISIBLE : View.GONE);
-        phoneRoute.view().setVisibility(tab == 4 ? View.VISIBLE : View.GONE);
-        if (navBar.getSelectedItemId() != tab) navBar.setSelectedItemId(tab);
-        if (tab == 1) insights.show();
-        else insights.hide();
-        if (tab == 2) phoneHome.show();
-        else phoneHome.hide();
-        if (tab == 3) phoneCar.show();
-        else phoneCar.hide();
-        if (tab == 4) phoneRoute.show();
-        else phoneRoute.hide();
-    }
-
-    private void showMenu(View anchor) {
-        boolean ext = Config.MODE_AA_EXT.equals(cfg.mode());
-        com.google.android.material.bottomsheet.BottomSheetDialog sheet = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
-        float d = getResources().getDisplayMetrics().density;
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, 0, 0, Math.round(16 * d));
-        col.setBackgroundColor(0xFF161C24);
-        // Coche virtual: la pantalla del coche en el móvil (Android Auto, nuestras pantallas y rutas reales), sin coche.
-        // Asa del panel (Material 3) y, arriba, el coche virtual.
-        com.google.android.material.bottomsheet.BottomSheetDragHandleView handle =
-                new com.google.android.material.bottomsheet.BottomSheetDragHandleView(this);
-        col.addView(handle, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        // Ajustes (SettingsActivity): todo lo que se elige, en una pantalla por secciones.
-        col.addView(menuRow(sheet, 19, Str.get(R.string.hql_settings), R.drawable.hql_ln_gear));
-        col.addView(menuRow(sheet, 11, Str.get(R.string.hql_sim_menu), R.drawable.hql_ic_aa));
-        int[][] coche = {{7, R.string.hql_req_title}, {10, R.string.hql_cloud_menu},
-                {15, MapsNavListener.granted(this) ? R.string.hql_maps_read_on : R.string.hql_maps_read}};
-        menuGroup(sheet, col, 1, Str.get(R.string.hql_menu_car), R.drawable.hql_ic_gauges, coche);
-        if (ext) {
-            menuGroup(sheet, col, 2, Str.get(R.string.hql_menu_content), R.drawable.hql_ic_tv,
-                    new int[][]{{2, R.string.hql_tv_list}, {3, R.string.hql_radio_list}, {23, R.string.hql_radio_favs},
-                            {12, R.string.hql_web_bookmarks}, {16, R.string.hql_ha_menu}, {20, R.string.hql_video_folder}, {22, R.string.hql_companion_menu}});
-            // Una sola carpeta para todas las consolas: cada emulador coge sus archivos.
-            menuGroup(sheet, col, 3, Str.get(R.string.hql_games), R.drawable.hql_ic_games, new int[][]{{14, R.string.hql_nes_folder}});
+        connectionPage.setVisibility(tab == PAGE_CONNECTION ? View.VISIBLE : View.GONE);
+        insights.view().setVisibility(tab == PAGE_TRIPS ? View.VISIBLE : View.GONE);
+        phoneHome.view().setVisibility(tab == PAGE_HOME ? View.VISIBLE : View.GONE);
+        phoneCar.view().setVisibility(tab == PAGE_CAR ? View.VISIBLE : View.GONE);
+        phoneRoute.view().setVisibility(tab == PAGE_ROUTE ? View.VISIBLE : View.GONE);
+        phoneMore.view().setVisibility(tab == PAGE_MORE ? View.VISIBLE : View.GONE);
+        // „Mehr" zeigt Gruppen auf grauem Grund, alles andere steht auf Weiss.
+        shell.setBackgroundColor(getColor(tab == PAGE_MORE ? R.color.hql_group_page : R.color.hql_page));
+        int nav = navFor(tab, parent);
+        if (navBar.getSelectedItemId() != nav) {
+            navSync = true;
+            navBar.setSelectedItemId(nav);
+            navSync = false;
         }
-        java.util.List<int[]> app = new java.util.ArrayList<>();
-        app.add(new int[]{13, R.string.hql_update_check});
-        app.add(new int[]{18, R.string.hql_backup_menu});
-        app.add(new int[]{17, R.string.hql_terms_title});
-        app.add(new int[]{21, R.string.hql_about_menu});
-        if (android.os.Build.VERSION.SDK_INT >= 33) app.add(new int[]{4, R.string.hql_language});
-        if (android.os.Build.VERSION.SDK_INT >= 26) app.add(new int[]{8, R.string.hql_w_add_widget});
-        if (android.os.Build.VERSION.SDK_INT >= 33) app.add(new int[]{9, R.string.hql_w_add_tile});
-        menuGroup(sheet, col, 4, Str.get(R.string.hql_menu_app), R.drawable.hql_ic_settings, app.toArray(new int[0][]));
-        col.addView(divider());
-        // Formulario de GitHub con el log ya preparado (IssueReport), o por otra app.
-        col.addView(menuRow(sheet, 24, Str.get(R.string.hql_issue_menu), R.drawable.hql_ic_notif));
-        col.addView(menuRow(sheet, 6, Str.get(R.string.hql_diagnostics), R.drawable.hql_ic_notif));
-        android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        sv.addView(col);
-        sheet.setContentView(sv);
-        sheet.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
-        sheet.getBehavior().setSkipCollapsed(true);
-        sheet.show();
-        // El fondo del panel, del mismo color que la lista (si no, queda una franja de otro tono arriba).
-        View box = sheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-        if (box != null) box.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF161C24));
+        if (tab == PAGE_TRIPS) insights.show();
+        else insights.hide();
+        if (tab == PAGE_HOME) phoneHome.show();
+        else phoneHome.hide();
+        if (tab == PAGE_CAR) phoneCar.show();
+        else phoneCar.hide();
+        if (tab == PAGE_ROUTE) phoneRoute.show();
+        else phoneRoute.hide();
+        if (tab == PAGE_MORE) phoneMore.show();
+        syncBack();
     }
 
-    /**
-     * Un grupo plegable del menú (lista de Material 3): icono, título, cuántas opciones tiene y una flecha que gira al
-     * desplegarlo; debajo, sus opciones.
-     */
-    private void menuGroup(android.app.Dialog sheet, LinearLayout col, int key, String title, int icon, int[][] items) {
-        float d = getResources().getDisplayMetrics().density;
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        head.setMinimumHeight(Math.round(56 * d));
-        head.setPadding(Math.round(16 * d), 0, Math.round(16 * d), 0);
-        head.setBackgroundResource(selectable());
-        head.addView(leading(icon, 0xFF00E5C7));
-        TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
-        t.setTextColor(0xFFEAF2F7);
-        t.setText(title);
-        head.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView n = new TextView(this);
-        n.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge);
-        n.setTextColor(0xFF8296A9);
-        n.setText(String.valueOf(items.length));
-        n.setPadding(0, 0, Math.round(8 * d), 0);
-        head.addView(n);
-        android.widget.ImageView chevron = new android.widget.ImageView(this);
-        chevron.setImageResource(R.drawable.ic_chevron_right);
-        chevron.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFA3B3C2));
-        int cs = Math.round(24 * d);
-        head.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        for (int[] it : items) box.addView(menuRow(sheet, it[0], Str.get(it[1]), 0));
-        boolean[] first = {true};
-        Runnable sync = () -> {
-            boolean open = openGroups.contains(key);
-            box.setVisibility(open ? View.VISIBLE : View.GONE);
-            float rot = open ? 90 : 0;
-            if (first[0]) chevron.setRotation(rot);
-            else chevron.animate().rotation(rot).setDuration(180).start();
-            first[0] = false;
-        };
-        head.setOnClickListener(v -> {
-            if (!openGroups.remove(key)) openGroups.add(key);
-            sync.run();
-        });
-        sync.run();
-        col.addView(divider());
-        col.addView(head);
-        col.addView(box);
+    private boolean canGoBack() {
+        return tab == PAGE_CONNECTION || tab == PAGE_HOME || (tab == PAGE_MORE && phoneMore.deep());
     }
 
-    private View divider() {
-        com.google.android.material.divider.MaterialDivider dv = new com.google.android.material.divider.MaterialDivider(this);
-        dv.setDividerColor(0xFF242C36);
-        return dv;
+    private void goBack() {
+        if (tab == PAGE_MORE) phoneMore.back();
+        else if (canGoBack()) selectTab(parent);
     }
 
-    private android.widget.ImageView leading(int icon, int color) {
-        float d = getResources().getDisplayMetrics().density;
-        android.widget.ImageView iv = new android.widget.ImageView(this);
-        iv.setImageResource(icon);
-        iv.setImageTintList(android.content.res.ColorStateList.valueOf(color));
-        int s = Math.round(24 * d);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
-        lp.rightMargin = Math.round(16 * d);
-        iv.setLayoutParams(lp);
-        return iv;
+    private void syncBack() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        boolean want = canGoBack();
+        if (want == (backCallback != null)) return;
+        if (want) {
+            android.window.OnBackInvokedCallback cb = this::goBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            backCallback = cb;
+        } else {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
     }
 
-    /** Una fila de la lista: con icono (las sueltas) o sangrada bajo su grupo (icon 0). */
-    private View menuRow(android.app.Dialog sheet, int id, String text, int icon) {
-        float d = getResources().getDisplayMetrics().density;
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(Math.round(52 * d));
-        row.setPadding(Math.round((icon != 0 ? 16 : 56) * d), Math.round(6 * d), Math.round(16 * d), Math.round(6 * d));
-        row.setBackgroundResource(selectable());
-        if (icon != 0) row.addView(leading(icon, 0xFFA3B3C2));
-        TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-        t.setTextColor(0xFFEAF2F7);
-        t.setText(text);
-        row.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        row.setOnClickListener(v -> {
-            sheet.dismiss();
-            onMenuItem(id);
-        });
-        return row;
+    /** Vor Android 13, und danach, solange das System die neue Zurück-Geste für die App nicht nutzt. */
+    @Override
+    public void onBackPressed() {
+        if (navBar != null && canGoBack()) goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    public void onMore(int id) {
+        switch (id) {
+            case PhoneMore.PAGE_CONNECTION:
+                openPage(PAGE_CONNECTION);
+                break;
+            case PhoneMore.PAGE_HOME:
+                openPage(PAGE_HOME);
+                break;
+            case PhoneMore.LOOK:
+                startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.EXTRA_LOOK, true));
+                break;
+            default:
+                onMenuItem(id);
+        }
+    }
+
+    @Override
+    public void onMoreMoved() {
+        syncBack();
     }
 
     private int selectable() {

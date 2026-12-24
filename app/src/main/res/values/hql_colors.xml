@@ -1,43 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- headqlink: paleta «Eléctrico» (siempre oscura: fondo casi negro, capas de superficie, cian que pasa a verde
-     eléctrico). Texto con contraste ≥ 4,5:1 sobre fondo y superficies. -->
+<!-- Farben der Handy-App, hell. Dunkel: values-night. Kontrast von Text mindestens 4,5:1 auf jeder Fläche. -->
 <resources>
-    <!-- Fondo y superficies, de más hundido a más elevado -->
-    <color name="hql_bg">#0A0E14</color>
-    <color name="hql_terminal">#06090D</color>
-    <color name="hql_surface">#111821</color>
-    <color name="hql_surface_hi">#17202B</color>
-    <color name="hql_surface_top">#1E2935</color>
-    <color name="hql_outline">#243140</color>
-    <color name="hql_outline_strong">#34465A</color>
-    <!-- Filo superior de las tarjetas (luz que cae de arriba) -->
-    <color name="hql_edge">#2E4256</color>
-
-    <!-- Texto: 15,8:1 · 8,3:1 · 5,9:1 sobre hql_surface -->
-    <color name="hql_text">#EAF2F7</color>
-    <color name="hql_text_dim">#A3B3C2</color>
-    <color name="hql_text_faint">#8296A9</color>
-
-    <!-- Acento: cian → verde eléctrico (degradados) -->
-    <color name="hql_accent">#00E5C7</color>
-    <color name="hql_accent_2">#4CFF9F</color>
-    <color name="hql_accent_container">#0E3B37</color>
-    <color name="hql_accent_tint">#1400E5C7</color>
-    <color name="hql_on_accent">#00211C</color>
-    <color name="hql_ripple">#3300E5C7</color>
-
-    <!-- Estados (chips, iconos de la comprobación) -->
-    <color name="hql_ok">#4CFF9F</color>
-    <color name="hql_warn">#FFB547</color>
-    <color name="hql_error">#FF6B7A</color>
-    <color name="hql_on_error">#2B0007</color>
-    <color name="hql_error_container">#3A1A22</color>
-    <color name="hql_idle">#5B6B7C</color>
-
-    <!-- Log de Diagnóstico (texto de terminal) -->
-    <color name="hql_log_text">#9EE6D6</color>
-    <!-- Clima encendido desde el widget (LinkWidgetViews): frío, calor y automático. -->
-    <color name="hql_climate_cold">#64B5F6</color>
-    <color name="hql_climate_heat">#F28B82</color>
-    <color name="hql_climate_auto">#FDD663</color>
+    <color name="hql_bg">#FFFFFF</color>
+    <color name="hql_terminal">#F5F6F7</color>
+    <color name="hql_surface">#FFFFFF</color>
+    <color name="hql_surface_hi">#F5F6F7</color>
+    <color name="hql_surface_top">#EFF1F3</color>
+    <color name="hql_outline">#E4E6E9</color>
+    <color name="hql_outline_strong">#C9CDD2</color>
+    <color name="hql_edge">#E4E6E9</color>
+    <color name="hql_text">#16191D</color>
+    <color name="hql_text_dim">#5A5F66</color>
+    <color name="hql_text_faint">#646A72</color>
+    <color name="hql_accent">#2B63D9</color>
+    <color name="hql_accent_2">#2B63D9</color>
+    <color name="hql_primary">#2B63D9</color>
+    <color name="hql_on_primary">#FFFFFF</color>
+    <color name="hql_accent_container">#EAF0FC</color>
+    <color name="hql_accent_tint">#142B63D9</color>
+    <color name="hql_on_accent">#FFFFFF</color>
+    <color name="hql_ripple">#1F2B63D9</color>
+    <color name="hql_ok">#17693A</color>
+    <color name="hql_warn">#8F4E00</color>
+    <color name="hql_error">#C22F2B</color>
+    <color name="hql_on_error">#FFFFFF</color>
+    <color name="hql_error_container">#FBE9E8</color>
+    <color name="hql_idle">#8A9099</color>
+    <color name="hql_log_text">#16191D</color>
+    <color name="hql_climate_cold">#2B63D9</color>
+    <color name="hql_climate_heat">#C22F2B</color>
+    <color name="hql_climate_auto">#8F4E00</color>
+    <color name="hql_page">#FFFFFF</color>
+    <color name="hql_group_page">#EFF1F3</color>
+    <color name="hql_group">#FFFFFF</color>
+    <bool name="hql_light_bars">true</bool>
 </resources>

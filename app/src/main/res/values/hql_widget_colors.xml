@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Farben des Startbildschirm-Widgets: immer dunkel, weil der Launcher das Widget ausserhalb der App zeichnet. -->
+<resources>
+    <color name="hql_w_accent">#8FB3FF</color>
+    <color name="hql_w_bg">#131517</color>
+    <color name="hql_w_climate_auto">#F2B65A</color>
+    <color name="hql_w_climate_cold">#8FB3FF</color>
+    <color name="hql_w_climate_heat">#FF8A80</color>
+    <color name="hql_w_edge">#33383E</color>
+    <color name="hql_w_error">#FF8A80</color>
+    <color name="hql_w_ok">#6FCF97</color>
+    <color name="hql_w_on_accent">#0F1B33</color>
+    <color name="hql_w_outline">#33383E</color>
+    <color name="hql_w_outline_strong">#4A515A</color>
+    <color name="hql_w_ripple">#298FB3FF</color>
+    <color name="hql_w_surface">#1C1F23</color>
+    <color name="hql_w_surface_top">#2E3338</color>
+    <color name="hql_w_terminal">#0E1012</color>
+    <color name="hql_w_text">#F2F3F5</color>
+    <color name="hql_w_text_dim">#B0B6BE</color>
+    <color name="hql_w_text_faint">#9AA1AA</color>
+    <color name="hql_w_warn">#F2B65A</color>
+</resources>

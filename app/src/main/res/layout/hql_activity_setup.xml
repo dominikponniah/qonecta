@@ -67,10 +67,7 @@
                 android:id="@+id/hql_next"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:elevation="8dp"
-                android:minWidth="170dp"
-                android:outlineAmbientShadowColor="@color/hql_accent"
-                android:outlineSpotShadowColor="@color/hql_accent" />
+                android:minWidth="170dp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

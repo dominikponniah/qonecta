@@ -212,7 +212,7 @@ public class HomeAssistantActivity extends Activity {
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             MaterialCheckBox cb = new MaterialCheckBox(this);
             cb.setText(e.name);
-            cb.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
+            cb.setTextAppearance(R.style.HQL_Type_BodyLarge);
             cb.setTextColor(getColor(R.color.hql_text));
             cb.setChecked(chosen.contains(e.id));
             // 📌: fijado en la barra lateral del coche (solo lo elegido que hace algo al tocarlo; los sensores, no).
@@ -250,7 +250,7 @@ public class HomeAssistantActivity extends Activity {
             TextView st = new TextView(this);
             st.setText(e.value());
             st.setTextColor(getColor(R.color.hql_text_faint));
-            st.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            st.setTextAppearance(R.style.HQL_Type_BodyMedium);
             st.setSingleLine(true);
             row.addView(st);
             row.addView(pin);

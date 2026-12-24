@@ -151,4 +151,7 @@
     <string name="hql_dr_live_regen">Je wint veel energie terug.</string>
     <string name="hql_dr_live_steady">Zuinig. Ga zo door.</string>
     <string name="hql_dr_no_sum">De besparingen tellen niet zomaar op.</string>
+    <string name="hql_tab_more">Meer</string>
+    <string name="hql_more_car">In de auto</string>
+    <string name="hql_more_content">Radio, tv en video\'s</string>
 </resources>

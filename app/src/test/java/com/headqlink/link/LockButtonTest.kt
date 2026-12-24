@@ -218,12 +218,12 @@ class LockButtonTest {
         assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche cerrado. Abrir", b.description)
-        assertEquals(green, b.color)
-        assertEquals(green, b.icon.imageTintList!!.defaultColor)
+        assertEquals(PhoneCharts.OK, b.color)
+        assertEquals(PhoneCharts.OK, b.icon.imageTintList!!.defaultColor)
         assertEquals(R.drawable.hql_ic_cw_lock, shadowOf(b.icon.drawable).createdFromResId)
         val card = b.circle as com.google.android.material.card.MaterialCardView
-        assertEquals(green, card.strokeColor)
-        assertEquals(0x2E4CFF9F, card.cardBackgroundColor.defaultColor)
+        assertEquals(PhoneCharts.OK, card.strokeColor)
+        assertEquals(PhoneCharts.SOFT, card.cardBackgroundColor.defaultColor)
         assertEquals("unlock", tap(act, b))
         // Los demás, sin color.
         assertEquals(PhoneCharts.DIM, buttons(orders)[3].color)
@@ -236,10 +236,10 @@ class LockButtonTest {
         assertEquals(listOf("Cerrar", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche abierto. Cerrar", b.description)
-        assertEquals(red, b.color)
-        assertEquals(red, b.icon.imageTintList!!.defaultColor)
+        assertEquals(PhoneCharts.BAD, b.color)
+        assertEquals(PhoneCharts.BAD, b.icon.imageTintList!!.defaultColor)
         assertEquals(R.drawable.hql_ic_cw_unlock, shadowOf(b.icon.drawable).createdFromResId)
-        assertEquals(red, (b.circle as com.google.android.material.card.MaterialCardView).strokeColor)
+        assertEquals(PhoneCharts.BAD, (b.circle as com.google.android.material.card.MaterialCardView).strokeColor)
         assertEquals("lock", tap(act, b))
     }
 
@@ -287,7 +287,7 @@ class LockButtonTest {
         val b = buttons(orders)[0]
         assertFalse(b.busy)
         assertEquals("Cerrar", b.label)
-        assertEquals(red, b.color)
+        assertEquals(PhoneCharts.BAD, b.color)
         assertEquals("Coche abierto. Cerrar", b.description)
         // Y el texto de arriba de «Mi coche» dice lo mismo, aunque la foto de la nube siga con lo de antes.
         assertEquals(false, CarOrders.locked(ctx, true))
@@ -297,7 +297,7 @@ class LockButtonTest {
         idle()
         assertEquals(listOf(CarCommand.Kind.UNLOCK, CarCommand.Kind.LOCK), car.sent)
         assertEquals("Abrir", buttons(orders)[0].label)
-        assertEquals(green, buttons(orders)[0].color)
+        assertEquals(PhoneCharts.OK, buttons(orders)[0].color)
     }
 
     @Test
@@ -320,7 +320,7 @@ class LockButtonTest {
         val b = buttons(orders)[0]
         assertFalse(b.busy)
         assertEquals("Cerrar", b.label)
-        assertEquals(red, b.color)
+        assertEquals(PhoneCharts.BAD, b.color)
         assertTrue(b.circle.isClickable)
         assertNull(pending)
     }
@@ -350,7 +350,7 @@ class LockButtonTest {
         idle()
         assertFalse(buttons(orders)[0].busy)
         assertEquals("Abrir", buttons(orders)[0].label)
-        assertEquals(green, buttons(orders)[0].color)
+        assertEquals(PhoneCharts.OK, buttons(orders)[0].color)
     }
 
     @Test
@@ -449,7 +449,7 @@ class LockButtonTest {
         assertTrue(visible(v, R.id.hql_w_car_lock))
         assertTrue(visible(v, R.id.hql_w_car_unlock))
         assertEquals("Cerrar", text(v, R.id.hql_w_car_lock_label))
-        assertEquals(ctx.getColor(R.color.hql_text), v.findViewById<TextView>(R.id.hql_w_car_lock_label).currentTextColor)
+        assertEquals(ctx.getColor(R.color.hql_w_text), v.findViewById<TextView>(R.id.hql_w_car_lock_label).currentTextColor)
         assertEquals(R.drawable.hql_w_seg_off, background(v, R.id.hql_w_car_lock))
         assertEquals("lock", tapWidget(v, R.id.hql_w_car_lock))
         assertEquals("unlock", tapWidget(v, R.id.hql_w_car_unlock))

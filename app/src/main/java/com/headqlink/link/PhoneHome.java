@@ -47,8 +47,12 @@ final class PhoneHome {
         }
     };
 
+    /** Zurück zu „Mehr" (gesetzt von HomeActivity). */
+    Runnable onBack = () -> { };
+
     PhoneHome(Activity act) {
         this.act = act;
+        PhoneCharts.use(act);
         ha = new HomeAssistant(act);
         root = new ScrollView(act);
         root.setFillViewport(true);
@@ -97,13 +101,13 @@ final class PhoneHome {
 
     private void render() {
         col.removeAllViews();
-        col.addView(PhoneUi.title(act, Str.get(R.string.hql_ha_title), 12));
+        col.addView(PhoneUi.backTitle(act, Str.get(R.string.hql_ha_title), 12, () -> onBack.run()));
         if (!ha.configured() || ha.entities().isEmpty()) {
             MaterialCardView card = card();
             LinearLayout in = new LinearLayout(act);
             in.setOrientation(LinearLayout.VERTICAL);
             in.setPadding(dp(18), dp(18), dp(18), dp(18));
-            in.addView(text(Str.get(R.string.hql_ha_intro), com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
+            in.addView(text(Str.get(R.string.hql_ha_intro), R.style.HQL_Type_BodyMedium,
                     PhoneCharts.DIM));
             MaterialButton go = new MaterialButton(act);
             go.setText(Str.get(ha.configured() ? R.string.hql_ha_pick : R.string.hql_ha_setup));
@@ -118,7 +122,7 @@ final class PhoneHome {
         LinearLayout head = new LinearLayout(act);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView status = text(error != null ? Str.get(R.string.hql_ha_error, error) : shown.isEmpty() ? Str.get(R.string.hql_ha_loading) : "",
-                com.google.android.material.R.style.TextAppearance_Material3_BodySmall, error != null ? PhoneCharts.BAD : PhoneCharts.FAINT);
+                R.style.HQL_Type_BodySmall, error != null ? PhoneCharts.BAD : PhoneCharts.FAINT);
         head.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton edit = new MaterialButton(act, null, androidx.appcompat.R.attr.borderlessButtonStyle);
         edit.setText(Str.get(R.string.hql_ha_edit));
@@ -141,8 +145,8 @@ final class PhoneHome {
         boolean on = HomeAssistant.active(e);
         boolean light = "light".equals(e.domain);
         MaterialCardView card = card();
-        card.setCardBackgroundColor(on ? (light ? 0xFF4A3B12 : 0xFF0E3B37) : 0xFF111821);
-        card.setStrokeColor(on ? (light ? 0xFF7A6020 : 0xFF14605A) : 0xFF243140);
+        card.setCardBackgroundColor(on ? PhoneCharts.SOFT_ACCENT : PhoneCharts.CARD);
+        card.setStrokeColor(on ? PhoneCharts.ACCENT : PhoneCharts.GRID);
         LinearLayout in = new LinearLayout(act);
         in.setOrientation(LinearLayout.VERTICAL);
         in.setPadding(dp(14), dp(12), dp(14), dp(14));
@@ -153,13 +157,13 @@ final class PhoneHome {
         icon.setText(HomeScreen.glyph(e));
         icon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         top.addView(icon);
-        TextView state = text(e.id.equals(busy) ? "…" : HomeScreen.stateText(e), com.google.android.material.R.style.TextAppearance_Material3_LabelLarge,
-                on ? (light ? 0xFFFFD27A : PhoneCharts.ACCENT) : PhoneCharts.DIM);
+        TextView state = text(e.id.equals(busy) ? "…" : HomeScreen.stateText(e), R.style.HQL_Type_LabelLarge,
+                on ? PhoneCharts.ACCENT : PhoneCharts.DIM);
         state.setGravity(Gravity.END);
         state.setSingleLine(true);
         top.addView(state, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         in.addView(top);
-        TextView name = text(e.name, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall, PhoneCharts.TEXT);
+        TextView name = text(e.name, R.style.HQL_Type_TitleSmall, PhoneCharts.TEXT);
         name.setMaxLines(2);
         name.setPadding(0, dp(10), 0, 0);
         in.addView(name);
@@ -201,10 +205,10 @@ final class PhoneHome {
 
     private MaterialCardView card() {
         MaterialCardView c = new MaterialCardView(act, null, com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        c.setCardBackgroundColor(0xFF111821);
-        c.setStrokeColor(0xFF243140);
-        c.setRadius(dp(20));
-        c.setRippleColor(ColorStateList.valueOf(0x3300E5C7));
+        c.setCardBackgroundColor(PhoneCharts.CARD);
+        c.setStrokeColor(PhoneCharts.GRID);
+        c.setRadius(dp(PhoneUi.RADIUS));
+        c.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
         return c;
     }
 

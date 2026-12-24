@@ -3,13 +3,13 @@ package com.headqlink.link;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.View;
+
+import com.andrerinas.openheadunit.R;
 
 import java.util.Locale;
 
@@ -19,17 +19,60 @@ import java.util.Locale;
  * silueta de un recorrido. Escalan con la densidad de la pantalla.
  */
 final class PhoneCharts {
-    static final int ACCENT = 0xFF00E5C7;
-    static final int ACCENT_2 = 0xFF4CFF9F;
-    static final int TEXT = 0xFFEAF2F7;
-    static final int DIM = 0xFFA3B3C2;
-    static final int FAINT = 0xFF8296A9;
-    static final int GRID = 0xFF243140;
-    static final int TRACK = 0xFF1E2935;
-    static final int OK = 0xFF4CFF9F;
-    static final int WARN = 0xFFFFB547;
-    static final int BAD = 0xFFFF6B7A;
-    static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    /**
+     * Farben der Handy-App (res/values/hql_colors.xml, dunkel in values-night). use() liest sie beim Aufbau jeder Ansicht
+     * neu: Wechselt das System zwischen hell und dunkel, baut Android die Ansichten ohnehin neu auf.
+     */
+    static int ACCENT;
+    static int ON_ACCENT;
+    static int SOFT_ACCENT;
+    static int TEXT;
+    static int DIM;
+    static int FAINT;
+    static int GRID;
+    static int TRACK;
+    static int SOFT;
+    static int CARD;
+    static int PAGE;
+    static int RIPPLE;
+    static int OK;
+    static int WARN;
+    static int BAD;
+    static Typeface REGULAR = Typeface.DEFAULT;
+    static Typeface MEDIUM = Typeface.DEFAULT_BOLD;
+
+    static void use(Context c) {
+        ACCENT = c.getColor(R.color.hql_accent);
+        ON_ACCENT = c.getColor(R.color.hql_on_accent);
+        SOFT_ACCENT = c.getColor(R.color.hql_accent_container);
+        TEXT = c.getColor(R.color.hql_text);
+        DIM = c.getColor(R.color.hql_text_dim);
+        FAINT = c.getColor(R.color.hql_text_faint);
+        GRID = c.getColor(R.color.hql_outline);
+        TRACK = c.getColor(R.color.hql_surface_top);
+        SOFT = c.getColor(R.color.hql_surface_hi);
+        CARD = c.getColor(R.color.hql_surface);
+        PAGE = c.getColor(R.color.hql_bg);
+        RIPPLE = c.getColor(R.color.hql_ripple);
+        OK = c.getColor(R.color.hql_ok);
+        WARN = c.getColor(R.color.hql_warn);
+        BAD = c.getColor(R.color.hql_error);
+        REGULAR = font(c, R.font.hql_hanken_400, Typeface.DEFAULT);
+        MEDIUM = medium(c);
+    }
+
+    static Typeface medium(Context c) {
+        return font(c, R.font.hql_hanken_500, Typeface.DEFAULT_BOLD);
+    }
+
+    private static Typeface font(Context c, int id, Typeface fallback) {
+        try {
+            Typeface t = androidx.core.content.res.ResourcesCompat.getFont(c, id);
+            return t != null ? t : fallback;
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
 
     private PhoneCharts() {
     }
@@ -73,14 +116,12 @@ final class PhoneCharts {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeWidth(stroke);
-            p.setShader(null);
             p.setColor(TRACK);
             cv.drawArc(r, 135, 270, false, p);
             if (!Double.isNaN(pct)) {
                 int col = pct < 15 ? BAD : pct < 30 ? WARN : ACCENT;
-                p.setShader(new LinearGradient(r.left, r.bottom, r.right, r.top, col, pct < 30 ? col : ACCENT_2, Shader.TileMode.CLAMP));
+                p.setColor(col);
                 cv.drawArc(r, 135, (float) (270 * Math.max(0, Math.min(100, pct)) / 100), false, p);
-                p.setShader(null);
             }
             p.setStyle(Paint.Style.FILL);
             p.setTextAlign(Paint.Align.CENTER);
@@ -97,7 +138,7 @@ final class PhoneCharts {
             }
             p.setTextSize(s * 0.085f);
             p.setColor(FAINT);
-            p.setTypeface(Typeface.DEFAULT);
+            p.setTypeface(REGULAR);
             cv.drawText(sub, w / 2, cy + s * 0.17f, p);
         }
     }
@@ -137,12 +178,8 @@ final class PhoneCharts {
             for (int i = 0; i < n; i++) {
                 float x = i * slot + (slot - bw) / 2;
                 float bh = (float) ((bottom - top) * bars[i] / max);
-                p.setColor(bars[i] > 0 ? 0xFF14605A : TRACK);
-                if (bars[i] > 0) {
-                    p.setShader(new LinearGradient(0, bottom - bh, 0, bottom, ACCENT, 0xFF0E3B37, Shader.TileMode.CLAMP));
-                }
+                p.setColor(bars[i] > 0 ? ACCENT : TRACK);
                 cv.drawRoundRect(x, bottom - Math.max(bh, dp(this, 2)), x + bw, bottom, dp(this, 3), dp(this, 3), p);
-                p.setShader(null);
             }
             // La línea de consumo (kWh/100 km) en su propia escala, solo donde hay dato.
             double lmin = Double.MAX_VALUE;
@@ -328,9 +365,8 @@ final class PhoneCharts {
             fill.lineTo(firstX, bottom);
             fill.close();
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, top, 0, bottom, 0x6600E5C7, 0x0000E5C7, Shader.TileMode.CLAMP));
+            p.setColor(SOFT_ACCENT);
             cv.drawPath(fill, p);
-            p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(dp(this, small ? 2 : 2.5f));
             p.setColor(ACCENT);
@@ -344,7 +380,7 @@ final class PhoneCharts {
                 p.setTextAlign(px > w * 0.7f ? Paint.Align.RIGHT : Paint.Align.LEFT);
                 cv.drawText(String.format(Locale.getDefault(), "%.0f kW", peak), px + (px > w * 0.7f ? -dp(this, 8) : dp(this, 8)),
                         py + dp(this, 4), p);
-                p.setTypeface(Typeface.DEFAULT);
+                p.setTypeface(REGULAR);
                 p.setColor(FAINT);
                 p.setTextSize(dp(this, 10));
                 p.setTextAlign(Paint.Align.RIGHT);
@@ -419,14 +455,14 @@ final class PhoneCharts {
                 cv.drawPath(path, p);
             }
             p.setStyle(Paint.Style.FILL);
-            p.setColor(ACCENT_2);
+            p.setColor(ACCENT);
             for (int i = 0; i < binPct.length && i < binKw.length; i++) {
                 if (Double.isNaN(binKw[i])) continue;
                 float x = (float) (left + (right - left) * binPct[i] / 100);
                 float y = (float) (bottom - (bottom - top) * binKw[i] / kmax);
                 cv.drawCircle(x, y, dp(this, 3), p);
             }
-            p.setTypeface(Typeface.DEFAULT);
+            p.setTypeface(REGULAR);
             p.setColor(FAINT);
             p.setTextSize(dp(this, 10));
             p.setTextAlign(Paint.Align.RIGHT);
@@ -477,7 +513,7 @@ final class PhoneCharts {
             float w = getWidth();
             float h = getHeight();
             p.setStyle(Paint.Style.FILL);
-            p.setColor(0xFF111821);
+            p.setColor(CARD);
             cv.drawRoundRect(0, 0, w, h, dp(this, 14), dp(this, 14), p);
             if (track.length < 2) return;
             double la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
@@ -514,13 +550,12 @@ final class PhoneCharts {
             p.setStrokeJoin(Paint.Join.ROUND);
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeWidth(dp(this, 3));
-            p.setShader(new LinearGradient(sx, sy, ex, ey, ACCENT, ACCENT_2, Shader.TileMode.CLAMP));
+            p.setColor(ACCENT);
             cv.drawPath(path, p);
-            p.setShader(null);
             p.setStyle(Paint.Style.FILL);
             p.setColor(TEXT);
             cv.drawCircle(sx, sy, dp(this, 3.5f), p);
-            p.setColor(ACCENT_2);
+            p.setColor(ACCENT);
             cv.drawCircle(ex, ey, dp(this, 4.5f), p);
         }
     }
@@ -563,7 +598,7 @@ final class PhoneCharts {
             for (int i = 0; i < labels.length; i++) {
                 float cy = i * row + row / 2;
                 p.setStyle(Paint.Style.FILL);
-                p.setTypeface(Typeface.DEFAULT);
+                p.setTypeface(REGULAR);
                 p.setTextSize(dp(this, 13));
                 p.setColor(DIM);
                 p.setTextAlign(Paint.Align.LEFT);
@@ -579,7 +614,7 @@ final class PhoneCharts {
                 }
                 // La nota («62 viajes») a la derecha y el valor justo antes, sin pisarse.
                 String note = notes.length > i && notes[i] != null ? notes[i] : "";
-                p.setTypeface(Typeface.DEFAULT);
+                p.setTypeface(REGULAR);
                 p.setTextSize(dp(this, 10));
                 p.setColor(FAINT);
                 p.setTextAlign(Paint.Align.RIGHT);

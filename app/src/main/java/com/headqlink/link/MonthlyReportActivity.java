@@ -67,7 +67,7 @@ public class MonthlyReportActivity extends Activity {
         back.setOnClickListener(v -> finish());
         bar.addView(back);
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge);
+        t.setTextAppearance(R.style.HQL_Type_TitleLarge);
         t.setTextColor(0xFFEAF2F7);
         t.setText(Str.get(R.string.hql_report_title));
         t.setPadding(dp(8), 0, 0, 0);
@@ -81,7 +81,7 @@ public class MonthlyReportActivity extends Activity {
         next = icon(R.drawable.ic_chevron_right, Str.get(R.string.hql_report_next));
         next.setOnClickListener(v -> go(index + 1));
         title = new TextView(this);
-        title.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
+        title.setTextAppearance(R.style.HQL_Type_TitleMedium);
         title.setTextColor(0xFFEAF2F7);
         title.setGravity(Gravity.CENTER);
         nav.addView(prev);
@@ -95,6 +95,10 @@ public class MonthlyReportActivity extends Activity {
         sv.addView(body);
         col.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(col);
+        // Der Bericht bleibt dunkel (er wird so auch als Bild geteilt): helle Symbole in den Systemleisten.
+        androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(getWindow(), col);
+        bars.setAppearanceLightStatusBars(false);
+        bars.setAppearanceLightNavigationBars(false);
         String wanted = getIntent().getStringExtra(EXTRA_MONTH);
         new Thread(() -> {
             Map<String, MonthlyReport.Summary> m = MonthlyReport.refresh(this);

@@ -52,6 +52,7 @@ final class PhoneInsights {
 
     PhoneInsights(Activity act) {
         this.act = act;
+        PhoneCharts.use(act);
         root = new ScrollView(act);
         root.setFillViewport(true);
         root.setBackgroundColor(0x00000000);
@@ -786,16 +787,16 @@ final class PhoneInsights {
     private LinearLayout card(String title) {
         com.google.android.material.card.MaterialCardView mc = new com.google.android.material.card.MaterialCardView(act, null,
                 com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        mc.setCardBackgroundColor(0xFF111821);
-        mc.setStrokeColor(0xFF243140);
-        mc.setRadius(dp(22));
+        mc.setCardBackgroundColor(PhoneCharts.CARD);
+        mc.setStrokeColor(PhoneCharts.GRID);
+        mc.setRadius(dp(PhoneUi.RADIUS));
         LinearLayout c = new LinearLayout(act);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
         mc.addView(c);
         c.setTag(mc);
         TextView t = new TextView(act);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium);
+        t.setTextAppearance(R.style.HQL_Type_TitleMedium);
         t.setText(title);
         t.setTextColor(PhoneCharts.ACCENT);
         t.setPadding(0, 0, 0, dp(12));
@@ -823,7 +824,7 @@ final class PhoneInsights {
         l.setPadding(0, 0, 0, dp(8));
         l.addView(small(label));
         TextView v = new TextView(act);
-        v.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge);
+        v.setTextAppearance(R.style.HQL_Type_TitleLarge);
         v.setText(unit.isEmpty() ? value : value + " " + unit);
         v.setTextColor(PhoneCharts.TEXT);
         l.addView(v);
@@ -834,7 +835,7 @@ final class PhoneInsights {
         LinearLayout l = new LinearLayout(act);
         l.setOrientation(LinearLayout.VERTICAL);
         TextView v = new TextView(act);
-        v.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleLarge);
+        v.setTextAppearance(R.style.HQL_Type_TitleLarge);
         v.setText(value);
         v.setTextColor(PhoneCharts.TEXT);
         v.setSingleLine(true);
@@ -847,7 +848,7 @@ final class PhoneInsights {
 
     private TextView title(String s) {
         TextView t = new TextView(act);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
+        t.setTextAppearance(R.style.HQL_Type_TitleSmall);
         t.setText(s);
         t.setTextColor(PhoneCharts.TEXT);
         t.setSingleLine(true);
@@ -857,7 +858,7 @@ final class PhoneInsights {
 
     private TextView small(String s) {
         TextView t = new TextView(act);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        t.setTextAppearance(R.style.HQL_Type_BodySmall);
         t.setText(s);
         t.setTextColor(PhoneCharts.DIM);
         return t;
@@ -865,14 +866,14 @@ final class PhoneInsights {
 
     private TextView note(String s) {
         TextView t = small(s);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+        t.setTextAppearance(R.style.HQL_Type_BodyMedium);
         t.setTextColor(PhoneCharts.DIM);
         return t;
     }
 
     private View divider() {
         com.google.android.material.divider.MaterialDivider v = new com.google.android.material.divider.MaterialDivider(act);
-        v.setDividerColor(0xFF1E2935);
+        v.setDividerColor(PhoneCharts.GRID);
         return v;
     }
 

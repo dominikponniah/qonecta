@@ -34,7 +34,7 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/hql_ln_car"
-            android:tint="@color/hql_accent" />
+            android:tint="@color/hql_w_accent" />
 
         <!-- Separador (en RemoteViews no vale un View suelto) -->
         <FrameLayout
@@ -50,7 +50,7 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/hql_w_link_hotspot"
-            android:tint="@color/hql_accent" />
+            android:tint="@color/hql_w_accent" />
     </LinearLayout>
 
     <FrameLayout

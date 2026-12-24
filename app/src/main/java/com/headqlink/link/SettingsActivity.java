@@ -36,10 +36,8 @@ import java.util.function.Supplier;
  * perfil, los fps o los tamaños). Sin pulsarlo, se aplica en la próxima conexión.
  */
 public class SettingsActivity extends Activity implements LinkState.Listener {
-    private static final int BG = 0xFF161C24;
-    private static final int TEXT = 0xFFEAF2F7;
-    private static final int TEXT_DIM = 0xFFA3B3C2;
-    private static final int ACCENT = 0xFF00E5C7;
+    /** Direkt die Auswahl des Stils öffnen („Mehr" › „Stil der Oberfläche"). */
+    static final String EXTRA_LOOK = "pick_look";
     private static final String STATE_PENDING = "pending";
     private static final String STATE_BEFORE_ID = "before_id";
     private static final String STATE_BEFORE_FPS = "before_fps";
@@ -70,6 +68,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        PhoneCharts.use(this);
         L.init(this);
         cfg = new Config(this);
         density = getResources().getDisplayMetrics().density;
@@ -86,12 +85,12 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
-        root.setBackgroundColor(BG);
+        root.setBackgroundColor(PhoneCharts.PAGE);
         com.google.android.material.appbar.MaterialToolbar bar0 = new com.google.android.material.appbar.MaterialToolbar(this);
         bar0.setTitle(Str.get(R.string.hql_settings));
-        bar0.setTitleTextColor(TEXT);
+        bar0.setTitleTextColor(PhoneCharts.TEXT);
         bar0.setNavigationIcon(R.drawable.ic_arrow_back);
-        bar0.setNavigationIconTint(TEXT);
+        bar0.setNavigationIconTint(PhoneCharts.TEXT);
         bar0.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description);
         bar0.setNavigationOnClickListener(v -> finish());
         root.addView(bar0, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -114,6 +113,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         root.addView(bar);
         setContentView(root);
         refreshAll();
+        if (b == null && getIntent().getBooleanExtra(EXTRA_LOOK, false)) pickLook();
     }
 
     @Override
@@ -346,7 +346,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
 
     private static final int[] BAND_NAMES = {R.string.hql_cb_band_valley, R.string.hql_cb_band_mid, R.string.hql_cb_band_peak};
     private static final int[] BAND_PRICES = {R.string.hql_cb_price_valley, R.string.hql_cb_price_mid, R.string.hql_cb_price_peak};
-    /** Valle, llano y punta en el editor de horas: verde, ámbar y rojo apagados, con el número en claro encima. */
+    /** Valle, llano y punta en el editor de horas: verde, ámbar y rojo apagados, con el número siempre en blanco encima. */
     private static final int[] BAND_COLORS = {0xFF1F7A54, 0xFF9A6A12, 0xFFA83B48};
     private static final int[] CHEAP_TARGETS = {50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100};
 
@@ -481,8 +481,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(24), dp(8), dp(24), 0);
         TextView help = new TextView(this);
-        help.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
-        help.setTextColor(TEXT_DIM);
+        help.setTextAppearance(R.style.HQL_Type_BodyMedium);
+        help.setTextColor(PhoneCharts.DIM);
         help.setText(Str.get(R.string.hql_cb_set_hours_help));
         box.addView(help);
         // La leyenda: un punto del color de cada tramo y su nombre.
@@ -493,8 +493,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
             legend.setSpan(new android.text.style.ForegroundColorSpan(BAND_COLORS[b]), at, at + 1, 0);
         }
         TextView lg = new TextView(this);
-        lg.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-        lg.setTextColor(TEXT);
+        lg.setTextAppearance(R.style.HQL_Type_BodySmall);
+        lg.setTextColor(PhoneCharts.TEXT);
         lg.setText(legend);
         lg.setPadding(0, dp(10), 0, dp(8));
         box.addView(lg);
@@ -504,8 +504,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 int h = row * 6 + col;
                 TextView cell = new TextView(this);
                 cell.setGravity(Gravity.CENTER);
-                cell.setTextColor(TEXT);
-                cell.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge);
+                cell.setTextColor(0xFFFFFFFF);
+                cell.setTextAppearance(R.style.HQL_Type_LabelLarge);
                 cell.setText(String.format(Locale.ROOT, "%02d", h));
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(dp(8));
@@ -607,19 +607,19 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
-        t.setTextColor(ACCENT);
+        t.setTextAppearance(R.style.HQL_Type_TitleSmall);
+        t.setTextColor(PhoneCharts.ACCENT);
         t.setText(Str.get(R.string.hql_advanced));
         texts.addView(t);
         TextView warn = new TextView(this);
-        warn.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+        warn.setTextAppearance(R.style.HQL_Type_BodyMedium);
         warn.setTextColor(getColor(R.color.hql_warn));
         warn.setText(Str.get(R.string.hql_aj_adv_warning));
         texts.addView(warn);
         head.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         advChevron = new ImageView(this);
         advChevron.setImageResource(R.drawable.ic_chevron_right);
-        advChevron.setImageTintList(android.content.res.ColorStateList.valueOf(TEXT_DIM));
+        advChevron.setImageTintList(android.content.res.ColorStateList.valueOf(PhoneCharts.DIM));
         head.addView(advChevron, new LinearLayout.LayoutParams(dp(24), dp(24)));
         list.addView(head);
         advBox = new LinearLayout(this);
@@ -682,7 +682,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 sb.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.hql_ok)), title.length(), title.length() + tag.length(), 0);
             }
             sb.setSpan(new android.text.style.RelativeSizeSpan(0.82f), title.length() + tag.length() + 1, sb.length(), 0);
-            sb.setSpan(new android.text.style.ForegroundColorSpan(TEXT_DIM), title.length() + tag.length() + 1, sb.length(), 0);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(PhoneCharts.DIM), title.length() + tag.length() + 1, sb.length(), 0);
             items[i] = sb;
         }
         choose(Str.get(R.string.hql_picture_profile), items, SettingsRows.indexOf(ids, chosen, -1),
@@ -943,12 +943,12 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         b.setBackground(bg);
         b.setElevation(dp(6));
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
-        t.setTextColor(TEXT);
+        t.setTextAppearance(R.style.HQL_Type_BodyMedium);
+        t.setTextColor(PhoneCharts.TEXT);
         t.setText(Str.get(R.string.hql_aj_reconnect_msg));
         b.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         com.google.android.material.button.MaterialButton go = M3.button(this, Str.get(R.string.hql_aj_reconnect_now), false);
-        go.setTextColor(ACCENT);
+        go.setTextColor(PhoneCharts.ACCENT);
         go.setOnClickListener(v -> applyNow());
         b.addView(go);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -982,8 +982,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         box.addView(group);
         if (help != null) {
             TextView h = new TextView(this);
-            h.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-            h.setTextColor(TEXT_DIM);
+            h.setTextAppearance(R.style.HQL_Type_BodySmall);
+            h.setTextColor(PhoneCharts.DIM);
             h.setText(help);
             h.setPadding(0, dp(8), 0, dp(8));
             box.addView(h);
@@ -1075,8 +1075,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         box.setPadding(dp(24), dp(8), dp(24), 0);
         if (help != null) {
             TextView h = new TextView(this);
-            h.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
-            h.setTextColor(TEXT_DIM);
+            h.setTextAppearance(R.style.HQL_Type_BodyMedium);
+            h.setTextColor(PhoneCharts.DIM);
             h.setText(help);
             box.addView(h);
         }
@@ -1136,8 +1136,8 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         head.setPadding(dp(16), dp(12), dp(16), dp(4));
         head.addView(leading(icon));
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
-        t.setTextColor(ACCENT);
+        t.setTextAppearance(R.style.HQL_Type_TitleSmall);
+        t.setTextColor(PhoneCharts.ACCENT);
         t.setText(title);
         head.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         if (android.os.Build.VERSION.SDK_INT >= 28) head.setAccessibilityHeading(true);
@@ -1154,13 +1154,13 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
-        t.setTextColor(TEXT);
+        t.setTextAppearance(R.style.HQL_Type_BodyLarge);
+        t.setTextColor(PhoneCharts.TEXT);
         t.setText(title);
         texts.addView(t);
         TextView s = new TextView(this);
-        s.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
-        s.setTextColor(TEXT_DIM);
+        s.setTextAppearance(R.style.HQL_Type_BodyMedium);
+        s.setTextColor(PhoneCharts.DIM);
         s.setVisibility(View.GONE);
         texts.addView(s);
         r.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -1181,7 +1181,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
         bar.setMax((VoiceVolume.MAX - VoiceVolume.MIN) / VoiceVolume.STEP);
         bar.setProgress((cfg.voiceVolume() - VoiceVolume.MIN) / VoiceVolume.STEP);
         TextView value = new TextView(this);
-        value.setTextColor(TEXT);
+        value.setTextColor(PhoneCharts.TEXT);
         value.setGravity(Gravity.CENTER);
         value.setText(cfg.voiceVolume() + " %");
         bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
@@ -1243,7 +1243,7 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
     /** Una línea de ayuda suelta, sangrada como las filas. */
     private void note(String text) {
         TextView t = new TextView(this);
-        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        t.setTextAppearance(R.style.HQL_Type_BodySmall);
         t.setTextColor(getColor(R.color.hql_text_faint));
         t.setText(text);
         t.setPadding(dp(56), dp(4), dp(16), dp(12));
@@ -1256,14 +1256,14 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
 
     private View divider() {
         com.google.android.material.divider.MaterialDivider dv = new com.google.android.material.divider.MaterialDivider(this);
-        dv.setDividerColor(0xFF242C36);
+        dv.setDividerColor(PhoneCharts.GRID);
         return dv;
     }
 
     private ImageView leading(int icon) {
         ImageView iv = new ImageView(this);
         iv.setImageResource(icon);
-        iv.setImageTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        iv.setImageTintList(android.content.res.ColorStateList.valueOf(PhoneCharts.ACCENT));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(24), dp(24));
         lp.rightMargin = dp(16);
         iv.setLayoutParams(lp);

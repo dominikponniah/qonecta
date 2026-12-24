@@ -1,6 +1,5 @@
 package com.headqlink.link;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
@@ -71,7 +70,7 @@ final class StarFeature {
         TextView title = new TextView(c);
         title.setText(Str.get(R.string.hql_star_title));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(PhoneCharts.medium(c));
         title.setTextColor(ContextCompat.getColor(c, R.color.hql_text));
         title.setPadding(0, Math.round(18 * dp), 0, Math.round(8 * dp));
         col.addView(title);
@@ -83,7 +82,7 @@ final class StarFeature {
         if (state >= 0) {
             TextView now = text(c, Str.get(state == 0 ? R.string.hql_star_state_off : R.string.hql_star_state_on),
                     state == 0 ? R.color.hql_ok : R.color.hql_warn, 16);
-            now.setTypeface(Typeface.DEFAULT_BOLD);
+            now.setTypeface(PhoneCharts.medium(c));
             now.setPadding(0, Math.round(14 * dp), 0, 0);
             col.addView(now);
         }
@@ -99,18 +98,15 @@ final class StarFeature {
         TextView badge = new TextView(c);
         badge.setText(s);
         badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setTypeface(PhoneCharts.medium(c));
         badge.setLetterSpacing(0.12f);
         badge.setGravity(Gravity.CENTER);
-        badge.setTextColor(0xFF06231F);
+        badge.setTextColor(ContextCompat.getColor(c, R.color.hql_on_primary));
         badge.setPadding(0, Math.round(12 * dp), 0, Math.round(12 * dp));
-        GradientDrawable glow = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFFFFD54F, ContextCompat.getColor(c, R.color.hql_accent), 0xFFFFD54F});
-        glow.setCornerRadius(14 * dp);
-        glow.setStroke(Math.round(2 * dp), 0xFFFFF3B0);
-        badge.setBackground(glow);
-        badge.setShadowLayer(10 * dp, 0, 0, 0xCCFFFFFF);
-        pulse(badge);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(ContextCompat.getColor(c, R.color.hql_primary));
+        fill.setCornerRadius(14 * dp);
+        badge.setBackground(fill);
         return badge;
     }
 
@@ -121,30 +117,5 @@ final class StarFeature {
         t.setTextColor(ContextCompat.getColor(c, color));
         t.setLineSpacing(0, 1.15f);
         return t;
-    }
-
-    /** El brillo: la franja late despacio (escala y luz) mientras está a la vista. */
-    private static void pulse(View v) {
-        ValueAnimator an = ValueAnimator.ofFloat(0f, 1f);
-        an.setDuration(1100);
-        an.setRepeatMode(ValueAnimator.REVERSE);
-        an.setRepeatCount(ValueAnimator.INFINITE);
-        an.addUpdateListener(x -> {
-            float f = (float) x.getAnimatedValue();
-            v.setScaleX(1f + 0.03f * f);
-            v.setScaleY(1f + 0.03f * f);
-            v.setAlpha(0.85f + 0.15f * f);
-        });
-        v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View view) {
-                an.start();
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View view) {
-                an.cancel();
-            }
-        });
     }
 }

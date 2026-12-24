@@ -50,7 +50,7 @@ final class ReleaseNotesView {
                 col.addView(header(c, Str.get(R.string.hql_notes_fixed)));
             } else {
                 TextView toggle = text(c, "", R.color.hql_text_dim, 15);
-                toggle.setTypeface(Typeface.DEFAULT_BOLD);
+                toggle.setTypeface(PhoneCharts.medium(c));
                 toggle.setPadding(0, Math.round(10 * dp), 0, Math.round(10 * dp));
                 int count = n.fixed.size();
                 Runnable label = () -> toggle.setText(Str.plural(R.plurals.hql_notes_fixes, count, count)
@@ -84,11 +84,11 @@ final class ReleaseNotesView {
         LinearLayout row = new LinearLayout(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
         TextView star = text(c, "★", 0, 22);
-        star.setTextColor(0xFFFFD54F);
+        star.setTextColor(ContextCompat.getColor(c, R.color.hql_accent));
         star.setPadding(0, 0, Math.round(10 * dp), 0);
         row.addView(star);
         TextView title = text(c, it.title.isEmpty() ? it.body : it.title, R.color.hql_text, 18);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(PhoneCharts.medium(c));
         row.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(row);
         // En las notas el texto sigue al título tras «:» (en minúscula); aquí va en su línea.
@@ -126,7 +126,7 @@ final class ReleaseNotesView {
 
     private static TextView header(Context c, String s) {
         TextView t = text(c, s.toUpperCase(java.util.Locale.getDefault()), R.color.hql_text_dim, 13);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(PhoneCharts.medium(c));
         t.setLetterSpacing(0.1f);
         return t;
     }

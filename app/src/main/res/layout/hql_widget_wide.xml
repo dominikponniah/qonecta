@@ -47,7 +47,7 @@
                 style="@style/HQL.Widget.Label"
                 android:layout_marginStart="6dp"
                 android:text="Qonecta+"
-                android:textColor="@color/hql_text_dim"
+                android:textColor="@color/hql_w_text_dim"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -62,14 +62,14 @@
             android:scaleType="fitCenter"
             android:src="@drawable/hql_ln_car"
             android:layout_marginEnd="6dp"
-            android:tint="@color/hql_accent" />
+            android:tint="@color/hql_w_accent" />
 
         <TextView
             android:id="@+id/hql_w_mode_aa"
             style="@style/HQL.Widget.Chip"
             android:background="@drawable/hql_w_seg_on"
             android:text="@string/hql_mode_aa"
-            android:textColor="@color/hql_accent" />
+            android:textColor="@color/hql_w_accent" />
 
         <TextView
             android:id="@+id/hql_w_mode_ext"
@@ -117,7 +117,7 @@
                 style="@style/HQL.Widget.Label"
                 android:layout_marginTop="4dp"
                 android:text="@string/hql_connect"
-                android:textColor="@color/hql_accent" />
+                android:textColor="@color/hql_w_accent" />
         </LinearLayout>
 
         <LinearLayout
@@ -144,7 +144,7 @@
                 style="@style/HQL.Widget.Detail"
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
-                android:textColor="@color/hql_accent"
+                android:textColor="@color/hql_w_accent"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
@@ -163,7 +163,7 @@
             style="@style/HQL.Widget.Segment"
             android:background="@drawable/hql_w_seg_on"
             android:text="@string/hql_w_link_hotspot"
-            android:textColor="@color/hql_accent" />
+            android:textColor="@color/hql_w_accent" />
 
         <TextView
             android:id="@+id/hql_w_link_p2p"
@@ -195,7 +195,7 @@
             android:layout_marginStart="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/hql_text_dim"
+            android:textColor="@color/hql_w_text_dim"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -222,7 +222,7 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_lock"
-                    android:tint="@color/hql_text" />
+                    android:tint="@color/hql_w_text" />
 
                 <!-- Mientras se manda la orden, en lugar del icono. -->
                 <ProgressBar
@@ -230,7 +230,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:indeterminate="true"
-                    android:indeterminateTint="@color/hql_text"
+                    android:indeterminateTint="@color/hql_w_text"
                     android:visibility="gone" />
 
                 <TextView
@@ -241,7 +241,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_lock"
-                    android:textColor="@color/hql_text"
+                    android:textColor="@color/hql_w_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -262,14 +262,14 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_unlock"
-                    android:tint="@color/hql_text" />
+                    android:tint="@color/hql_w_text" />
 
                 <ProgressBar
                     android:id="@+id/hql_w_car_unlock_busy"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:indeterminate="true"
-                    android:indeterminateTint="@color/hql_text"
+                    android:indeterminateTint="@color/hql_w_text"
                     android:visibility="gone" />
 
                 <TextView
@@ -280,7 +280,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_unlock"
-                    android:textColor="@color/hql_text"
+                    android:textColor="@color/hql_w_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -300,7 +300,7 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_trunk"
-                    android:tint="@color/hql_text" />
+                    android:tint="@color/hql_w_text" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -309,7 +309,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_trunk"
-                    android:textColor="@color/hql_text"
+                    android:textColor="@color/hql_w_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -330,7 +330,7 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_climate"
-                    android:tint="@color/hql_text" />
+                    android:tint="@color/hql_w_text" />
 
                 <TextView
                     android:id="@+id/hql_w_car_climate_label"
@@ -340,7 +340,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_climate"
-                    android:textColor="@color/hql_text"
+                    android:textColor="@color/hql_w_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -361,7 +361,7 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_find"
-                    android:tint="@color/hql_text" />
+                    android:tint="@color/hql_w_text" />
 
                 <TextView
                     android:id="@+id/hql_w_car_find_label"
@@ -371,7 +371,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_find"
-                    android:textColor="@color/hql_text"
+                    android:textColor="@color/hql_w_text"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -391,7 +391,7 @@
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/hql_ic_cw_mic"
-                    android:tint="@color/hql_accent" />
+                    android:tint="@color/hql_w_accent" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -400,7 +400,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="@string/hql_cw_voice_short"
-                    android:textColor="@color/hql_accent"
+                    android:textColor="@color/hql_w_accent"
                     android:textSize="10sp" />
             </LinearLayout>
 

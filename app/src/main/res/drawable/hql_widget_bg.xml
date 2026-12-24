@@ -4,10 +4,7 @@
     <item>
         <shape>
             <corners android:radius="@dimen/hql_widget_radius" />
-            <gradient
-                android:angle="270"
-                android:endColor="@color/hql_outline"
-                android:startColor="@color/hql_edge" />
+            <solid android:color="@color/hql_w_edge" />
         </shape>
     </item>
     <item
@@ -17,10 +14,7 @@
         android:top="1dp">
         <shape>
             <corners android:radius="@dimen/hql_widget_radius" />
-            <gradient
-                android:angle="270"
-                android:endColor="@color/hql_bg"
-                android:startColor="@color/hql_surface" />
+            <solid android:color="@color/hql_w_surface" />
         </shape>
     </item>
 </layer-list>

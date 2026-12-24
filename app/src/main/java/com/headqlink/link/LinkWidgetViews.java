@@ -128,10 +128,10 @@ final class LinkWidgetViews {
         rv.setOnClickPendingIntent(R.id.hql_w_car_climate, CarOrders.tap(c, "climate", 4));
         // El clima encendido desde el widget: azul (frío), rojo (calor) o amarillo (auto), con el modo debajo.
         CarCommand.Mode climate = CarOrders.climate(c);
-        int color = climate == CarCommand.Mode.COLD ? ContextCompat.getColor(c, R.color.hql_climate_cold)
-                : climate == CarCommand.Mode.HEAT ? ContextCompat.getColor(c, R.color.hql_climate_heat)
-                : climate == CarCommand.Mode.AUTO ? ContextCompat.getColor(c, R.color.hql_climate_auto)
-                : ContextCompat.getColor(c, R.color.hql_text);
+        int color = climate == CarCommand.Mode.COLD ? ContextCompat.getColor(c, R.color.hql_w_climate_cold)
+                : climate == CarCommand.Mode.HEAT ? ContextCompat.getColor(c, R.color.hql_w_climate_heat)
+                : climate == CarCommand.Mode.AUTO ? ContextCompat.getColor(c, R.color.hql_w_climate_auto)
+                : ContextCompat.getColor(c, R.color.hql_w_text);
         rv.setInt(R.id.hql_w_car_climate_icon, "setColorFilter", color);
         rv.setTextColor(R.id.hql_w_car_climate_label, color);
         rv.setTextViewText(R.id.hql_w_car_climate_label, c.getString(climate == CarCommand.Mode.COLD ? R.string.hql_cc_mode_cold
@@ -154,7 +154,7 @@ final class LinkWidgetViews {
      */
     private static void lockButtons(Context c, RemoteViews rv, CarOrders.LockButton lock) {
         boolean one = lock.single();
-        int text = ContextCompat.getColor(c, R.color.hql_text);
+        int text = ContextCompat.getColor(c, R.color.hql_w_text);
         int color = one ? lock.color() : text;
         rv.setViewVisibility(R.id.hql_w_car_unlock, one ? View.GONE : View.VISIBLE);
         rv.setInt(R.id.hql_w_car_lock, "setBackgroundResource", one ? lock.widgetBackground() : R.drawable.hql_w_seg_off);
@@ -311,20 +311,20 @@ final class LinkWidgetViews {
     private static int lookColor(LinkGlance.Look look) {
         switch (look) {
             case LIVE:
-                return R.color.hql_ok;
+                return R.color.hql_w_ok;
             case BUSY:
-                return R.color.hql_warn;
+                return R.color.hql_w_warn;
             case ERROR:
-                return R.color.hql_error;
+                return R.color.hql_w_error;
             default:
-                return R.color.hql_text;
+                return R.color.hql_w_text;
         }
     }
 
     /** CONECTAR en cian (la invitación); Preparando… en ámbar; DESCONECTAR, discreto. */
     private static int actionColor(LinkGlance g) {
-        if (g.status == LinkGlance.Status.PREPARING) return R.color.hql_warn;
-        return g.action == LinkGlance.Action.CONNECT ? R.color.hql_accent : R.color.hql_text_dim;
+        if (g.status == LinkGlance.Status.PREPARING) return R.color.hql_w_warn;
+        return g.action == LinkGlance.Action.CONNECT ? R.color.hql_w_accent : R.color.hql_w_text_dim;
     }
 
     /**
@@ -334,7 +334,7 @@ final class LinkWidgetViews {
     private static void option(Context c, RemoteViews rv, int id, String label, String name, boolean selected,
                                PendingIntent pi) {
         rv.setTextViewText(id, label);
-        rv.setTextColor(id, ContextCompat.getColor(c, selected ? R.color.hql_accent : R.color.hql_text_dim));
+        rv.setTextColor(id, ContextCompat.getColor(c, selected ? R.color.hql_w_accent : R.color.hql_w_text_dim));
         rv.setInt(id, "setBackgroundResource", selected ? R.drawable.hql_w_seg_on : R.drawable.hql_w_seg_off);
         rv.setContentDescription(id, selected ? c.getString(R.string.hql_w_cd_selected, name) : name);
         rv.setOnClickPendingIntent(id, pi);

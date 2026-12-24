@@ -34,6 +34,7 @@ public class TripMapActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        PhoneCharts.use(this);
         long start = getIntent().getLongExtra(EXTRA_START, -1);
         TripLog.Trip trip = null;
         for (TripLog.Trip t : TripLog.recent(this, 200)) {
@@ -47,10 +48,10 @@ public class TripMapActivity extends Activity {
             return;
         }
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF0A0E14);
+        root.setBackgroundColor(PhoneCharts.PAGE);
         root.setFitsSystemWindows(true);
         WebView w = new WebView(this);
-        w.setBackgroundColor(0xFF17202B);
+        w.setBackgroundColor(PhoneCharts.SOFT);
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setAllowFileAccess(true);

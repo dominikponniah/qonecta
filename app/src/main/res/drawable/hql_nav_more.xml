@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reiter der Handy-App: gewählt gefüllt, sonst als Linie. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/hql_ph_dots_three_circle_fill" android:state_checked="true" />
+    <item android:drawable="@drawable/hql_ph_dots_three_circle" />
+</selector>

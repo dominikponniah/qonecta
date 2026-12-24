@@ -151,4 +151,7 @@
     <string name="hql_dr_live_regen">你正在回收大量能量。</string>
     <string name="hql_dr_live_steady">很节能，继续保持。</string>
     <string name="hql_dr_no_sum">各项节省不能简单相加。</string>
+    <string name="hql_tab_more">更多</string>
+    <string name="hql_more_car">车内</string>
+    <string name="hql_more_content">广播、电视和视频</string>
 </resources>
