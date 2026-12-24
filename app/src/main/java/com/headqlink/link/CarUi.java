@@ -3692,7 +3692,7 @@ final class CarUi {
             case "karaoke":
                 return KaraokeScreen::new;
             case "companion":
-                return CompanionScreen::new;
+                return CarTheme.look() == Look.CLASSIC ? CompanionScreen::new : AssistantSheet::new;
             case "apps":
                 return AppsSheet::new;
             case "phone":

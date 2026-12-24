@@ -1484,7 +1484,7 @@
     <string name="hql_companion_note">Claude (Anthropic) met je eigen API-sleutel. Wat je zegt gaat naar Anthropic met de tijd, de accu en de actieradius; nooit je locatie.</string>
     <string name="hql_companion_setup_text">Praat in de auto met Claude op lange ritten: gesprekken, weetjes, quizvragen of verhalen voor de kinderen. Tik op de knop, praat, en het antwoord wordt voorgelezen.
 
-Hiervoor heb je een eigen API-sleutel van Anthropic nodig (console.anthropic.com › API Keys). Elke vraag wordt op je account gerekend: ongeveer 1–2 cent met Claude Opus 5.5, veel minder in de snelle modus. Wat je zegt gaat naar Anthropic met de tijd, de accu en de actieradius; je locatie nooit. De sleutel wordt versleuteld op de telefoon opgeslagen.</string>
+Hiervoor heb je een eigen API-sleutel van Anthropic nodig (console.anthropic.com › API Keys). Elke vraag wordt op je account gerekend: ongeveer 1–2 cent met Claude Opus 5.5, veel minder in de snelle modus. Wat je zegt gaat naar Anthropic met de tijd, de accu en de actieradius. In de nieuwe stijlen (zijbalk) leest de assistent ook auto- en routegegevens, stelt bestemmingen in en bereidt oproepen en opdrachten aan de auto voor, die je altijd zelf bevestigt. Je locatie wordt alleen verstuurd als je dat hieronder toestaat; contacten blijven op de telefoon. De sleutel wordt versleuteld op de telefoon opgeslagen.</string>
     <string name="hql_companion_key_hint">API-sleutel (sk-ant-…)</string>
     <string name="hql_companion_key_saved">Sleutel opgeslagen</string>
     <string name="hql_companion_key_invalid">Dat lijkt geen Anthropic-API-sleutel (die begint met sk-ant-).</string>

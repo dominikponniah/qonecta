@@ -12,11 +12,16 @@ import com.anthropic.errors.InternalServerException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
+import com.anthropic.core.JsonValue;
 import com.anthropic.models.beta.messages.BetaContentBlock;
+import com.anthropic.models.beta.messages.BetaContentBlockParam;
 import com.anthropic.models.beta.messages.BetaMessage;
 import com.anthropic.models.beta.messages.BetaMessageParam;
 import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.BetaStopReason;
+import com.anthropic.models.beta.messages.BetaTool;
+import com.anthropic.models.beta.messages.BetaToolResultBlockParam;
+import com.anthropic.models.beta.messages.BetaToolUseBlock;
 import com.anthropic.models.beta.messages.MessageCreateParams;
 
 import java.io.File;
@@ -24,8 +29,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * El compañero de voz: una conversación hablada con Claude (la API de Anthropic, con la clave del propio usuario), para
@@ -37,6 +45,8 @@ import java.util.Locale;
  * - La conversación solo crece (el historial no se edita): al llegar a MAX_TURNS, empieza otra.
  * - La clave va cifrada con el Keystore de Android (como la cuenta de Leapmotor), fuera de las copias de seguridad.
  * - El SDK usa java.time: solo Android 8 o más (supported()).
+ * - Im neuen Panel (AssistantSheet) darf Claude Werkzeuge benutzen (AssistantTools); die klassische Ansicht bleibt reine
+ *   Unterhaltung.
  * El registro no lleva lo que se dice ni lo que contesta.
  */
 final class ClaudeCompanion {
@@ -50,6 +60,9 @@ final class ClaudeCompanion {
     private static final String ALIAS = "hql_companion_v1";
     private static final String PREFS = "hql_companion";
     private static final String K_FAST = "fast";
+    private static final String K_LOCATION = "location";
+    /** So oft darf Claude für eine Frage Werkzeuge benutzen; danach gilt sie als gescheitert. */
+    static final int MAX_ROUNDS = 4;
 
     /** Qué ha pasado con una pregunta. */
     enum Outcome { OK, NO_KEY, BAD_KEY, RATE_LIMIT, OVERLOADED, OFFLINE, REFUSED, FAILED }
@@ -66,6 +79,8 @@ final class ClaudeCompanion {
 
     private static final List<BetaMessageParam> history = new ArrayList<>();
     private static int turns;
+    /** Womit das laufende Gespräch begann (Modell, Werkzeuge, Einwilligung): ändert es sich, beginnt ein neues. */
+    private static String setup = "";
     private static AnthropicClient client;
     private static String clientKey;
 
@@ -127,6 +142,15 @@ final class ClaudeCompanion {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_FAST, on).apply();
     }
 
+    /** Darf der Assistent Orte und die ungefähre Position an Anthropic senden? Von Haus aus nicht. */
+    static boolean location(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_LOCATION, false);
+    }
+
+    static void setLocation(Context c, boolean on) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_LOCATION, on).apply();
+    }
+
     /** Puro: «sk-ant-…» con algo detrás. */
     static boolean looksLikeKey(String k) {
         return k != null && k.trim().startsWith("sk-ant-") && k.trim().length() > 20;
@@ -144,48 +168,77 @@ final class ClaudeCompanion {
         return turns;
     }
 
+    /** Eine Anfrage an Claude; in Tests eine erfundene Antwort. */
+    interface Sender {
+        BetaMessage send(MessageCreateParams p);
+    }
+
     /** Pregunta (fuera del hilo principal): lo dicho, con el contexto del coche de ahora. */
-    static synchronized Reply ask(Context c, String said, String context) {
+    static Reply ask(Context c, String said, String context) {
+        return ask(c, said, context, null);
+    }
+
+    /** Mit tools darf Claude in der App nachsehen und Aktionen vorschlagen; null: nur Unterhaltung. */
+    static synchronized Reply ask(Context c, String said, String context, AssistantTools tools) {
         if (!supported()) return new Reply(Outcome.FAILED, Str.get(R.string.hql_companion_old_android));
         String key = key(c);
         if (key == null || key.isEmpty()) return new Reply(Outcome.NO_KEY, Str.get(R.string.hql_companion_no_key));
-        if (turns >= MAX_TURNS) reset();
         if (client == null || !key.equals(clientKey)) {
             client = AnthropicOkHttpClient.builder().apiKey(key).maxRetries(1).timeout(Duration.ofSeconds(45)).build();
             clientKey = key;
         }
-        boolean fast = fast(c);
-        String model = fast ? MODEL_FAST : MODEL;
-        BetaMessageParam user = BetaMessageParam.ofUser(context.isEmpty() ? said : context + "\n\n" + said);
-        MessageCreateParams.Builder b = MessageCreateParams.builder()
-                .model(model)
-                .maxTokens(MAX_TOKENS)
-                .system(systemPrompt())
-                .outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.LOW).build());
-        // Con Opus, una negativa de seguridad se reintenta en el modelo que recomiende Anthropic (Haiku no tiene).
-        if (!fast) b.addBeta(FALLBACK_BETA).fallbacksDefault();
-        for (BetaMessageParam m : history) b.addMessage(m);
-        b.addMessage(user);
+        AnthropicClient api = client;
+        return converse(p -> api.beta().messages().create(p), fast(c), said, context, tools);
+    }
+
+    static synchronized Reply converse(Sender sender, boolean fast, String said, String context, AssistantTools tools) {
+        boolean location = tools != null && tools.locationAllowed();
+        String now = fast + "|" + (tools != null) + "|" + location;
+        // Werkzeuge und Anweisungen gehören zum Gespräch: mitten darin dürfen sie sich nicht ändern.
+        if (turns >= MAX_TURNS || !now.equals(setup)) reset();
+        setup = now;
+        int start = history.size();
+        boolean answered = false;
         long t0 = System.currentTimeMillis();
         try {
-            BetaMessage msg = client.beta().messages().create(b.build());
-            boolean refused = msg.stopReason().map(r -> r.equals(BetaStopReason.REFUSAL)).orElse(false);
-            if (refused) {
-                L.i("compañero: Claude no responde a eso (negativa)");
-                return new Reply(Outcome.REFUSED, Str.get(R.string.hql_companion_refused));
+            history.add(BetaMessageParam.ofUser(context.isEmpty() ? said : context + "\n\n" + said));
+            for (int round = 0; round <= MAX_ROUNDS; round++) {
+                BetaMessage msg = sender.send(request(fast, tools != null, location));
+                BetaStopReason stop = msg.stopReason().orElse(null);
+                if (BetaStopReason.REFUSAL.equals(stop)) {
+                    L.i("compañero: Claude no responde a eso (negativa)");
+                    return new Reply(Outcome.REFUSED, Str.get(R.string.hql_companion_refused));
+                }
+                StringBuilder text = new StringBuilder();
+                List<BetaToolUseBlock> uses = new ArrayList<>();
+                for (BetaContentBlock block : msg.content()) {
+                    block.text().ifPresent(t -> text.append(text.length() > 0 ? " " : "").append(t.text()));
+                    block.toolUse().ifPresent(uses::add);
+                }
+                // La conversación solo crece: la pregunta y la respuesta entera (con sus bloques de pensamiento).
+                history.add(msg.toParam());
+                if (!uses.isEmpty()) {
+                    // Nur ein vollständiger Aufruf wird ausgeführt: abgeschnittene (max_tokens) nicht.
+                    if (tools == null || !BetaStopReason.TOOL_USE.equals(stop)) break;
+                    List<BetaContentBlockParam> results = new ArrayList<>();
+                    for (BetaToolUseBlock u : uses) {
+                        AssistantTools.Result r = tools.run(u.name(), input(u._input()));
+                        results.add(BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
+                                .toolUseId(u.id()).content(r.text).isError(r.error).build()));
+                    }
+                    history.add(BetaMessageParam.ofUserOfContentBlockParams(results));
+                    if (!tools.done()) continue;
+                }
+                String out = uses.isEmpty() ? speakable(text.toString()) : "";
+                if (out.isEmpty() && uses.isEmpty()) break;
+                answered = true;
+                turns++;
+                L.i(String.format(Locale.US, "compañero: respuesta en %d ms (%s, %d caracteres, pregunta %d de %d)",
+                        System.currentTimeMillis() - t0, fast ? "rápido" : "Opus", out.length(), turns, MAX_TURNS));
+                return new Reply(Outcome.OK, out);
             }
-            StringBuilder text = new StringBuilder();
-            for (BetaContentBlock block : msg.content()) {
-                block.text().ifPresent(t -> text.append(text.length() > 0 ? " " : "").append(t.text()));
-            }
-            String out = speakable(text.toString());
-            // La conversación solo crece: la pregunta y la respuesta entera (con sus bloques de pensamiento).
-            history.add(user);
-            history.add(msg.toParam());
-            turns++;
-            L.i(String.format(Locale.US, "compañero: respuesta en %d ms (%s, %d caracteres, pregunta %d de %d)",
-                    System.currentTimeMillis() - t0, fast ? "rápido" : "Opus", out.length(), turns, MAX_TURNS));
-            return new Reply(out.isEmpty() ? Outcome.FAILED : Outcome.OK, out.isEmpty() ? Str.get(R.string.hql_companion_failed) : out);
+            L.w("compañero: sin respuesta utilizable");
+            return new Reply(Outcome.FAILED, Str.get(R.string.hql_companion_failed));
         } catch (UnauthorizedException | PermissionDeniedException e) {
             L.w("compañero: la clave no vale (" + e.getClass().getSimpleName() + ")");
             return new Reply(Outcome.BAD_KEY, Str.get(R.string.hql_companion_bad_key));
@@ -206,7 +259,87 @@ final class ClaudeCompanion {
             // También los Error (la reflexión de Kotlin del SDK lanza KotlinReflectionInternalError): nunca tumban la app.
             L.w("compañero: fallo (" + e.getClass().getName() + ": " + e.getMessage() + ")");
             return new Reply(Outcome.FAILED, Str.get(R.string.hql_companion_failed));
+        } finally {
+            // Eine gescheiterte Frage verschwindet ganz: ein Werkzeugaufruf ohne Ergebnis machte jede weitere ungültig.
+            if (!answered) while (history.size() > start) history.remove(history.size() - 1);
         }
+    }
+
+    private static MessageCreateParams request(boolean fast, boolean tools, boolean location) {
+        MessageCreateParams.Builder b = MessageCreateParams.builder()
+                .model(fast ? MODEL_FAST : MODEL)
+                .maxTokens(MAX_TOKENS)
+                .system(tools ? assistantPrompt(location) : systemPrompt())
+                .outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.LOW).build());
+        // Con Opus, una negativa de seguridad se reintenta en el modelo que recomiende Anthropic (Haiku no tiene).
+        if (!fast) b.addBeta(FALLBACK_BETA).fallbacksDefault();
+        if (tools) for (BetaTool t : tools(location)) b.addTool(t);
+        for (BetaMessageParam m : history) b.addMessage(m);
+        return b.build();
+    }
+
+    /** Nur Text und Zahlen: mehr verlangt kein Werkzeug. (JsonValue ist aus Java gesehen ein roher Typ.) */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> input(JsonValue v) {
+        Map<String, Object> out = new HashMap<>();
+        Map<String, JsonValue> o = (Map<String, JsonValue>) v.asObject().orElse(null);
+        if (o == null) return out;
+        for (Map.Entry<String, JsonValue> e : o.entrySet()) {
+            Object x = e.getValue().asString().orElse(null);
+            if (x == null) x = e.getValue().asNumber().orElse(null);
+            if (x != null) out.put(e.getKey(), x);
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ die Werkzeuge
+
+    /** Immer in derselben Reihenfolge und mit demselben Wortlaut, solange die Einwilligung gleich bleibt. */
+    static List<BetaTool> tools(boolean location) {
+        List<BetaTool> t = new ArrayList<>();
+        t.add(tool(AssistantTools.CAR, "Reads the car: battery percent, range, charging, locked, cabin temperature, tyre pressure warning, "
+                + "moving. Use it for any question about the state of the car.", new HashMap<>()));
+        t.add(tool(AssistantTools.ROUTE, "Reads the active route: remaining distance, arrival time, estimated battery at arrival, charging "
+                + "stops and traffic messages ahead. Use it for questions about the trip.", new HashMap<>()));
+        if (location) {
+            t.add(tool(AssistantTools.LOCATION, "Reads the approximate position of the car, rounded to about 1 km. Use it only when the "
+                    + "question depends on where the car is.", new HashMap<>()));
+        }
+        Map<String, Object> q = new HashMap<>();
+        q.put("query", schema("string", "The place as the user said it: a saved place such as home or work, an address, a business or a town. "
+                + "No filler words."));
+        t.add(tool(AssistantTools.DESTINATION, "Searches a destination and plans the route with charging stops. Saved places are set at once; "
+                + "otherwise the app shows the matches and the user picks one.", q));
+        Map<String, Object> who = new HashMap<>();
+        who.put("who", schema("string", "The contact name or the phone number as the user said it."));
+        t.add(tool(AssistantTools.CALL, "Prepares a phone call. The app looks up the contact on the phone and asks the user to confirm. "
+                + "This tool never places the call itself.", who));
+        Map<String, Object> cmd = new HashMap<>();
+        Map<String, Object> kinds = schema("string", "What to do. find sounds the horn and flashes the lights.");
+        kinds.put("enum", Arrays.asList("lock", "climate_on", "climate_off", "defrost", "find"));
+        cmd.put("command", kinds);
+        cmd.put("temperature_c", schema("integer", "Only for climate_on: 18 to 32. Use 0 if the user named no temperature, and for all other commands."));
+        t.add(tool(AssistantTools.COMMAND, "Prepares a command to the car. The app asks the user to confirm. This tool never sends the "
+                + "command itself.", cmd));
+        return t;
+    }
+
+    private static Map<String, Object> schema(String type, String description) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("type", type);
+        m.put("description", description);
+        return m;
+    }
+
+    private static BetaTool tool(String name, String description, Map<String, Object> properties) {
+        BetaTool.InputSchema.Properties.Builder p = BetaTool.InputSchema.Properties.builder();
+        List<String> names = new ArrayList<>(properties.keySet());
+        java.util.Collections.sort(names);
+        for (String n : names) p.putAdditionalProperty(n, JsonValue.from(properties.get(n)));
+        return BetaTool.builder().name(name).description(description).strict(true)
+                .inputSchema(BetaTool.InputSchema.builder().properties(p.build()).required(names)
+                        .putAdditionalProperty("additionalProperties", JsonValue.from(false)).build())
+                .build();
     }
 
     /**
@@ -214,6 +347,24 @@ final class ClaudeCompanion {
      * con la seguridad del conductor por delante. Fijas (no llevan la hora: eso va con cada pregunta).
      */
     static String systemPrompt() {
+        return prompt("You cannot control the car, the app, "
+                + "the navigation or the phone; if asked to, say so and suggest how they can do it themselves when parked.\n");
+    }
+
+    /** Wie systemPrompt, aber mit Werkzeugen. Die Bestätigung erzwingt die App (AssistantGate), nicht dieser Text. */
+    static String assistantPrompt(boolean location) {
+        return prompt("Use the tools for facts about the car and the trip instead of guessing, and to set a destination, prepare a call "
+                + "or prepare a car command, but only when the user asks for it.\n"
+                + "You only prepare calls and car commands: the app asks the user to confirm and carries them out. Never say that a call "
+                + "was made or a command was sent unless an app note says so. Unlocking, the trunk, the windows, the charging cable and "
+                + "driving functions are not available to you; if asked, say so briefly.\n"
+                + "Names of contacts and places found are kept on the phone and not shown to you."
+                + (location ? " The user allows you to see place names and the approximate position."
+                : " The user has not allowed sharing the location: if a question needs it, say that it can be switched on in the phone app.")
+                + "\n");
+    }
+
+    private static String prompt(String abilities) {
         String lang = Str.locale().getDisplayLanguage(Locale.ENGLISH);
         return "You are the voice companion inside Qonecta+, an app that shows Android Auto and extra panels on the screen of a "
                 + "Leapmotor electric car. The people in the car talk to you by voice (speech recognition, so expect small "
@@ -223,8 +374,7 @@ final class ClaudeCompanion {
                 + "No lists, headings, markdown, emojis, URLs or symbols that cannot be read aloud. If a full answer would be "
                 + "long, give the essential part and offer to go on.\n"
                 + "The driver must keep their attention on the road: never ask them to read, look at or touch a screen while "
-                + "driving, and keep it brief when the context says the car is moving. You cannot control the car, the app, "
-                + "the navigation or the phone; if asked to, say so and suggest how they can do it themselves when parked.\n"
+                + "driving, and keep it brief when the context says the car is moving. " + abilities
                 + "Each message may start with a line of car context (time, battery, range, moving or parked) that the app "
                 + "adds; use it only when it helps, and never mention that it was added.\n"
                 + "Be warm and good company on a long trip: conversation, curiosities, quizzes for passengers, stories for "

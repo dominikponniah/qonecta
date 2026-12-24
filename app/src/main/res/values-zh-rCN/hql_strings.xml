@@ -1486,7 +1486,7 @@
     <string name="hql_companion_note">使用你自己的 API 密钥的 Claude（Anthropic）。你说的话会连同时间、电量和续航发送给 Anthropic，从不发送你的位置。</string>
     <string name="hql_companion_setup_text">长途旅行时在车里和 Claude 聊天：闲聊、趣闻、给孩子出题或讲故事。点按按钮、说话，回答会被朗读出来。
 
-需要你自己的 Anthropic API 密钥（console.anthropic.com › API Keys）。每个问题都计入你的账户：使用 Claude Opus 5.5 约 1–2 美分，快速模式便宜得多。你说的话会连同时间、电量和续航发送给 Anthropic；从不发送你的位置。密钥加密保存在手机上。</string>
+需要你自己的 Anthropic API 密钥（console.anthropic.com › API Keys）。每个问题都计入你的账户：使用 Claude Opus 5.5 约 1–2 美分，快速模式便宜得多。你说的话会连同时间、电量和续航发送给 Anthropic。在新样式（侧边栏）中，助手还会读取车辆和路线数据、设置目的地，并准备电话和车辆指令，始终由你确认。只有在下方允许后才会发送你的位置；联系人保留在手机上。密钥加密保存在手机上。</string>
     <string name="hql_companion_key_hint">API 密钥（sk-ant-…）</string>
     <string name="hql_companion_key_saved">密钥已保存</string>
     <string name="hql_companion_key_invalid">这看起来不像 Anthropic API 密钥（应以 sk-ant- 开头）。</string>

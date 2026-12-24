@@ -50,6 +50,10 @@ final class CompanionSetup {
         fast.setText(Str.get(R.string.hql_companion_fast));
         fast.setChecked(ClaudeCompanion.fast(a));
         col.addView(fast, blp);
+        com.google.android.material.materialswitch.MaterialSwitch location = new com.google.android.material.materialswitch.MaterialSwitch(a);
+        location.setText(Str.get(R.string.hql_as_location));
+        location.setChecked(ClaudeCompanion.location(a));
+        col.addView(location, blp);
         TextView get = new TextView(a);
         get.setText(Str.get(R.string.hql_companion_get_key));
         get.setTextColor(a.getColor(R.color.hql_accent));
@@ -84,6 +88,7 @@ final class CompanionSetup {
         dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             String k = key.getText() == null ? "" : key.getText().toString().trim();
             ClaudeCompanion.setFast(a, fast.isChecked());
+            ClaudeCompanion.setLocation(a, location.isChecked());
             if (!k.isEmpty()) {
                 if (!ClaudeCompanion.looksLikeKey(k)) {
                     box.setError(Str.get(R.string.hql_companion_key_invalid));

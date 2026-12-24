@@ -114,6 +114,7 @@ class CarPanelRenderTest {
                 // «phone», «phone@anruf», «aa@klingelt», «aa@anruf»: erfundene Kontakte und Anrufe.
                 CallFeed.setForTest(null)
                 PhoneSheet.preview = null
+                AssistantSheet.preview = if (name.startsWith("companion@")) name.substringAfter('@') else null
                 if (name.startsWith("phone") && name != "phone@aus") {
                     fun en(n: String, nr: String, id: Long, min: Int = 0) = PhoneBook.Entry().apply {
                         this.name = n; number = nr; contact = id; star = true; atMs = System.currentTimeMillis() - min * 60_000L
@@ -128,7 +129,7 @@ class CarPanelRenderTest {
                     if (!ringing) { extras.add(CallFeed.Extra("Stumm", null)); extras.add(CallFeed.Extra("Lautsprecher", null)) }
                 })
                 // «route@sin_ruta»: mit einem Zustand der Demo (DemoMode.applyState).
-                if ('@' in name && name.substringAfter('@') !in listOf("klingelt", "anruf", "aus", "gefunden")) DemoMode.applyState(name.substringAfter('@'))
+                if ('@' in name && !name.startsWith("companion") && name.substringAfter('@') !in listOf("klingelt", "anruf", "aus", "gefunden")) DemoMode.applyState(name.substringAfter('@'))
                 ui.showForPreview(name.substringBefore('@').substringBefore("-panel"))
                 idle(1800)
                 if (name == "phone@gefunden") {

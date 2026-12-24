@@ -1485,7 +1485,7 @@
     <string name="hql_companion_note">Claude (Anthropic) avec ta propre clé d\'API. Ce que tu dis part chez Anthropic avec l\'heure, la batterie et l\'autonomie ; jamais ta position.</string>
     <string name="hql_companion_setup_text">Parle avec Claude en voiture pendant les longs trajets : conversation, curiosités, quiz ou histoires pour les enfants. Tu touches le bouton, tu parles et la réponse est lue à voix haute.
 
-Il faut ta propre clé d\'API Anthropic (console.anthropic.com › API Keys). Chaque question est facturée sur ton compte : environ 1 à 2 centimes avec Claude Opus 5.5, bien moins en mode rapide. Ce que tu dis part chez Anthropic avec l\'heure, la batterie et l\'autonomie ; ta position, jamais. La clé est enregistrée chiffrée sur le téléphone.</string>
+Il faut ta propre clé d\'API Anthropic (console.anthropic.com › API Keys). Chaque question est facturée sur ton compte : environ 1 à 2 centimes avec Claude Opus 5.5, bien moins en mode rapide. Ce que tu dis part chez Anthropic avec l\'heure, la batterie et l\'autonomie. Dans les nouveaux styles (barre latérale), l\'assistant lit aussi les données de la voiture et du trajet, choisit des destinations et prépare des appels et des commandes, que tu confirmes toujours. Ta position n\'est envoyée que si tu l\'autorises ci-dessous ; les contacts restent sur le téléphone. La clé est enregistrée chiffrée sur le téléphone.</string>
     <string name="hql_companion_key_hint">Clé d\'API (sk-ant-…)</string>
     <string name="hql_companion_key_saved">Clé enregistrée</string>
     <string name="hql_companion_key_invalid">Cela ne ressemble pas à une clé d\'API Anthropic (elle commence par sk-ant-).</string>

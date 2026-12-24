@@ -83,6 +83,11 @@ final class RouteInfo {
 
     private int stopsMore;
 
+    /** Ladestopps, die in der Liste keinen Platz haben. */
+    int stopsMore() {
+        return stopsMore;
+    }
+
     /** Fahrzeit ab dem Punkt at (segS[i] führt vom Punkt i-1 zum Punkt i), oder -1. */
     static double secondsLeft(double[] segS, int at) {
         if (segS == null) return -1;
