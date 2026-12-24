@@ -52,6 +52,11 @@ final class TripLog {
         int phonePct1 = -1;
         double phoneMah = Double.NaN;
         boolean phonePlugged;
+        /** Aufteilung der geschätzten Energie (EnergyBreakdown.toArray), oder null bei älteren Fahrten. */
+        double[] energy;
+        /** Fahrstil (Smoothness, 0-100) oder -1; Aussentemperatur am Ende oder NaN. */
+        int smooth = -1;
+        double tempC = Double.NaN;
 
         /** Lo que bajó la batería del móvil (puntos de %), o -1 si no se sabe o iba enchufado. */
         int phoneUsedPct() {
@@ -352,6 +357,17 @@ final class TripLog {
             synchronized (places) {
                 if (!places.isEmpty()) o.put("places", new JSONArray(places));
             }
+            // Für die Fahranalyse: Aufteilung und Fahrstil gelten nur, wenn sie zur ganzen Fahrt gehören («Fahrt
+            // zurücksetzen» beginnt sie neu).
+            EnergyBreakdown split = new EnergyBreakdown();
+            sensors.tripBreakdown(split);
+            if (sameEnergy(split.net(), s.kwhTotal - startKwh)) {
+                o.put("energy", TripCarry.arr(split.toArray()));
+                int sm = resumed == null ? s.smoothScore
+                        : joinScores(resumed.optInt("smooth", -1), resumed.optDouble("km", 0), s.smoothScore, km);
+                if (sm >= 0) o.put("smooth", sm);
+            }
+            if (!Double.isNaN(s.tempC)) o.put("tempC", s.tempC);
             CloudMark c0 = cloudStart;
             CloudMark c1 = cloudEnd;
             if (c0 != null && c1 != null && c1 != c0) {
@@ -398,6 +414,18 @@ final class TripLog {
         } catch (Exception e) {
             L.w("viaje: no se pudo guardar: " + e);
         }
+    }
+
+    /** Rein: gehören die Aufteilung und die Energie der Fahrt zusammen? */
+    static boolean sameEnergy(double splitKwh, double tripKwh) {
+        return Math.abs(splitKwh - tripKwh) <= Math.max(0.05, Math.abs(tripKwh) * 0.1);
+    }
+
+    /** Rein: Fahrstil einer fortgesetzten Fahrt, nach Kilometern gewichtet; -1, wenn ein Teil fehlt. */
+    static int joinScores(int before, double kmBefore, int now, double kmTotal) {
+        if (before < 0 || now < 0 || !(kmTotal > 0)) return -1;
+        double part = Math.max(0, Math.min(1, kmBefore / kmTotal));
+        return (int) Math.round(before * part + now * (1 - part));
     }
 
     private static double round(double v) {
@@ -520,6 +548,13 @@ final class TripLog {
                     t.fuelStartL = c.optDouble("fuelStart");
                     t.fuelEndL = c.optDouble("fuelEnd");
                 }
+                JSONArray en = o.optJSONArray("energy");
+                if (en != null && en.length() == EnergyBreakdown.PARTS + 1) {
+                    t.energy = new double[en.length()];
+                    for (int k = 0; k < t.energy.length; k++) t.energy[k] = en.optDouble(k, 0);
+                }
+                t.smooth = o.optInt("smooth", -1);
+                t.tempC = o.optDouble("tempC", Double.NaN);
                 JSONObject ph = o.optJSONObject("phone");
                 if (ph != null) {
                     t.phonePct0 = ph.optInt("pct0", -1);

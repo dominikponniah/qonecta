@@ -2540,6 +2540,10 @@ final class CarUi {
                     open("route".equals(sheetName) ? "aa" : "route");
                     return;
                 }
+                if (tab == CarColumn.TAB_EFFICIENCY) {
+                    open("efficiency".equals(sheetName) ? "aa" : "efficiency");
+                    return;
+                }
                 CarHubScreen.selectTab(tab);
                 open("car");
             }
@@ -2575,6 +2579,8 @@ final class CarUi {
                 return navLabel(name);
             case "route":
                 return Str.get(R.string.hql_tab_route);
+            case "efficiency":
+                return Str.get(R.string.hql_dr_title);
             default:
                 return CarColumn.label(name);
         }
@@ -2655,9 +2661,9 @@ final class CarUi {
             rebuild();
             return;
         }
-        // Instrumente und Effizienz sind Reiter des Bereichs Auto.
-        if ("gauges".equals(name) || "efficiency".equals(name)) {
-            CarHubScreen.selectTab("gauges".equals(name) ? CarColumn.TAB_GAUGES : CarColumn.TAB_EFFICIENCY);
+        // Instrumente sind ein Reiter des Bereichs Auto; «efficiency» ist hier die Fahranalyse (DriveSheet).
+        if ("gauges".equals(name)) {
+            CarHubScreen.selectTab(CarColumn.TAB_GAUGES);
             name = "car";
         }
         Supplier<CarScreen> f = factory(name);
@@ -3686,7 +3692,7 @@ final class CarUi {
             case "gauges":
                 return InstrumentsScreen::new;
             case "efficiency":
-                return EfficiencyScreen::new;
+                return CarTheme.look() == Look.CLASSIC ? EfficiencyScreen::new : DriveSheet::new;
             case "guide":
                 return GuideScreen::new;
             case "karaoke":

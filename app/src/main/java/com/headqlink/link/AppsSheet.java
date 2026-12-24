@@ -91,7 +91,7 @@ final class AppsSheet implements CarScreen {
             case "gauges":
                 return Str.get(R.string.hql_tab_gauges);
             case "efficiency":
-                return Str.get(R.string.hql_tab_efficiency);
+                return Str.get(R.string.hql_dr_title);
             case "home":
                 return Str.get(R.string.hql_tab_home);
             case "settings":

@@ -253,7 +253,7 @@ final class CarColumn extends LinearLayout {
         LinearLayout q = row(c);
         quick(c, q, R.drawable.hql_ph_path, R.string.hql_tab_route, TAB_ROUTE);
         quick(c, q, R.drawable.hql_ph_road_horizon, R.string.hql_tab_trips, TAB_TRIPS);
-        quick(c, q, R.drawable.hql_ph_chart_line, R.string.hql_tab_efficiency, TAB_EFFICIENCY);
+        quick(c, q, R.drawable.hql_ph_chart_line, R.string.hql_dr_short, TAB_EFFICIENCY);
         quick(c, q, R.drawable.hql_ph_car_profile, R.string.hql_tab_status, TAB_STATUS);
         addView(q);
         gap(c);

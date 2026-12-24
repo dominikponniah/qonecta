@@ -115,6 +115,11 @@ class CarPanelRenderTest {
                 CallFeed.setForTest(null)
                 PhoneSheet.preview = null
                 AssistantSheet.preview = if (name.startsWith("companion@")) name.substringAfter('@') else null
+                // «efficiency@vergleich», «efficiency@tipps»: die Seiten der Fahranalyse, mit einer erfundenen schnellen Strecke.
+                if (name.startsWith("efficiency")) {
+                    DriveSheet.page = when (name.substringAfter('@', "")) { "vergleich" -> DriveSheet.COMPARE; "tipps" -> DriveSheet.TIPS; else -> DriveSheet.TRIP }
+                    DriveSheet.previewTrack = (0..42).map { doubleArrayOf(47.0 + it * 0.0015, 8.0, it * 5.0) }
+                }
                 if (name.startsWith("phone") && name != "phone@aus") {
                     fun en(n: String, nr: String, id: Long, min: Int = 0) = PhoneBook.Entry().apply {
                         this.name = n; number = nr; contact = id; star = true; atMs = System.currentTimeMillis() - min * 60_000L
@@ -129,7 +134,7 @@ class CarPanelRenderTest {
                     if (!ringing) { extras.add(CallFeed.Extra("Stumm", null)); extras.add(CallFeed.Extra("Lautsprecher", null)) }
                 })
                 // «route@sin_ruta»: mit einem Zustand der Demo (DemoMode.applyState).
-                if ('@' in name && !name.startsWith("companion") && name.substringAfter('@') !in listOf("klingelt", "anruf", "aus", "gefunden")) DemoMode.applyState(name.substringAfter('@'))
+                if ('@' in name && !name.startsWith("companion") && !name.startsWith("efficiency") && name.substringAfter('@') !in listOf("klingelt", "anruf", "aus", "gefunden")) DemoMode.applyState(name.substringAfter('@'))
                 ui.showForPreview(name.substringBefore('@').substringBefore("-panel"))
                 idle(1800)
                 if (name == "phone@gefunden") {
