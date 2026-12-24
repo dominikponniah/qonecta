@@ -341,6 +341,10 @@ final class CarUi {
         // Aus der neuen Oberfläche in die klassische: das Panel wird dort zum Bildschirm.
         if (wasSheet != null && !columnUi()) {
             name = "apps".equals(wasSheet) || "phone".equals(wasSheet) ? "aa" : wasSheet;
+            if ("route".equals(wasSheet)) {
+                CarHubScreen.selectTab(CarColumn.TAB_ROUTE);
+                name = "car";
+            }
             wasSheet = null;
         }
         boolean wasHidden = hidden && !columnUi();
@@ -2525,6 +2529,10 @@ final class CarUi {
 
             @Override
             public void tab(int tab) {
+                if (tab == CarColumn.TAB_ROUTE) {
+                    open("route".equals(sheetName) ? "aa" : "route");
+                    return;
+                }
                 CarHubScreen.selectTab(tab);
                 open("car");
             }
@@ -2538,6 +2546,7 @@ final class CarUi {
     static boolean sheetScreenFor(String name) {
         switch (name) {
             case "car":
+            case "route":
             case "phone":
             case "radio":
             case "companion":
@@ -2557,6 +2566,8 @@ final class CarUi {
             case "guide":
             case "home":
                 return navLabel(name);
+            case "route":
+                return Str.get(R.string.hql_tab_route);
             default:
                 return CarColumn.label(name);
         }
@@ -3618,6 +3629,8 @@ final class CarUi {
                 return AppsSheet::new;
             case "phone":
                 return PhoneSheet::new;
+            case "route":
+                return RouteSheet::new;
             default:
                 return null;
         }

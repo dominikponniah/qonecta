@@ -29,4 +29,22 @@
     <string name="hql_col_parked">Bij stilstand</string>
     <string name="hql_col_parked_wait">Beschikbaar zodra de auto stilstaat</string>
     <string name="hql_col_phone_note">Gesprekken lopen nu via Android Auto. Hier komt ons eigen gespreksbeheer.</string>
+    <!-- Panel Route (RouteSheet, RouteInfo). -->
+    <string name="hql_rt_say">Bestemming zeggen</string>
+    <string name="hql_rt_type">Typen</string>
+    <string name="hql_rt_type_parked">Typen kan alleen als je stilstaat. Zeg de bestemming.</string>
+    <string name="hql_rt_details">Details en filters</string>
+    <string name="hql_rt_start">Starten in Google Maps</string>
+    <string name="hql_rt_soc">Accu bij aankomst</string>
+    <string name="hql_rt_left">Afstand</string>
+    <string name="hql_rt_traffic">Tijd met verkeer, van Google Maps</string>
+    <string name="hql_rt_traffic_planned">Tijd met het verkeer bij het plannen, van Google Maps</string>
+    <string name="hql_rt_no_traffic">Zonder actueel verkeer tot Google Maps begeleidt</string>
+    <string name="hql_rt_stop">met %1$.0f %%, laden tot %2$.0f %% (%3$s)</string>
+    <string name="hql_rt_stops">Laadstops</string>
+    <string name="hql_rt_no_stops">Geen laadstop nodig</string>
+    <string name="hql_rt_no_soc">Zonder actuele accustand is er geen laadplan.</string>
+    <string name="hql_rt_low">Krap bereik: je komt aan met maar ongeveer %1$.0f %%.</string>
+    <string name="hql_rt_search_failed">Zoeken mislukt. Controleer de verbinding van de telefoon en probeer het opnieuw.</string>
+    <string name="hql_rt_home_say">naar huis|ga naar huis</string>
 </resources>

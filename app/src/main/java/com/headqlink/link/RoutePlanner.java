@@ -2840,6 +2840,17 @@ final class RoutePlanner {
         return lastCarVolts;
     }
 
+    /** Demo: ohne die Schleife des Planers rechnet sonst niemand den Ladeplan aus (Panel Route). */
+    void demoCharge() {
+        Plan p = demo ? plan() : null;
+        if (p != null) followCharge(p);
+    }
+
+    /** Ist ein Akkustand bekannt? Ohne Ladeplan heisst das: Range-Extender, oder er wird noch gerechnet. */
+    boolean batteryKnown() {
+        return !Double.isNaN(battery(CarCloud.car())[0]);
+    }
+
     /** El plan de carga ya calculado (sin rehacerlo), o null. */
     ChargePlanner.Result lastChargePlan() {
         synchronized (chargeLock) {

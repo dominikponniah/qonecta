@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.andrerinas.openheadunit.R
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,6 +146,50 @@ class CarUiLookTest {
         assertTrue(u.floatHit(1300f, 400f))
         assertFalse(u.floatHit(480f, 400f))
         assertEquals(496, (field<View>("sheet").layoutParams as FrameLayout.LayoutParams).leftMargin)
+    }
+
+    private fun <T : View> all(v: View, type: Class<T>): List<T> =
+        (if (type.isInstance(v)) listOf(type.cast(v)!!) else emptyList()) +
+            (if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it), type) } else emptyList())
+
+    private fun button(label: Int) = all(field<View>("root"), View::class.java).single { it.contentDescription == Str.get(label) }
+
+    @Test fun theRoutePanelAsksForVoiceWhileMovingAndKeepsTheDetailsReachable() {
+        start(Look.CALM)
+        // An einem Fenster: sonst laufen die Zeitgeber der Ansichten nicht.
+        org.robolectric.Robolectric.setupActivity(android.app.Activity::class.java).setContentView(field<View>("root"))
+        // Der Sekundentakt fragt die Sensoren: hier entscheidet der Test, ob das Auto fährt.
+        var kmh = 50.0
+        CarUi::class.java.getDeclaredField("drive").apply { isAccessible = true }.set(ui, object : DriveState() {
+            override fun update(live: Boolean, v: Double, nowMs: Long) = super.update(true, kmh, nowMs)
+        })
+        CarUi::class.java.getDeclaredField("column").apply { isAccessible = true }.get(ui)
+            .let { c -> CarColumn::class.java.getDeclaredField("actions").apply { isAccessible = true }.get(c) as CarColumn.Actions }
+            .tab(CarColumn.TAB_ROUTE)
+        settle()
+        assertEquals("route", field<String?>("sheetName"))
+        assertTrue(button(R.string.hql_rt_say).isEnabled)
+        assertFalse(button(R.string.hql_rt_type).isEnabled)
+        assertFalse(button(R.string.hql_rt_details).isEnabled)
+        kmh = 0.0
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2200))
+        button(R.string.hql_rt_type).performClick()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(800))
+        assertEquals("car", field<String?>("sheetName"))
+        assertEquals(View.VISIBLE, all(field<View>("root"), CarKeyboard::class.java).single().visibility)
+        // Beim Losfahren verschwindet die Tastatur.
+        kmh = 50.0
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2500))
+        assertEquals(View.GONE, all(field<View>("root"), CarKeyboard::class.java).single().visibility)
+    }
+
+    @Test fun theRoutePanelBecomesTheRouteTabInTheClassicStyle() {
+        start(Look.CALM)
+        open("route")
+        CarUi.applyLook(Look.CLASSIC)
+        settle()
+        assertEquals("car", field<String?>("screenName"))
+        assertEquals(CarColumn.TAB_ROUTE, CarHubScreen.lastTab())
     }
 
     @Test fun smallScreensStayClassic() {

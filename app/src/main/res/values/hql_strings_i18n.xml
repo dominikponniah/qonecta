@@ -29,4 +29,22 @@
     <string name="hql_col_parked">While stopped</string>
     <string name="hql_col_parked_wait">Available once the car is stopped</string>
     <string name="hql_col_phone_note">Calls currently run through Android Auto. Call management of our own will appear here.</string>
+    <!-- Panel Route (RouteSheet, RouteInfo). -->
+    <string name="hql_rt_say">Say destination</string>
+    <string name="hql_rt_type">Type</string>
+    <string name="hql_rt_type_parked">Typing works only when parked. Say the destination instead.</string>
+    <string name="hql_rt_details">Details and filters</string>
+    <string name="hql_rt_start">Start in Google Maps</string>
+    <string name="hql_rt_soc">Battery on arrival</string>
+    <string name="hql_rt_left">Distance</string>
+    <string name="hql_rt_traffic">Time with traffic, from Google Maps</string>
+    <string name="hql_rt_traffic_planned">Time with the traffic at planning, from Google Maps</string>
+    <string name="hql_rt_no_traffic">Without live traffic until Google Maps is guiding</string>
+    <string name="hql_rt_stop">at %1$.0f %%, charge to %2$.0f %% (%3$s)</string>
+    <string name="hql_rt_stops">Charging stops</string>
+    <string name="hql_rt_no_stops">No charging stop needed</string>
+    <string name="hql_rt_no_soc">No charging plan without a current battery reading.</string>
+    <string name="hql_rt_low">Tight range: you arrive with only about %1$.0f %%.</string>
+    <string name="hql_rt_search_failed">Search failed. Check the phone\'s connection and try again.</string>
+    <string name="hql_rt_home_say">go home|take me home|drive home</string>
 </resources>

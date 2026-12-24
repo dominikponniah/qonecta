@@ -29,4 +29,22 @@
     <string name="hql_col_parked">Im Stand</string>
     <string name="hql_col_parked_wait">Verfügbar, sobald du stehst</string>
     <string name="hql_col_phone_note">Anrufe laufen im Moment über Android Auto. Hier entsteht die eigene Anrufverwaltung.</string>
+    <!-- Panel Route (RouteSheet, RouteInfo). -->
+    <string name="hql_rt_say">Ziel sagen</string>
+    <string name="hql_rt_type">Eintippen</string>
+    <string name="hql_rt_type_parked">Tippen geht nur im Stand. Sag das Ziel stattdessen.</string>
+    <string name="hql_rt_details">Details und Filter</string>
+    <string name="hql_rt_start">In Google Maps starten</string>
+    <string name="hql_rt_soc">Akku am Ziel</string>
+    <string name="hql_rt_left">Strecke</string>
+    <string name="hql_rt_traffic">Zeit mit Verkehr, von Google Maps</string>
+    <string name="hql_rt_traffic_planned">Zeit mit dem Verkehr beim Planen, von Google Maps</string>
+    <string name="hql_rt_no_traffic">Ohne aktuellen Verkehr, bis Google Maps führt</string>
+    <string name="hql_rt_stop">mit %1$.0f %%, laden bis %2$.0f %% (%3$s)</string>
+    <string name="hql_rt_stops">Ladestopps</string>
+    <string name="hql_rt_no_stops">Kein Ladestopp nötig</string>
+    <string name="hql_rt_no_soc">Ohne aktuellen Akkustand gibt es keinen Ladeplan.</string>
+    <string name="hql_rt_low">Knappe Reichweite: Du kommst mit nur etwa %1$.0f %% an.</string>
+    <string name="hql_rt_search_failed">Suche fehlgeschlagen. Prüfe die Verbindung des Handys und versuch es noch mal.</string>
+    <string name="hql_rt_home_say">nach hause|heim|nach hause fahren</string>
 </resources>

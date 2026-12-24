@@ -29,4 +29,22 @@
     <string name="hql_col_parked">Com o carro parado</string>
     <string name="hql_col_parked_wait">Disponível quando o carro estiver parado</string>
     <string name="hql_col_phone_note">Por enquanto as chamadas passam pelo Android Auto. O gerenciamento próprio de chamadas ficará aqui.</string>
+    <!-- Panel Route (RouteSheet, RouteInfo). -->
+    <string name="hql_rt_say">Dizer destino</string>
+    <string name="hql_rt_type">Digitar</string>
+    <string name="hql_rt_type_parked">Só dá para digitar com o carro parado. Diga o destino.</string>
+    <string name="hql_rt_details">Detalhes e filtros</string>
+    <string name="hql_rt_start">Iniciar no Google Maps</string>
+    <string name="hql_rt_soc">Bateria na chegada</string>
+    <string name="hql_rt_left">Distância</string>
+    <string name="hql_rt_traffic">Horário com trânsito, do Google Maps</string>
+    <string name="hql_rt_traffic_planned">Horário com o trânsito ao planejar, do Google Maps</string>
+    <string name="hql_rt_no_traffic">Sem trânsito atual até o Google Maps guiar</string>
+    <string name="hql_rt_stop">com %1$.0f %%, carregar até %2$.0f %% (%3$s)</string>
+    <string name="hql_rt_stops">Paradas de recarga</string>
+    <string name="hql_rt_no_stops">Nenhuma parada de recarga necessária</string>
+    <string name="hql_rt_no_soc">Sem uma leitura atual da bateria não há plano de recarga.</string>
+    <string name="hql_rt_low">Autonomia apertada: você chega com só cerca de %1$.0f %%.</string>
+    <string name="hql_rt_search_failed">A busca falhou. Verifique a conexão do celular e tente de novo.</string>
+    <string name="hql_rt_home_say">para casa|ir para casa|pra casa</string>
 </resources>

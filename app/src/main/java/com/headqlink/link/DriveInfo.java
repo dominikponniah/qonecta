@@ -44,13 +44,14 @@ final class DriveInfo {
 
     /**
      * Ankunftszeit am Ziel, oder null. Mit Ladestopps meldet Google Maps die Ankunft am nächsten Stopp (RoutePlanner.
-     * mapsEnd): dann lieber keine Zeit als eine falsche.
+     * mapsEnd) und keine Ladezeit: dann lieber keine Zeit als eine falsche.
      */
-    private static String eta(ChargePlanner.Result cp) {
+    static String eta(ChargePlanner.Result cp) {
+        if (!cp.stops.isEmpty()) return null;
         NavTap.Info nav = DemoMode.navInfo();
         if (nav != null && nav.active && nav.eta != null && !nav.eta.isEmpty()) return nav.eta;
         MapsNavListener.Info m = MapsNavListener.ongoing();
-        if (m == null || m.etaMs <= 0 || !cp.stops.isEmpty()) return null;
+        if (m == null || m.etaMs <= 0) return null;
         return new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date(m.etaMs));
     }
 

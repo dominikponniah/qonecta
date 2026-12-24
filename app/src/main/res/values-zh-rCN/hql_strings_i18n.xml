@@ -29,4 +29,22 @@
     <string name="hql_col_parked">停车时</string>
     <string name="hql_col_parked_wait">停车后可用</string>
     <string name="hql_col_phone_note">目前通话由 Android Auto 处理。通话管理功能将显示在这里。</string>
+    <!-- Panel Route (RouteSheet, RouteInfo). -->
+    <string name="hql_rt_say">说出目的地</string>
+    <string name="hql_rt_type">输入</string>
+    <string name="hql_rt_type_parked">仅在停车时可以输入。请直接说出目的地。</string>
+    <string name="hql_rt_details">详情和筛选</string>
+    <string name="hql_rt_start">在 Google 地图中开始</string>
+    <string name="hql_rt_soc">到达电量</string>
+    <string name="hql_rt_left">路程</string>
+    <string name="hql_rt_traffic">含路况的时间，来自 Google 地图</string>
+    <string name="hql_rt_traffic_planned">规划时含路况的时间，来自 Google 地图</string>
+    <string name="hql_rt_no_traffic">Google 地图开始导航前不含实时路况</string>
+    <string name="hql_rt_stop">到达 %1$.0f %%，充至 %2$.0f %%（%3$s）</string>
+    <string name="hql_rt_stops">充电站</string>
+    <string name="hql_rt_no_stops">无需充电停留</string>
+    <string name="hql_rt_no_soc">没有当前电量数据，无法制定充电计划。</string>
+    <string name="hql_rt_low">续航紧张：到达时仅剩约 %1$.0f %%。</string>
+    <string name="hql_rt_search_failed">搜索失败。请检查手机网络后重试。</string>
+    <string name="hql_rt_home_say">回家|带我回家</string>
 </resources>

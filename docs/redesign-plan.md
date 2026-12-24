@@ -23,6 +23,8 @@ Pfade ohne Angabe liegen in `app/src/main/java/com/headqlink/link/`.
 
 **Stand Phase 1:** Fahrspalte (520 px) mit Tempo, Limit, Akku, nächstem Ladestopp und sechs Zielen; Panels über Android Auto (880 px, Bereich Fahrzeug 1352 px, bis er eigene schmale Ansichten hat); Apps-Übersicht; Sperre für Web, TV, Videos, Fotos, Spiele, Karaoke und Einstellungen während der Fahrt (unbekannt gilt als Fahrt). Umsetzung: `Look`, `CarColumn`, `DriveInfo`, `DriveState`, `AppsSheet`, `PhoneSheet`. Der folgende Stand beschreibt A.
 
+**Stand Phase 2:** Panel „Route“ (`RouteSheet`, Texte in `RouteInfo`): ohne Ziel Sprache, Zuhause, Arbeit, gespeicherte und letzte Ziele; mit Ziel Ankunft, Akku am Ziel, Strecke, bis drei Ladestopps, Warnung unter 10 % und Übergabe an Google Maps. Gesprochene Namen gespeicherter Ziele starten sofort (`RouteInfo.spoken`). Karte, Höhenprofil, Filter und Reisen bleiben im Reiter Route, aus dem Panel über „Details und Filter“ im Stand. In den neuen Stilen gibt es während der Fahrt keine Tastatur und höchstens drei Treffer, auch im Reiter Route. Live-Verkehr: Abschnitt 3.
+
 Vorlage ist die Tesla-Beschreibung aus [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/tesla). Sie beschreibt die Website, nicht das Fahrzeug. Übernommen sind die Prinzipien; Grössen und Abstände sind für das Auto neu festgelegt. Keine Logos, Schriften, Symbole oder Bilder von Tesla.
 
 - Das eigene C10 ist das einzige Bild in der Spalte. Quelle ist das vorhandene Modell `assets/c10.glb` (CC BY 4.0, Nachweis in `NOTICE`), als fertig gerendertes Bild in Wagenfarbe mit Studiolicht. Das vom Nutzer genannte [Sketchfab-Modell](https://sketchfab.com/3d-models/leapmotors-c10-6206d1ddcc1b4c1288ba75d521b29b83) ist dessen Original mit Texturen und Innenraum; der Download verlangt ein Sketchfab-Konto. Keine erfundene Umgebungserkennung.
@@ -78,6 +80,16 @@ Grenze: Aussehen und Bedienung der Karte bestimmt Google.
 - 3.2.3(e) verbietet die Nutzung zusammen mit einer Nicht-Google-Karte. Die App zeigt OSM-Karten.
 - Ein SurfaceView bleibt bei ausgeschaltetem Handy schwarz (`PhoneOffRenderer`). Ob das SDK hier betroffen ist, sagen die gelesenen Google-Seiten nicht; es wurde nicht getestet.
 - Dazu kämen API-Kosten und eine offene Lizenzfrage mit der AGPL-3.0.
+
+### Live-Verkehr: geprüfte Quellen
+
+| Quelle | Ergebnis |
+|---|---|
+| Google Maps über `MapsNavListener` | **Genutzt.** Ankunft mit Verkehr, sobald Google Maps führt. Bis dahin rechnet der Plan mit OSRM ohne Verkehr, und das Panel sagt es |
+| TomTom Routing API | **Nicht eingebaut.** Die [Bedingungen](https://docs.tomtom.com/legal/terms-and-conditions) (Stand 1.12.2026) schliessen in 2.1 „Automotive Usage“ ohne separaten Vertrag aus. Die Definition nennt ausdrücklich Techniken, die das Handy auf den Bildschirm des Autos bringen. Die kostenlose Nutzung nach 2.2 gilt nur für interne Tests |
+| HERE | Nicht zu Ende geprüft; Suchtreffer deuten auf eine Einschränkung für Anwendungen in Fahrzeugsystemen |
+| Autobahn GmbH (`verkehr.autobahn.de`) | Antwortet ohne Schlüssel mit Verkehrsmeldungen der deutschen Autobahnen. Meldungen, keine Routenzeiten; Nutzungsbedingungen noch zu prüfen |
+| ASTRA über opentransportdata.swiss | **Empfohlen, noch nicht gebaut.** [Verkehrsmeldungen](https://opentransportdata.swiss/en/cookbook/road-traffic-cookbook/traffic-situations/) der Schweiz in Echtzeit (Unfälle, Stau, Baustellen), DATEX II wie die spanischen Daten in `DgtTraffic`. Braucht einen eigenen Schlüssel. Die [Bedingungen](https://opentransportdata.swiss/en/tac-fedro/) begrenzen den Zugang auf sechs Monate; Verlängerung auf begründeten Antrag |
 
 ## 4. Telefon: geprüfte Wege
 

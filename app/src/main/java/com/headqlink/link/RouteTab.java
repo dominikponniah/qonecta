@@ -132,8 +132,41 @@ final class RouteTab implements CarScreen {
     private float minE;
     private float maxE;
 
+    /** Aus dem Panel Route («Eintippen»): öffnet gleich die Zielsuche. */
+    static boolean searchOnOpen;
+    private Host host;
+    private final java.util.List<CarKeyboard> keyboards = new java.util.ArrayList<>();
+
+    /** Neue Oberfläche und das Auto fährt (oder es ist nicht sicher, dass es steht): nicht tippen, nur sprechen. */
+    private boolean noTyping() {
+        return CarTheme.look() != Look.CLASSIC && host.moving();
+    }
+
+    /** Während der Fahrt höchstens drei Einträge je Liste. */
+    private <T> java.util.List<T> shortList(java.util.List<T> l) {
+        return noTyping() && l.size() > 3 ? l.subList(0, 3) : l;
+    }
+
+    private void showKeyboard(CarKeyboard kb) {
+        if (!keyboards.contains(kb)) keyboards.add(kb);
+        boolean blocked = noTyping();
+        kb.setVisibility(blocked ? View.GONE : View.VISIBLE);
+        if (blocked) flash(Str.get(R.string.hql_rt_type_parked));
+    }
+
+    /** Beim Losfahren verschwindet eine offene Tastatur. */
+    private void hideKeyboardsWhileMoving() {
+        for (int i = keyboards.size() - 1; i >= 0; i--) {
+            CarKeyboard kb = keyboards.get(i);
+            // Das Fenster dazu ist schon zu.
+            if (!(kb.getParent() instanceof View) || ((View) kb.getParent()).getParent() == null) keyboards.remove(i);
+            else if (noTyping()) kb.setVisibility(View.GONE);
+        }
+    }
+
     @Override
     public View create(Host h) {
+        host = h;
         ctx = h.context();
         planner = RoutePlanner.start(ctx);
         for (int i = 0; i < slopePaths.length; i++) {
@@ -305,6 +338,10 @@ final class RouteTab implements CarScreen {
             previewPin = false;
             previewStopsTry(0, pin);
         }
+        if (searchOnOpen) {
+            searchOnOpen = false;
+            root.post(() -> openSearch(false));
+        }
         String pq = previewQuery;
         if (pq != null) {
             previewQuery = null;
@@ -439,12 +476,13 @@ final class RouteTab implements CarScreen {
             }
         });
         st.kb = kb;
-        query.setOnClickListener(v -> kb.setVisibility(View.VISIBLE));
+        query.setOnClickListener(v -> showKeyboard(kb));
         panel.addView(kb);
         find.setOnClickListener(v -> st.searchNow(true));
         mic.setOnClickListener(v -> st.listen());
         close.setOnClickListener(v -> st.close());
         root.addView(panel, CarStyle.match());
+        showKeyboard(kb);
         st.changed();
     }
 
@@ -529,12 +567,12 @@ final class RouteTab implements CarScreen {
             java.util.List<SavedPlaces.Saved> sv = mode == S_DEST ? savedList() : new java.util.ArrayList<>();
             if (!sv.isEmpty()) {
                 results.addView(sub(Str.get(R.string.hql_pl_saved)));
-                for (SavedPlaces.Saved x : sv) results.addView(savedItem(this, x, pos), itemParams());
+                for (SavedPlaces.Saved x : shortList(sv)) results.addView(savedItem(this, x, pos), itemParams());
             }
             results.addView(sub(Str.get(rec.isEmpty() ? R.string.hql_search_tip : R.string.hql_search_recent)));
             if (origin) results.addView(gpsItem(this), itemParams());
             if (mode == S_HOME || mode == S_WORK) results.addView(hereItem(this), itemParams());
-            for (RoutePlanner.Place pl : rec) results.addView(item(this, pl, pos), itemParams());
+            for (RoutePlanner.Place pl : shortList(rec)) results.addView(item(this, pl, pos), itemParams());
         }
 
         /** Un subtítulo de la lista (sin quitar lo que hay). */
@@ -676,7 +714,7 @@ final class RouteTab implements CarScreen {
             st.header(err != null ? Str.get(R.string.hql_search_failed, err) : Str.get(R.string.hql_no_results), CarKit.DIM);
             return;
         }
-        for (RoutePlanner.Place pl : found) results.addView(item(st, pl, pos), itemParams());
+        for (RoutePlanner.Place pl : shortList(found)) results.addView(item(st, pl, pos), itemParams());
     }
 
     /** Un resultado: nombre, dirección y, a la derecha, a cuántos km está. Al pulsarlo, es el destino. */
@@ -804,6 +842,7 @@ final class RouteTab implements CarScreen {
 
     private void tick() {
         if (!running) return;
+        hideKeyboardsWhileMoving();
         boolean manual = RoutePlanner.manualDestination() != null;
         plan = planner.plan();
         // Batería: la real del coche si la hay (nube de Leapmotor); si no, la indicada con ±5.
@@ -1283,12 +1322,13 @@ final class RouteTab implements CarScreen {
             }
         });
         kbRef[0] = kb;
-        box.setOnClickListener(v -> kb.setVisibility(View.VISIBLE));
+        box.setOnClickListener(v -> showKeyboard(kb));
         panel.addView(kb);
         kb.showText(buf, Str.get(R.string.hql_pl_name_hint));
         ok.setOnClickListener(v -> apply.run());
         cancel.setOnClickListener(v -> root.removeView(panel));
         root.addView(panel, CarStyle.match());
+        showKeyboard(kb);
     }
 
     // ------------------------------------------------------------------ viaje: paradas intermedias e ida y vuelta
@@ -2953,11 +2993,12 @@ final class RouteTab implements CarScreen {
             }
         });
         kbRef[0] = kb;
-        box.setOnClickListener(v -> kb.setVisibility(View.VISIBLE));
+        box.setOnClickListener(v -> showKeyboard(kb));
         panel.addView(kb);
         kb.showText(buf, Str.get(R.string.hql_add_stop_search_hint));
         fill.run();
         root.addView(panel, CarStyle.match());
+        showKeyboard(kb);
     }
 
     /** Una fila de «Añadir parada de carga»: punto de red, nombre, km · potencia · a cuánto de la ruta · con cuánto llegas. */

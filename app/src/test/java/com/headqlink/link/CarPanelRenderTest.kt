@@ -102,9 +102,20 @@ class CarPanelRenderTest {
                 }
                 // «settings-panel»: die Einstellungen im Abschnitt Seitenleiste (dort steht der Stil).
                 if (name == "settings-panel") SettingsScreen::class.java.getDeclaredField("section").apply { isAccessible = true }.set(null, "panel")
-                ui.showForPreview(name.substringBefore("-panel"))
+                // Erfundene Ziele, damit die Auswahl im Panel Route etwas zeigt.
+                if (name.startsWith("route")) {
+                    fun pl(n: String, d: String, la: Double, lo: Double) = RoutePlanner.Place().apply { this.name = n; detail = d; lat = la; lon = lo }
+                    val cfg = com.headqlink.link.Config(act)
+                    cfg.setSavedPlaces(SavedPlaces.setTagged(SavedPlaces.setTagged("", pl("Musterweg 1", "", 37.6, -5.0), SavedPlaces.HOME),
+                        pl("Beispielgasse 2", "", 37.7, -5.1), SavedPlaces.WORK))
+                    cfg.setRecentPlaces(PlaceSearch.remember(PlaceSearch.remember("", pl("Hallenbad", "Uferstrasse 12, Beispielstadt", 37.3, -5.2)),
+                        pl("Bahnhof Beispielstadt", "Bahnhofplatz 1, Beispielstadt", 37.4, -5.9)))
+                }
+                // «route@sin_ruta»: mit einem Zustand der Demo (DemoMode.applyState).
+                if ('@' in name) DemoMode.applyState(name.substringAfter('@'))
+                ui.showForPreview(name.substringBefore('@').substringBefore("-panel"))
                 idle(1800)
-                save(root, File(dir, "bild_$name$suffix.png"))
+                save(root, File(dir, "bild_${name.replace('@', '_')}$suffix.png"))
             }
             for (shot in PreviewShots.ALL) {
                 // Por defecto, la sección Coche y Auto; las demás pantallas (red, galería…), solo si se piden.

@@ -138,5 +138,15 @@ final class CarHubScreen implements CarScreen {
         public void setFullscreen(boolean on) {
             host.setFullscreen(on);
         }
+
+        @Override
+        public void open(String name) {
+            host.open(name);
+        }
+
+        @Override
+        public boolean moving() {
+            return host.moving();
+        }
     };
 }
