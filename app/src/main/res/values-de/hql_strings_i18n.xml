@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (Deutsch). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps im Mittel</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Stil der Oberfläche</string>
+    <string name="hql_look_note">Die neuen Stile zeigen neben Android Auto eine Fahrspalte mit Tempo, Akku und Navigation. Videos, Spiele und Einstellungen öffnen dort nur im Stand.</string>
+    <string name="hql_look_classic">Klassisch</string>
+    <string name="hql_look_calm">Reduziert</string>
+    <string name="hql_look_bold">Kontrast</string>
+    <string name="hql_look_text">Text</string>
+    <string name="hql_look_tiles">Flächen</string>
+    <string name="hql_col_map">Karte</string>
+    <string name="hql_col_phone">Telefon</string>
+    <string name="hql_col_media">Medien</string>
+    <string name="hql_col_assistant">Assistent</string>
+    <string name="hql_col_apps">Apps</string>
+    <string name="hql_col_limit">Tempolimit %1$d</string>
+    <string name="hql_col_plan">Route planen</string>
+    <string name="hql_col_plan_sub">Ziel und Ladestopps</string>
+    <string name="hql_col_review">Fahrt auswerten</string>
+    <string name="hql_col_ask">Frage oder Ziel sagen</string>
+    <string name="hql_col_arrive_pct">mit %1$.0f %%</string>
+    <string name="hql_col_sentence">Du kommst mit etwa %2$.0f %% im Akku in %1$s an.</string>
+    <string name="hql_col_sentence_eta">Um %1$s bist du in %2$s, mit etwa %3$.0f %% im Akku.</string>
+    <string name="hql_col_sentence_range">%1$s im Akku, das reicht für rund %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s im Akku.</string>
+    <string name="hql_col_sentence_none">Keine aktuellen Akkudaten.</string>
+    <string name="hql_col_parked">Im Stand</string>
+    <string name="hql_col_parked_wait">Verfügbar, sobald du stehst</string>
+    <string name="hql_col_phone_note">Anrufe laufen im Moment über Android Auto. Hier entsteht die eigene Anrufverwaltung.</string>
 </resources>

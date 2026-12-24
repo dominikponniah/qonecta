@@ -78,7 +78,20 @@ final class CarUi {
     private final Context ctx;
     private final int width;
     private final int height;
-    private final int panelW;
+    /** Breite der Seitenleiste; in den neuen Gestaltungen die der Fahrspalte (Look.COLUMN_W). */
+    private int panelW;
+    private final int classicPanelW;
+    /** Gestaltung (Look) auf diesem Bildschirm; 0: klassisch. */
+    private int look;
+    private final boolean smallCar;
+    private CarColumn column;
+    /** Panel über Android Auto (nur neue Gestaltungen): Name, Bildschirm darin und sein Rechteck. */
+    private String sheetName;
+    private CarScreen sheetScreen;
+    private FrameLayout sheet;
+    private FrameLayout sheetBody;
+    private volatile int[] sheetRect;
+    private DriveState drive = new DriveState();
     private final int dpi;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -306,6 +319,10 @@ final class CarUi {
             L.i("CarUi: modo " + (isNight ? "noche" : "día") + " (como Android Auto): al salir de " + screenName);
             return;
         }
+        if (sheetScreen != null && sheetScreen.keepOnThemeChange()) {
+            themePending = true;
+            return;
+        }
         themePending = false;
         L.i("CarUi: modo " + (isNight ? "noche" : "día") + " (como Android Auto)");
         rebuild();
@@ -319,7 +336,14 @@ final class CarUi {
         panelColor = CarTheme.panelColor(panelGray);
         listener.onPanelColor(panelColor);
         String name = screenName == null ? "aa" : screenName;
-        boolean wasHidden = hidden;
+        String wasSheet = sheetName;
+        closeSheet();
+        // Aus der neuen Oberfläche in die klassische: das Panel wird dort zum Bildschirm.
+        if (wasSheet != null && !columnUi()) {
+            name = "apps".equals(wasSheet) || "phone".equals(wasSheet) ? "aa" : wasSheet;
+            wasSheet = null;
+        }
+        boolean wasHidden = hidden && !columnUi();
         // Un juego a pantalla completa se cierra con la interfaz vieja: el panel vuelve en la nueva y, con él, el aviso
         // del plan que esperaba (al final). Así el juego, al pararse, no recoloca la interfaz que se tira.
         boolean fromImmersive = immersive;
@@ -349,9 +373,12 @@ final class CarUi {
         hudView = null;
         hudRect = null;
         main.post(hudTick);
-        pres.setContentView(buildRoot(pres.getContext()));
+        // Ohne Presentation (Vorschau am PC) steht die neue Oberfläche nur in root.
+        if (pres != null) pres.setContentView(buildRoot(pres.getContext()));
+        else buildRoot(root.getContext());
         open(name);
         if (wasHidden && "aa".equals(name)) setHidden(true);
+        if (wasSheet != null) openSheet(wasSheet);
         // Las tarjetas nuevas nacen vacías: se vuelven a pintar las que se veían, con los colores de ahora.
         replaying = true;
         try {
@@ -383,12 +410,13 @@ final class CarUi {
      */
     CarUi(Context ctx, int width, int height, int panelW, int dpi, float uiScale, Listener listener) {
         // Pantalla pequeña: la que con la escala automática se reduciría (la del coche es el lienzo por la escala).
-        CarStyle.setUiScale(uiScale, UiScale.forCar(UiScale.toCar(width, uiScale), UiScale.toCar(height, uiScale), 0) < 1f);
-        splitRoom = UiScale.toCar(width, uiScale) >= SPLIT_MIN_CAR_W;
+        smallCar = UiScale.forCar(UiScale.toCar(width, uiScale), UiScale.toCar(height, uiScale), 0) < 1f;
+        CarStyle.setUiScale(uiScale, smallCar);
+        splitWide = UiScale.toCar(width, uiScale) >= SPLIT_MIN_CAR_W;
         this.ctx = ctx.getApplicationContext();
         this.width = width;
         this.height = height;
-        this.panelW = panelW;
+        this.classicPanelW = panelW;
         this.dpi = dpi;
         this.listener = listener;
         Config cfg = new Config(ctx);
@@ -397,6 +425,7 @@ final class CarUi {
         this.panelRight = cfg.panelRight();
         this.aaRight = cfg.splitAaRight();
         this.panelGray = cfg.panelColor();
+        setLook(cfg.carLook());
         this.panelColor = CarTheme.panelColor(panelGray);
         this.autoHide = cfg.panelAutoHide();
         this.railIcons = cfg.railIcons();
@@ -404,6 +433,34 @@ final class CarUi {
         this.railAlways = cfg.railAlways();
         // Sesión nueva: sin partir, hasta aceptar otra vez el aviso.
         split = false;
+    }
+
+    /** Setzt die Gestaltung ein: Farben, Schriften, Spaltenbreite. Geteilter Bildschirm nur in der klassischen. */
+    private void setLook(int wanted) {
+        look = Look.forScreen(wanted, width, height, smallCar);
+        CarTheme.setLook(ctx, look);
+        panelW = look == Look.CLASSIC ? classicPanelW : Look.COLUMN_W;
+        splitRoom = splitWide && look == Look.CLASSIC;
+        if (columnUi()) split = false;
+    }
+
+    /** Gestaltung in den Einstellungen gewählt: sofort, die Oberfläche wird neu aufgebaut. */
+    static void applyLook(int wanted) {
+        CarUi ui = current;
+        if (ui != null) ui.main.post(() -> {
+            int before = ui.look;
+            ui.stopPanelSlide();
+            ui.setLook(wanted);
+            if (ui.look == before) return;
+            L.i("CarUi: Gestaltung " + before + " -> " + ui.look);
+            split = false;
+            ui.hidden = false;
+            if (ui.pres != null || ui.root != null) ui.rebuild();
+        });
+    }
+
+    private boolean columnUi() {
+        return look != Look.CLASSIC;
     }
 
     /** Color del panel en vivo (ajuste del móvil); no hace nada si el modo ampliado no está en marcha. */
@@ -509,7 +566,7 @@ final class CarUi {
      * sacarlo y guardarlo no lo rehace.
      */
     private boolean railAway() {
-        return !railAlways && !splitActive() && (panelOverAa() || !aaShown && railAwayScreen(screenName));
+        return !columnUi() && !railAlways && !splitActive() && (panelOverAa() || !aaShown && railAwayScreen(screenName));
     }
 
     /**
@@ -711,6 +768,7 @@ final class CarUi {
     static final int SPLIT_MIN_CAR_W = 1280;
     /** La pantalla de esta sesión es lo bastante ancha para partirla (CarUi, al crearse). */
     private static volatile boolean splitRoom = true;
+    private final boolean splitWide;
 
     /**
      * El aviso (mejor parado, bajo tu responsabilidad) es para el ocio; la sección Coche y la guía del camino (se escucha
@@ -771,7 +829,7 @@ final class CarUi {
 
     /** Barra de iconos: con una pantalla propia a lo grande (compact) o con el panel minimizado (hidden). */
     private boolean rail() {
-        return hidden || compact;
+        return !columnUi() && (hidden || compact);
     }
 
     private int currentPanelW() {
@@ -784,7 +842,7 @@ final class CarUi {
      * (slidePanel) y el relay pinta su trozo de nuestra capa encima de AA (panelRect).
      */
     private boolean panelOverAa() {
-        return aaShown && !splitActive() && !compact;
+        return !columnUi() && aaShown && !splitActive() && !compact;
     }
 
     /**
@@ -799,6 +857,10 @@ final class CarUi {
 
     /** Recoloca panel y contenido y pone el panel como barra de iconos o completo. */
     private void applyLayout() {
+        if (columnUi()) {
+            applyColumnLayout();
+            return;
+        }
         boolean sp = splitActive();
         int pw = layoutPanelW();
         boolean rail = sp || rail();
@@ -844,6 +906,25 @@ final class CarUi {
             aaRegX = aaX;
             aaRegW = width - side;
         }
+        updatePanelRect();
+        refreshFloat();
+    }
+
+    /** Neue Gestaltung: Spalte fest, daneben Android Auto oder unser Bildschirm; die Breite ändert sich nie. */
+    private void applyColumnLayout() {
+        int side = sideW();
+        panel.setVisibility(immersive ? View.GONE : View.VISIBLE);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) content.getLayoutParams();
+        int x = panelRight ? 0 : side;
+        lp.leftMargin = x;
+        lp.width = width - side;
+        content.setLayoutParams(lp);
+        if (aaShown) {
+            listener.onAaRegion(x, width - side);
+            aaRegX = x;
+            aaRegW = width - side;
+        }
+        renderAlert();
         updatePanelRect();
         refreshFloat();
     }
@@ -1017,7 +1098,7 @@ final class CarUi {
         card.setBackground(CarStyle.round(CarTheme.alertBg(false), 28));
         card.setClickable(true);
         TextView title = CarStyle.text(c, Str.get(R.string.hql_split_warn_title), 28, CarKit.AMBER);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         card.addView(title);
         TextView text = CarStyle.text(c, Str.get(R.string.hql_split_warn_text), 23, CarStyle.TEXT);
         text.setPadding(0, 18, 0, 26);
@@ -1062,7 +1143,8 @@ final class CarUi {
      * nuevos) para ocupar el hueco.
      */
     private void setHidden(boolean on) {
-        if (panel == null || on == hidden) return;
+        // Die Fahrspalte bleibt immer stehen.
+        if (panel == null || on == hidden || columnUi()) return;
         if (MapsReader.busy()) {
             // Leyendo la tarjeta de Maps: que Android Auto no cambie de sitio entre la copia y el toque. Luego.
             main.postDelayed(() -> setHidden(on), 500);
@@ -1171,7 +1253,7 @@ final class CarUi {
      */
     private void scheduleHide() {
         main.removeCallbacks(hideTask);
-        if (autoHide && !hidden) main.postDelayed(hideTask, AUTO_HIDE_MS);
+        if (autoHide && !hidden && !columnUi()) main.postDelayed(hideTask, AUTO_HIDE_MS);
     }
 
     /** Inicio de un gesto en el coche; toUi: va a nuestra interfaz (si no, a AA). */
@@ -1413,6 +1495,7 @@ final class CarUi {
             guessRect = null;
             infoRect = null;
             edgeTabRect = null;
+            sheetRect = null;
             pushRects();
             if (RoutePlanner.chargeAlerts == chargeAlert) RoutePlanner.chargeAlerts = null;
             if (RoutePlanner.destGuesses == destGuess) RoutePlanner.destGuesses = null;
@@ -1429,6 +1512,8 @@ final class CarUi {
                 nightRegistered = false;
             }
             saveScreen();
+            main.removeCallbacks(driveTick);
+            closeSheet();
             // Como en open(): el juego a pantalla completa, al pararse, ya no devuelve el panel. Si no, applyLayout (con
             // el panel en barra) volvía a programar railTick cada 30 s y la interfaz vieja quedaba viva para siempre.
             immersive = false;
@@ -1687,6 +1772,10 @@ final class CarUi {
         alp.leftMargin = 12;
         alp.rightMargin = 12;
         alp.bottomMargin = 12;
+        // In der Fahrspalte bleibt die Navigation unten frei.
+        if (columnUi()) alp.bottomMargin = 116;
+        sheet = null;
+        sheetBody = null;
         root.addView(buildAlert(c), alp);
         root.addView(buildGuess(c), new FrameLayout.LayoutParams(GUESS_W, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.LEFT));
@@ -1738,7 +1827,7 @@ final class CarUi {
 
     /** ¿Cae (x, y) en la tarjeta flotante? Hilo del coche: sus toques van a nuestra interfaz, no a AA. */
     boolean floatHit(float x, float y) {
-        return inside(panelRect, x, y) || inside(edgeTabRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
+        return inside(panelRect, x, y) || inside(sheetRect, x, y) || inside(edgeTabRect, x, y) || inside(floatRect, x, y) || inside(guessRect, x, y) || inside(infoRect, x, y);
     }
 
     private static boolean inside(int[] r, float x, float y) {
@@ -1768,7 +1857,7 @@ final class CarUi {
     /** Manda al relay los trozos que hay ahora (si han cambiado). */
     private void pushRects() {
         java.util.List<int[]> l = new java.util.ArrayList<>();
-        for (int[] r : new int[][]{panelRect, edgeTabRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
+        for (int[] r : new int[][]{panelRect, sheetRect, edgeTabRect, floatRect, guessRect, infoRect, hudRect}) if (r != null) l.add(r);
         int[][] now = l.isEmpty() ? null : l.toArray(new int[0][]);
         if (java.util.Arrays.deepEquals(now, sentRects)) return;
         sentRects = now;
@@ -1785,7 +1874,8 @@ final class CarUi {
     /** Enseña u oculta la tarjeta flotante (solo con AA a la vista, sin pantalla partida y con plan) y la coloca. */
     private void refreshFloat() {
         if (floatCard == null) return;
-        boolean show = aaShown && !splitActive() && !compact && aaRegW > FloatCard.W + 2 * FLOAT_MARGIN
+        // Der nächste Ladestopp steht in den neuen Gestaltungen schon in der Fahrspalte.
+        boolean show = !columnUi() && aaShown && !splitActive() && !compact && aaRegW > FloatCard.W + 2 * FLOAT_MARGIN
                 && new Config(ctx).floatCard() && floatCard.update();
         boolean wasShown = floatCard.getVisibility() == View.VISIBLE;
         if (show != wasShown) {
@@ -1870,13 +1960,13 @@ final class CarUi {
         top.setGravity(Gravity.CENTER_VERTICAL);
         alertIcon = new AlertIcon(c);
         top.addView(alertIcon, new LinearLayout.LayoutParams(40, 40));
-        alertTitle = CarStyle.text(c, "", 22, CarKit.AMBER);
-        alertTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        alertTitle = CarStyle.text(c, "", columnUi() ? 28 : 22, CarKit.AMBER);
+        alertTitle.setTypeface(CarKit.MEDIUM);
         alertTitle.setPadding(12, 0, 0, 0);
         alertTitle.setMaxLines(2);
         top.addView(alertTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(top);
-        alertText = CarStyle.text(c, "", 20, CarStyle.TEXT);
+        alertText = CarStyle.text(c, "", columnUi() ? 24 : 20, CarStyle.TEXT);
         alertText.setMaxLines(6);
         alertText.setPadding(0, 10, 0, 12);
         card.addView(alertText);
@@ -2071,7 +2161,7 @@ final class CarUi {
         card.setBackground(CarStyle.round(CarTheme.alertBg(true), 24));
         card.setClickable(true);
         guessTitle = CarStyle.text(c, "", 22, CarKit.GREEN);
-        guessTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        guessTitle.setTypeface(CarKit.MEDIUM);
         guessTitle.setMaxLines(2);
         card.addView(guessTitle);
         guessText = CarStyle.text(c, "", 20, CarStyle.TEXT);
@@ -2348,6 +2438,8 @@ final class CarUi {
     }
 
     private View buildPanel(Context c) {
+        if (columnUi()) return buildColumn(c);
+        column = null;
         LinearLayout p = new LinearLayout(c);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setBackground(panelBackground(panelColor));
@@ -2408,6 +2500,252 @@ final class CarUi {
         p.addView(buildRailInfo(c));
         return p;
     }
+
+    // ------------------------------------------------------------------ Fahrspalte und Panels (neue Gestaltungen)
+
+    private View buildColumn(Context c) {
+        navButtons.clear();
+        haButtons.clear();
+        for (Runnable r : haRestore.values()) main.removeCallbacks(r);
+        haRestore.clear();
+        // Nichts aus der klassischen Leiste bleibt übrig (die Methoden prüfen auf null).
+        battery = null;
+        railInfo = null;
+        radioMini = null;
+        panelScroll = null;
+        splitButton = null;
+        swapButton = null;
+        expand = null;
+        column = new CarColumn(c, new CarColumn.Actions() {
+            @Override
+            public void go(String name) {
+                // Noch einmal auf dasselbe Ziel: zurück zur Karte.
+                open(name.equals(sheetName) ? "aa" : name);
+            }
+
+            @Override
+            public void tab(int tab) {
+                CarHubScreen.selectTab(tab);
+                open("car");
+            }
+        });
+        main.removeCallbacks(driveTick);
+        main.post(driveTick);
+        return column;
+    }
+
+    /** Bildschirme, die als Panel über der Karte liegen (Look.SHEET_W); die übrigen ersetzen sie, nur im Stand. */
+    static boolean sheetScreenFor(String name) {
+        switch (name) {
+            case "car":
+            case "phone":
+            case "radio":
+            case "companion":
+            case "apps":
+            case "guide":
+            case "home":
+            case "gauges":
+            case "efficiency":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static String sheetTitle(String name) {
+        switch (name) {
+            case "guide":
+            case "home":
+                return navLabel(name);
+            default:
+                return CarColumn.label(name);
+        }
+    }
+
+    private static final int SHEET_HEAD = 96;
+
+    /** Der Bereich Auto braucht die ganze Höhe und hat Reiter statt eines Titels. */
+    private static int sheetHead(String name) {
+        return "car".equals(name) ? 0 : SHEET_HEAD;
+    }
+
+    private float sheetScale(String name) {
+        return "car".equals(name) ? Math.min(1f, sheetWidth(name) / (float) Look.SHEET_WIDE_CANVAS) : 1f;
+    }
+
+    private int sheetWidth(String name) {
+        return Math.min("car".equals(name) ? Look.SHEET_WIDE : Look.SHEET_W, width - Look.COLUMN_W - 2 * Look.SHEET_MARGIN);
+    }
+
+    private void openSheet(String wanted) {
+        String name = wanted;
+        if (root == null || content == null) return;
+        closeSheet();
+        if (themePending) {
+            // Tag oder Nacht hat gewartet, bis das alte Panel zu war.
+            themePending = false;
+            sheetName = name;
+            rebuild();
+            return;
+        }
+        // Instrumente und Effizienz sind Reiter des Bereichs Auto.
+        if ("gauges".equals(name) || "efficiency".equals(name)) {
+            CarHubScreen.selectTab("gauges".equals(name) ? CarColumn.TAB_GAUGES : CarColumn.TAB_EFFICIENCY);
+            name = "car";
+        }
+        Supplier<CarScreen> f = factory(name);
+        if (f == null) return;
+        Context c = root.getContext();
+        int headH = sheetHead(name);
+        Look.Colors k = CarTheme.colors();
+        int h = height - 2 * Look.SHEET_MARGIN;
+        int w = sheetWidth(name);
+        int x = aaRegX + aaRegW - w - Look.SHEET_MARGIN;
+        FrameLayout card = new FrameLayout(c);
+        // Radius wie der des Relays (GlFrameRelay rundet jedes Stück über Android Auto mit 24).
+        card.setBackground(CarStyle.round(k.sheet, 24));
+        card.setClipToOutline(true);
+        card.setClickable(true);
+        LinearLayout head = new LinearLayout(c);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(40, 8, 20, 0);
+        head.addView(CarColumn.headline(c, headH == 0 ? "" : sheetTitle(name)), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView close = CarColumn.icon(c, R.drawable.hql_ph_x, k.dim);
+        close.setPadding(20, 20, 20, 20);
+        close.setContentDescription(Str.get(R.string.hql_close));
+        close.setOnClickListener(v -> open("aa"));
+        head.addView(close, new LinearLayout.LayoutParams(80, 80));
+        FrameLayout body = new FrameLayout(c);
+        FrameLayout.LayoutParams blp = CarStyle.match();
+        blp.topMargin = headH;
+        card.addView(body, blp);
+        if (headH > 0) {
+            card.addView(head, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, headH));
+        } else {
+            // Nur das Schliessen, über dem freien Ende der Reiter.
+            head.removeView(close);
+            close.setBackgroundColor(k.sheet);
+            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(76, 76, Gravity.TOP | Gravity.RIGHT);
+            clp.topMargin = 2;
+            clp.rightMargin = 16;
+            card.addView(close, clp);
+        }
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, h, Gravity.TOP | Gravity.LEFT);
+        lp.leftMargin = x;
+        lp.topMargin = Look.SHEET_MARGIN;
+        // Unter den Hinweiskarten des Ladeplans.
+        root.addView(card, root.indexOfChild(alertCard), lp);
+        sheet = card;
+        sheetBody = body;
+        sheetName = name;
+        CarScreen s = f.get();
+        sheetScreen = s;
+        View v;
+        try {
+            v = s.create(sheetHost);
+        } catch (RuntimeException e) {
+            L.e("CarUi: Panel " + name + " liess sich nicht öffnen", e);
+            v = CarStyle.message(c, Str.get(R.string.hql_screen_open_failed));
+        }
+        if (sheet != card) return;
+        sheetHost.setContent(v);
+        SspSession.setDrivingUi(true);
+        if ("car".equals(name) && alertSeen) clearAlert();
+        markNav();
+        // Erst zeichnen, dann dem Relay melden: sonst blitzt der Hintergrund auf (wie bei refreshFloat).
+        main.postDelayed(() -> {
+            if (sheet != card) return;
+            sheetRect = new int[]{x, Look.SHEET_MARGIN, w, h};
+            pushRects();
+        }, FLOAT_DRAW_MS);
+        L.i("CarUi: Panel " + name);
+    }
+
+    private void closeSheet() {
+        if (sheetName == null && sheet == null) return;
+        CarScreen s = sheetScreen;
+        sheetScreen = null;
+        sheetName = null;
+        if (s != null) s.destroy();
+        if (sheetRect != null) {
+            sheetRect = null;
+            pushRects();
+        }
+        if (sheet != null && root != null) root.removeView(sheet);
+        sheet = null;
+        sheetBody = null;
+        markNav();
+    }
+
+    private final CarScreen.Host sheetHost = new CarScreen.Host() {
+        @Override
+        public Context context() {
+            return root.getContext();
+        }
+
+        @Override
+        public void setContent(View v) {
+            if (sheetBody == null) return;
+            sheetBody.removeAllViews();
+            float s = sheetScale(sheetName);
+            if (s < 1f) {
+                v.setPivotX(0);
+                v.setPivotY(0);
+                v.setScaleX(s);
+                v.setScaleY(s);
+                sheetBody.addView(v, new FrameLayout.LayoutParams(width(), height(), Gravity.TOP | Gravity.LEFT));
+            } else {
+                sheetBody.addView(v, CarStyle.match());
+            }
+        }
+
+        @Override
+        public int width() {
+            return Math.round(sheetWidth(sheetName) / sheetScale(sheetName));
+        }
+
+        @Override
+        public int height() {
+            return Math.round((height - 2 * Look.SHEET_MARGIN - sheetHead(sheetName)) / sheetScale(sheetName));
+        }
+
+        @Override
+        public void post(Runnable r) {
+            main.post(r);
+        }
+
+        @Override
+        public void setFullscreen(boolean on) {
+        }
+
+        @Override
+        public void open(String name) {
+            CarUi.this.open(name);
+        }
+
+        @Override
+        public boolean moving() {
+            return drive.moving();
+        }
+    };
+
+    /** Jede Sekunde: fährt das Auto? Beim Losfahren schliesst, was nur im Stand offen sein darf. */
+    private final Runnable driveTick = new Runnable() {
+        @Override
+        public void run() {
+            main.removeCallbacks(this);
+            if (!columnUi() || root == null) return;
+            boolean was = drive.moving();
+            CarSensors.Snapshot s = CarSensors.peek();
+            boolean now = drive.update(s != null && s.gpsLive(), s == null ? Double.NaN : s.speedKmh, SystemClock.elapsedRealtime());
+            if (now != was) {
+                L.i("CarUi: " + (now ? "fährt" : "steht"));
+                if (now && DriveState.parkedOnly(screenName) && !aaShown) open("aa");
+                else if ("apps".equals(sheetName)) openSheet("apps");
+            }
+            main.postDelayed(this, 1000);
+        }
+    };
 
     // ------------------------------------------------------------------ el marcador de la imagen
 
@@ -2597,7 +2935,7 @@ final class CarUi {
         }
         if (videoInfo == null) {
             TextView t = CarStyle.text(ctx, "", 26, CarStyle.ON_ACCENT);
-            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            t.setTypeface(CarKit.MEDIUM);
             t.setGravity(Gravity.CENTER);
             t.setPadding(26, 12, 26, 12);
             t.setBackground(CarStyle.accent(24));
@@ -2783,7 +3121,7 @@ final class CarUi {
         iv.setImageDrawable(tile);
         b.addView(iv, new LinearLayout.LayoutParams(48, 48));
         TextView t = CarStyle.text(c, label, 25, CarStyle.TEXT);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setPadding(16, 0, 0, 0);
         t.setSingleLine(true);
         b.addView(t);
@@ -2833,7 +3171,7 @@ final class CarUi {
         iv.setImageDrawable(tile);
         b.addView(iv, new LinearLayout.LayoutParams(48, 48));
         TextView t = CarStyle.text(c, label, 25, CarStyle.TEXT);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setPadding(16, 0, 0, 0);
         t.setSingleLine(true);
         b.addView(t);
@@ -2901,7 +3239,7 @@ final class CarUi {
         icon.setBackground(PanelIcons.haBadge(CarTheme.isDark(panelColor)));
         b.addView(icon, new LinearLayout.LayoutParams(48, 48));
         TextView t = CarStyle.text(c, e.name, 25, CarTheme.navText());
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setPadding(16, 0, 0, 0);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -3082,6 +3420,10 @@ final class CarUi {
     }
 
     private void markNav() {
+        if (columnUi()) {
+            if (column != null) column.select(sheetName != null ? sheetName : aaShown ? "aa" : "apps");
+            return;
+        }
         boolean dark = CarTheme.isDark(panelColor);
         for (LinearLayout b : navButtons) {
             boolean on = screenName.equals(b.getTag());
@@ -3124,6 +3466,20 @@ final class CarUi {
     private String lastSplitScreen = "car";
 
     private void open(String name) {
+        if (columnUi()) {
+            // Ein Panel liegt über der Karte: darunter steht Android Auto.
+            if (sheetScreenFor(name)) {
+                if (!"aa".equals(screenName) || !aaShown) open("aa");
+                openSheet(name);
+                return;
+            }
+            if (DriveState.parkedOnly(name) && drive.moving()) {
+                L.i("CarUi: " + name + " erst im Stand");
+                openSheet("apps");
+                return;
+            }
+            closeSheet();
+        }
         String before = screenName;
         // Pantalla partida: «Auto» quita la pantalla partida y enseña AA entero, como con su botón (21-10: antes no hacía
         // nada y parecía que la app no respondía). Si la pantalla partida está pedida pero no se ve (se está en AA), AA se
@@ -3211,7 +3567,7 @@ final class CarUi {
             content.addView(splash, CarStyle.match());
         }
         aaShown = factory == null;
-        if (aaShown) hidden = true;
+        if (aaShown && !columnUi()) hidden = true;
         refreshFloat();
         markNav();
         // La pantalla partida depende de la pantalla abierta: se recoloca todo y AA se ve si va sola o al lado.
@@ -3258,6 +3614,10 @@ final class CarUi {
                 return KaraokeScreen::new;
             case "companion":
                 return CompanionScreen::new;
+            case "apps":
+                return AppsSheet::new;
+            case "phone":
+                return PhoneSheet::new;
             default:
                 return null;
         }

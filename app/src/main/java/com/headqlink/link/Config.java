@@ -1302,6 +1302,17 @@ final class Config {
         sp.edit().putInt(KEYBOARD_SIZE, Math.max(0, Math.min(2, level))).apply();
     }
 
+    /** Gestaltung der eigenen Oberfläche im Auto (Look): 0 klassisch, 1 bis 4 die neuen mit Fahrspalte. */
+    static final String CAR_LOOK = "car_look";
+
+    int carLook() {
+        return Look.valid(sp.getInt(CAR_LOOK, Look.CLASSIC));
+    }
+
+    void setCarLook(int look) {
+        sp.edit().putInt(CAR_LOOK, Look.valid(look)).apply();
+    }
+
     /** Transparencia del panel (0-100): cuanta más, más se funde con el negro de la pantalla. */
     static final String PANEL_ALPHA = "panel_alpha";
 

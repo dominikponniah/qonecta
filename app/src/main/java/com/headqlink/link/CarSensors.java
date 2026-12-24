@@ -284,6 +284,11 @@ final class CarSensors implements SensorEventListener, LocationListener {
         return instance != null;
     }
 
+    /** Der jetzige Stand, ohne die Sensoren zu starten; null, wenn sie nicht laufen. */
+    static synchronized Snapshot peek() {
+        return instance == null ? null : instance.snapshot();
+    }
+
     /** Temperatura exterior (del tiempo), o NaN si los sensores no están en marcha o aún no la tienen. */
     static synchronized double outsideTempC() {
         return instance == null ? Double.NaN : instance.snapshot().tempC;

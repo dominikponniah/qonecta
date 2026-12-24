@@ -28,6 +28,15 @@ interface CarScreen {
          */
         default void setImmersive(boolean on) {
         }
+
+        /** Öffnet einen anderen Bildschirm (nur aus den Panels der neuen Gestaltungen). */
+        default void open(String name) {
+        }
+
+        /** Fährt das Auto? Im Zweifel ja (DriveState). */
+        default boolean moving() {
+            return true;
+        }
     }
 
     View create(Host host);

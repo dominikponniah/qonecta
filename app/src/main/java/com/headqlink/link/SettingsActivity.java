@@ -211,6 +211,9 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
 
     private void buildCarScreen() {
         section(R.drawable.hql_ln_car, Str.get(R.string.hql_aj_sec_car_screen));
+        View look = row(Str.get(R.string.hql_look), () -> Look.name(cfg.carLook()));
+        look.setOnClickListener(v -> pickLook());
+        visibleWhen(look, this::extended);
         row(Str.get(R.string.hql_theme), () -> themeLabel(cfg.carTheme())).setOnClickListener(v -> pickTheme());
         row(Str.get(R.string.hql_aa_size), () -> aaSizeLabel(cfg.aaSizePercent())).setOnClickListener(v -> pickAaSize());
         View scale = row(Str.get(R.string.hql_aj_ui_scale), () -> uiScaleLabel(cfg.uiScalePercent()));
@@ -743,6 +746,16 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                     L.i("tamaño de la interfaz del coche: " + (choices[i] == 0 ? "automático" : choices[i] + " %") + reconnectNote());
                     needsReconnect();
                 });
+    }
+
+    /** Stil der Oberfläche im Auto (Look); vom Handy aus jederzeit änderbar. */
+    private void pickLook() {
+        CharSequence[] items = new CharSequence[Look.ALL.length];
+        for (int i = 0; i < items.length; i++) items[i] = Look.name(Look.ALL[i]);
+        choose(Str.get(R.string.hql_look), items, SettingsRows.indexOf(Look.ALL, cfg.carLook()), Str.get(R.string.hql_look_note), i -> {
+            cfg.setCarLook(Look.ALL[i]);
+            CarUi.applyLook(Look.ALL[i]);
+        });
     }
 
     private void pickRailIcons() {

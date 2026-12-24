@@ -70,6 +70,10 @@ class CarPanelRenderTest {
         com.headqlink.link.Config(act).setKeyboardSize((System.getProperty("hql.preview.keyboard") ?: "").toIntOrNull() ?: 0)
         // Con la variable HQL_PREVIEW_RAIL_AWAY=1, la barra que desaparece con su pestaña en el borde (#195).
         com.headqlink.link.Config(act).putBool(com.headqlink.link.Config.RAIL_ALWAYS, System.getenv("HQL_PREVIEW_RAIL_AWAY") != "1")
+        // Mit HQL_PREVIEW_LOOK=1 bis 4 eine der neuen Gestaltungen (Look), HQL_PREVIEW_DAY=1 bei Tag; auch andere Bildschirme
+        // mit HQL_PREVIEW_SCREENS=apps,phone (Namen von CarUi.open).
+        com.headqlink.link.Config(act).setCarLook((System.getenv("HQL_PREVIEW_LOOK") ?: "").toIntOrNull() ?: 0)
+        System.getenv("HQL_PREVIEW_DAY")?.let { CarTheme.apply(it != "1") }
         val ui = CarUi(act, CW, CH, 320, 200, scale) { }
         try {
             val container = FrameLayout(act)
@@ -79,6 +83,29 @@ class CarPanelRenderTest {
             idle(500)
             val only = System.getProperty("hql.preview.only") ?: ""
             val wanted = only.split(",").filter { it.isNotBlank() }
+            for (name in (System.getenv("HQL_PREVIEW_SCREENS") ?: "").split(",").filter { it.isNotBlank() }) {
+                DemoMode.applyState("")
+                DemoMode.seek(300.0)
+                // «stand»: ab hier steht das Auto (die Sperren der neuen Oberfläche gehen auf); «hinweis»: Ladehinweis.
+                if (name == "stand" || name == "hinweis") {
+                    val m = if (name == "stand") null else CarUi::class.java.declaredMethods.first { it.name == "showAlert" }
+                    if (m == null) {
+                        val f = CarUi::class.java.getDeclaredField("drive").apply { isAccessible = true }
+                        f.set(ui, object : DriveState() { override fun update(live: Boolean, kmh: Double, nowMs: Long) = super.update(true, 0.0, nowMs) })
+                        idle(1100)
+                        continue
+                    }
+                    m.apply { isAccessible = true }.invoke(ui, "Ladestopp einplanen", "In 42 km · Zunder Écija", 0)
+                    idle(1200)
+                    save(root, File(dir, "bild_$name$suffix.png"))
+                    continue
+                }
+                // «settings-panel»: die Einstellungen im Abschnitt Seitenleiste (dort steht der Stil).
+                if (name == "settings-panel") SettingsScreen::class.java.getDeclaredField("section").apply { isAccessible = true }.set(null, "panel")
+                ui.showForPreview(name.substringBefore("-panel"))
+                idle(1800)
+                save(root, File(dir, "bild_$name$suffix.png"))
+            }
             for (shot in PreviewShots.ALL) {
                 // Por defecto, la sección Coche y Auto; las demás pantallas (red, galería…), solo si se piden.
                 if (wanted.isEmpty() && !shot.name.startsWith("coche_") && shot.name != "auto") continue
@@ -105,6 +132,7 @@ class CarPanelRenderTest {
             idle(200)
             DemoMode.disable()
             CarStyle.setUiScale(1f, false)
+            CarTheme.setLook(act, Look.CLASSIC)
         }
     }
 

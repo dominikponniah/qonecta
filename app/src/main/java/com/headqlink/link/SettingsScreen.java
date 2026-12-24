@@ -76,7 +76,7 @@ final class SettingsScreen implements CarScreen {
         nav.setOrientation(LinearLayout.VERTICAL);
         nav.setPadding(26, 30, 18, 30);
         TextView head = CarStyle.text(c, Str.get(R.string.hql_settings), 38, CarStyle.TEXT);
-        head.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        head.setTypeface(CarKit.MEDIUM);
         head.setPadding(18, 0, 0, 22);
         nav.addView(head);
         for (String s : SECTIONS) nav.addView(navRow(c, s));
@@ -109,7 +109,7 @@ final class SettingsScreen implements CarScreen {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(18, 0, 0, 0);
         TextView t = CarStyle.text(c, sectionTitle(s), 26, CarStyle.TEXT);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         texts.addView(t);
         TextView sub = CarStyle.text(c, sectionSummary(s), 19, CarStyle.TEXT_DIM);
         sub.setSingleLine(true);
@@ -390,6 +390,7 @@ final class SettingsScreen implements CarScreen {
     // ------------------------------------------------------------------ Panel lateral
 
     private void buildPanel(Context c, LinearLayout col) {
+        if (!CarStyle.smallScreen()) col.addView(lookCard(c), cardLp());
         col.addView(themeCard(c), cardLp());
         LinearLayout ui = card(c, Str.get(R.string.hql_settings_behaviour));
         ui.addView(toggle(c, Str.get(R.string.hql_autohide_panel), null, cfg.panelAutoHide(), on -> {
@@ -419,6 +420,36 @@ final class SettingsScreen implements CarScreen {
         LinearLayout buttons = card(c, Str.get(R.string.hql_panel_buttons));
         buttons.addView(panelButtonsRows(c));
         col.addView(buttons, cardLp());
+    }
+
+    /** Stil der Oberfläche (Look): gilt sofort, die Oberfläche baut sich neu auf und markiert dabei die Wahl. */
+    private View lookCard(Context c) {
+        LinearLayout card = card(c, Str.get(R.string.hql_look));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, 14, 0, 4);
+        int now = cfg.carLook();
+        for (int look : Look.ALL) {
+            boolean sel = now == look;
+            TextView p = CarStyle.pill(c, (sel ? "✓ " : "") + Look.name(look));
+            p.setPadding(12, 22, 12, 22);
+            twoLinesIfScaled(p);
+            p.setBackground(sel ? CarStyle.accent(28) : CarStyle.round(CarStyle.PILL_BG, 28));
+            p.setTextColor(sel ? CarStyle.ON_ACCENT : CarStyle.TEXT);
+            p.setOnClickListener(v -> {
+                if (cfg.carLook() == look) return;
+                cfg.setCarLook(look);
+                CarUi.applyLook(look);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.rightMargin = 10;
+            row.addView(p, lp);
+        }
+        card.addView(row);
+        TextView note = CarStyle.text(c, Str.get(R.string.hql_look_note), 20, CarStyle.TEXT_DIM);
+        note.setPadding(4, 4, 0, 0);
+        card.addView(note);
+        return card;
     }
 
     /**
@@ -686,7 +717,7 @@ final class SettingsScreen implements CarScreen {
         row.addView(CarStyle.text(c, label, 24, CarStyle.TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView minus = CarStyle.pill(c, "−");
         TextView value = CarStyle.text(c, "", 32, CarStyle.TEXT);
-        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setTypeface(CarKit.MEDIUM);
         value.setGravity(Gravity.CENTER);
         value.setMinWidth(210);
         TextView plus = CarStyle.pill(c, "+");
@@ -719,7 +750,7 @@ final class SettingsScreen implements CarScreen {
         priceRow.addView(priceLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView minus = CarStyle.pill(c, "−");
         TextView value = CarStyle.text(c, "", 32, CarStyle.TEXT);
-        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setTypeface(CarKit.MEDIUM);
         value.setGravity(Gravity.CENTER);
         value.setMinWidth(210);
         TextView plus = CarStyle.pill(c, "+");
@@ -1058,7 +1089,7 @@ final class SettingsScreen implements CarScreen {
         card.setPadding(32, 26, 32, 22);
         if (title != null) {
             TextView t = CarStyle.text(c, title, 27, CarStyle.TEXT);
-            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            t.setTypeface(CarKit.MEDIUM);
             card.addView(t);
         }
         return card;

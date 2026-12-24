@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (Nederlands). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps gemiddeld</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Stijl van de interface</string>
+    <string name="hql_look_note">De nieuwe stijlen tonen naast Android Auto een kolom met snelheid, accu en navigatie. Video\'s, games en instellingen openen daar alleen als de auto stilstaat.</string>
+    <string name="hql_look_classic">Klassiek</string>
+    <string name="hql_look_calm">Rustig</string>
+    <string name="hql_look_bold">Contrast</string>
+    <string name="hql_look_text">Tekst</string>
+    <string name="hql_look_tiles">Vlakken</string>
+    <string name="hql_col_map">Kaart</string>
+    <string name="hql_col_phone">Telefoon</string>
+    <string name="hql_col_media">Media</string>
+    <string name="hql_col_assistant">Assistent</string>
+    <string name="hql_col_apps">Apps</string>
+    <string name="hql_col_limit">Limiet %1$d</string>
+    <string name="hql_col_plan">Route plannen</string>
+    <string name="hql_col_plan_sub">Bestemming en laadstops</string>
+    <string name="hql_col_review">Rit bekijken</string>
+    <string name="hql_col_ask">Vraag of noem een bestemming</string>
+    <string name="hql_col_arrive_pct">met %1$.0f %%</string>
+    <string name="hql_col_sentence">Je komt met ongeveer %2$.0f %% accu aan in %1$s.</string>
+    <string name="hql_col_sentence_eta">Om %1$s ben je in %2$s, met ongeveer %3$.0f %% accu.</string>
+    <string name="hql_col_sentence_range">%1$s in de accu, ongeveer %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s in de accu.</string>
+    <string name="hql_col_sentence_none">Geen actuele accugegevens.</string>
+    <string name="hql_col_parked">Bij stilstand</string>
+    <string name="hql_col_parked_wait">Beschikbaar zodra de auto stilstaat</string>
+    <string name="hql_col_phone_note">Gesprekken lopen nu via Android Auto. Hier komt ons eigen gespreksbeheer.</string>
 </resources>

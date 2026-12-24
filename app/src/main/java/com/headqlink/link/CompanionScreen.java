@@ -62,7 +62,7 @@ final class CompanionScreen implements CarScreen {
         LinearLayout titles = new LinearLayout(c);
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView title = CarStyle.text(c, Str.get(R.string.hql_companion_title), 32, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         titles.addView(title);
         TextView model = CarStyle.text(c, ClaudeCompanion.fast(c) ? "Claude Haiku 5.5" : "Claude Opus 5.5", 20, CarStyle.TEXT_DIM);
         titles.addView(model);

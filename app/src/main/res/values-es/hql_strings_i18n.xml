@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (español). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps de media</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Estilo de la interfaz</string>
+    <string name="hql_look_note">Los estilos nuevos muestran junto a Android Auto una columna con velocidad, batería y navegación. Los vídeos, los juegos y los ajustes solo se abren ahí con el coche parado.</string>
+    <string name="hql_look_classic">Clásico</string>
+    <string name="hql_look_calm">Sobrio</string>
+    <string name="hql_look_bold">Contraste</string>
+    <string name="hql_look_text">Texto</string>
+    <string name="hql_look_tiles">Bloques</string>
+    <string name="hql_col_map">Mapa</string>
+    <string name="hql_col_phone">Teléfono</string>
+    <string name="hql_col_media">Música</string>
+    <string name="hql_col_assistant">Asistente</string>
+    <string name="hql_col_apps">Apps</string>
+    <string name="hql_col_limit">Límite %1$d</string>
+    <string name="hql_col_plan">Planificar ruta</string>
+    <string name="hql_col_plan_sub">Destino y paradas de carga</string>
+    <string name="hql_col_review">Analizar el viaje</string>
+    <string name="hql_col_ask">Pregunta o di un destino</string>
+    <string name="hql_col_arrive_pct">con %1$.0f %%</string>
+    <string name="hql_col_sentence">Llegarás a %1$s con un %2$.0f %% de batería aproximadamente.</string>
+    <string name="hql_col_sentence_eta">A las %1$s estarás en %2$s, con un %3$.0f %% de batería aproximadamente.</string>
+    <string name="hql_col_sentence_range">%1$s de batería, unos %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s de batería.</string>
+    <string name="hql_col_sentence_none">Sin datos actuales de la batería.</string>
+    <string name="hql_col_parked">Con el coche parado</string>
+    <string name="hql_col_parked_wait">Disponible cuando el coche esté parado</string>
+    <string name="hql_col_phone_note">Ahora las llamadas van por Android Auto. Aquí estará la gestión de llamadas propia.</string>
 </resources>

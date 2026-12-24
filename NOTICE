@@ -93,6 +93,17 @@ C10 3D model (Status tab):
   (https://sketchfab.com/3d-models/none-6206d1ddcc1b4c1288ba75d521b29b83), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/), modified: exterior only, fewer polygons, no textures, plain
   European plate, grey wheels (app/src/main/assets/c10.glb.LICENSE.txt).
+  app/src/main/res/drawable-nodpi/hql_c10_rear.webp, hql_c10_rear34.webp and hql_c10_side.webp (driving column) are
+  still images rendered from this model, under the same licence.
+
+Phosphor Icons (driving column, Apps):
+  app/src/main/res/drawable/hql_ph_*.xml are icons of Phosphor Icons 2.1.1 (https://phosphoricons.com), Copyright (c)
+  2023 Phosphor Icons, MIT License (app/src/main/assets/fonts/phosphor-icons-LICENSE.txt), converted to Android vectors.
+
+Fonts of the new interface styles (app/src/main/assets/fonts, all SIL Open Font License 1.1, static instances reduced to
+Latin characters):
+  Hanken Grotesk (hankengrotesk-OFL.txt), Inter (inter-OFL.txt), Inter Tight (intertight-OFL.txt) and Newsreader
+  (newsreader-OFL.txt).
 
 Leaflet (maps of routes and trips):
   app/src/main/assets/leaflet is Leaflet 1.9.4 (https://leafletjs.com), Copyright (c) 2010-2023 Volodymyr

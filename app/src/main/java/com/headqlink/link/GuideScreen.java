@@ -76,7 +76,7 @@ final class GuideScreen implements CarScreen, RoadGuide.Listener {
         LinearLayout titles = new LinearLayout(c);
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView title = CarStyle.text(c, Str.get(R.string.hql_guide_title), 32, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         status = CarStyle.text(c, "", 21, CarStyle.TEXT_DIM);
@@ -219,7 +219,7 @@ final class GuideScreen implements CarScreen, RoadGuide.Listener {
         TextView score = CarStyle.text(c, Str.get(R.string.hql_trivia_score, right, total), 22, CarStyle.TEXT_DIM);
         col.addView(score);
         TextView q = CarStyle.text(c, question.text, 36, CarStyle.TEXT);
-        q.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        q.setTypeface(CarKit.MEDIUM);
         q.setPadding(0, 10, 0, 18);
         col.addView(q);
         TextView[] opts = new TextView[question.options.length];
@@ -375,7 +375,7 @@ final class GuideScreen implements CarScreen, RoadGuide.Listener {
             thumb(c, img, p);
         }
         TextView name = CarStyle.text(c, p.title, 34, CarStyle.TEXT);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        name.setTypeface(CarKit.MEDIUM);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
         card.addView(name);

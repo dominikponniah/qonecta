@@ -64,7 +64,7 @@ final class FloatCard extends LinearLayout {
         texts.setOrientation(VERTICAL);
         texts.setPadding(18, 0, 0, 0);
         title = CarStyle.text(c, "", 27, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         // Una línea, con la letra más pequeña si el nombre es largo («Iberdrola · Guadalajara», 18-10) y solo si ni así
         // cabe, cortado. Con setSingleLine el ajuste de tamaño no funciona: maxLines 1.
         title.setMaxLines(1);

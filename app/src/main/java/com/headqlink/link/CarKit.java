@@ -55,10 +55,16 @@ final class CarKit {
     static final int RADIUS = 24;
     static final float BORDER = 2f;
 
-    static final Typeface REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
-    static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
-    static final Typeface CONDENSED = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
+    static final Typeface SYSTEM_REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
+    static final Typeface SYSTEM_MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    static final Typeface SYSTEM_LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
+    static final Typeface SYSTEM_CONDENSED = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
+    /** Schriften: CarTheme.setLook setzt sie je Gestaltung; deshalb nicht konstant. */
+    static Typeface REGULAR = SYSTEM_REGULAR;
+    static Typeface MEDIUM = SYSTEM_MEDIUM;
+    static Typeface HEADLINE = SYSTEM_MEDIUM;
+    static Typeface LIGHT = SYSTEM_LIGHT;
+    static Typeface CONDENSED = SYSTEM_CONDENSED;
 
     private CarKit() {
     }
@@ -69,6 +75,12 @@ final class CarKit {
     static void card(Canvas cv, RectF r, Paint p) {
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
+        if (CarTheme.look() != Look.CLASSIC) {
+            // Neue Gestaltung: eine ruhige Fläche, ohne Verlauf und Rand.
+            p.setColor(SURFACE);
+            cv.drawRoundRect(r, RADIUS, RADIUS, p);
+            return;
+        }
         // Fondo con un degradado muy leve (más claro arriba) y el borde superior iluminado: la tarjeta «flota» sobre el
         // fondo en vez de ser un rectángulo plano (28-10). Vale para todas las pantallas de la sección Coche.
         p.setShader(new android.graphics.LinearGradient(0, r.top, 0, r.bottom, SURFACE_TOP, SURFACE, android.graphics.Shader.TileMode.CLAMP));

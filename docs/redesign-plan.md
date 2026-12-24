@@ -19,7 +19,9 @@ Pfade ohne Angabe liegen in `app/src/main/java/com/headqlink/link/`.
 
 ### Gestaltung
 
-**Offen:** Zur Wahl stehen vier Richtungen im Entwurf: A Reduziert (Tesla-Prinzipien), B Revolut-Stil, C Perplexity-Stil, D Apple-Stil. Der folgende Stand beschreibt A und wird nach der Wahl angepasst. Layout, Funktionen und Regeln sind bei allen gleich.
+**Entschieden (24.12.2026):** Alle vier Richtungen werden eingebaut und sind umschaltbar (Auto: Einstellungen > Seitenleiste; Handy: Einstellungen für den Bildschirm im Auto). Die klassische Oberfläche bleibt wählbar und ist die Voreinstellung. Namen in der App: Reduziert (A), Kontrast (B), Text (C), Flächen (D). Nach dem Test im Auto bleiben ein bis zwei Favoriten; nur für sie werden Route, Telefon, Assistent und Fahranalyse ausgebaut. Entfernt wird ein Stil erst nach Dominiks Bestätigung.
+
+**Stand Phase 1:** Fahrspalte (520 px) mit Tempo, Limit, Akku, nächstem Ladestopp und sechs Zielen; Panels über Android Auto (880 px, Bereich Fahrzeug 1352 px, bis er eigene schmale Ansichten hat); Apps-Übersicht; Sperre für Web, TV, Videos, Fotos, Spiele, Karaoke und Einstellungen während der Fahrt (unbekannt gilt als Fahrt). Umsetzung: `Look`, `CarColumn`, `DriveInfo`, `DriveState`, `AppsSheet`, `PhoneSheet`. Der folgende Stand beschreibt A.
 
 Vorlage ist die Tesla-Beschreibung aus [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/tesla). Sie beschreibt die Website, nicht das Fahrzeug. Übernommen sind die Prinzipien; Grössen und Abstände sind für das Auto neu festgelegt. Keine Logos, Schriften, Symbole oder Bilder von Tesla.
 

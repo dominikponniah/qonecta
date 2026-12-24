@@ -148,7 +148,7 @@ final class RadioScreen implements CarScreen {
         if (s == null) {
             npName.setText(Str.get(R.string.hql_radio));
             npTitle.setText(Str.get(R.string.hql_radio_pick));
-            npLogo.setImageResource(R.drawable.hql_ic_radio);
+            npLogo.setImageDrawable(CarTheme.icon(npLogo.getContext(), R.drawable.hql_ic_radio));
             npToggle.setImageResource(R.drawable.hql_ic_play);
             return;
         }
@@ -162,9 +162,9 @@ final class RadioScreen implements CarScreen {
         npToggle.setImageResource(RadioPlayer.isPlaying() ? R.drawable.hql_ic_pause : R.drawable.hql_ic_play);
         int icon = s.local ? R.drawable.hql_ic_music : R.drawable.hql_ic_radio;
         if (s.logo != null && !s.logo.isEmpty()) {
-            Glide.with(host.context().getApplicationContext()).load(s.logo).error(icon).into(npLogo);
+            Glide.with(host.context().getApplicationContext()).load(s.logo).error(CarTheme.icon(npLogo.getContext(), icon)).into(npLogo);
         } else {
-            npLogo.setImageResource(icon);
+            npLogo.setImageDrawable(CarTheme.icon(npLogo.getContext(), icon));
         }
     }
 
@@ -557,9 +557,9 @@ final class RadioScreen implements CarScreen {
                 ((TextView) item.getChildAt(1)).setText(s.local ? name + "\n" + MusicLibrary.line(s) : name);
                 int icon = s.local ? R.drawable.hql_ic_music : R.drawable.hql_ic_radio;
                 if (s.logo != null && !s.logo.isEmpty()) {
-                    Glide.with(c.getApplicationContext()).load(s.logo).error(icon).into(logo);
+                    Glide.with(c.getApplicationContext()).load(s.logo).error(CarTheme.icon(c, icon)).into(logo);
                 } else {
-                    logo.setImageResource(icon);
+                    logo.setImageDrawable(CarTheme.icon(c, icon));
                 }
                 item.setOnClickListener(v -> {
                     int i = vh.getBindingAdapterPosition();

@@ -198,7 +198,7 @@ final class GalleryScreen implements CarScreen {
                 int cell = cellSize[0];
                 if (type == 0) {
                     TextView t = CarStyle.text(pc, "", 24, CarTheme.navText());
-                    t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                    t.setTypeface(CarKit.MEDIUM);
                     t.setPadding(12, 22, 12, 10);
                     t.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                     return new RecyclerView.ViewHolder(t) {

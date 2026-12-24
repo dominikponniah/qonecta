@@ -148,6 +148,7 @@ final class CarStyle {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
+        if (CarTheme.look() != Look.CLASSIC) t.setTypeface(CarKit.REGULAR);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx(sizePx));
         return t;
     }
@@ -155,7 +156,7 @@ final class CarStyle {
     /** Botón redondeado con texto. */
     static TextView pill(Context c, String s) {
         TextView t = text(c, s, 24, TEXT);
-        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setGravity(Gravity.CENTER);
         t.setPadding(26, 14, 26, 14);
         minTouch(t);
@@ -184,6 +185,7 @@ final class CarStyle {
 
     /** Píldora de acento (lo elegido, la acción principal): degradado cian → verde. */
     static GradientDrawable accent(int radius) {
+        if (CarTheme.look() != Look.CLASSIC) return round(ACCENT, radius);
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{ACCENT, ACCENT_2});
         d.setCornerRadius(radius);
         return d;
@@ -227,7 +229,7 @@ final class CarStyle {
     /** Título pequeño de tarjeta (gris). */
     static TextView label(Context c, String s) {
         TextView t = text(c, s, 22, TEXT_DIM);
-        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         return t;
     }
 
@@ -242,7 +244,7 @@ final class CarStyle {
         for (int i = 0; i < names.length; i++) {
             int idx = i;
             TextView t = text(c, names[i], 25, TEXT);
-            t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            t.setTypeface(CarKit.MEDIUM);
             t.setPadding(32, 12, 32, 12);
             if (scaled()) t.setGravity(Gravity.CENTER);
             minTouch(t);
@@ -261,6 +263,12 @@ final class CarStyle {
     }
 
     private static void styleTab(TextView t, boolean on) {
+        if (CarTheme.look() != Look.CLASSIC) {
+            Look.Colors k = CarTheme.colors();
+            t.setBackground(on ? round(k.primary, 30) : round(k.card, 30));
+            t.setTextColor(on ? k.onPrimary : k.dim);
+            return;
+        }
         t.setBackground(on ? accent(30) : CarKit.outlined(CarKit.SURFACE_HI, CarKit.OUTLINE, 30));
         t.setTextColor(on ? ON_ACCENT : CarKit.DIM);
     }

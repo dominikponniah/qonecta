@@ -141,7 +141,7 @@ final class NesScreen {
         String where = dirNames.isEmpty() ? console.title : console.title + " › " + String.join(" › ", dirNames);
         // Directamente sobre el fondo de la pantalla (el color del panel, que puede ser fijo): el color que contrasta con él.
         TextView title = CarStyle.text(c, where, 30, CarTheme.navText());
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setPadding(16, 0, 24, 0);
         title.setSingleLine(true);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -870,7 +870,7 @@ final class NesScreen {
         card.setPadding(40, 30, 40, 30);
         card.setBackground(CarStyle.round(0xF0202124, 32));
         TextView q = CarStyle.text(c, Str.get(R.string.hql_nes_resume), 30, CarStyle.TEXT);
-        q.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        q.setTypeface(CarKit.MEDIUM);
         q.setPadding(0, 0, 0, 24);
         card.addView(q);
         LinearLayout row = new LinearLayout(c);
@@ -970,7 +970,7 @@ final class NesScreen {
     private View padButton(Context c, String label, RetroPad.Btn b) {
         TextView t = CarStyle.text(c, label, label.length() > 1 ? 18 : 34, 0xFFEAF2F7);
         t.setGravity(Gravity.CENTER);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setBackground(CarStyle.round(0x88333B46, label.length() > 1 ? 28 : 60));
         t.setOnTouchListener((v, e) -> {
             switch (e.getActionMasked()) {

@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (português do Brasil). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps em média</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Estilo da interface</string>
+    <string name="hql_look_note">Os novos estilos mostram ao lado do Android Auto uma coluna com velocidade, bateria e navegação. Vídeos, jogos e ajustes só abrem ali com o carro parado.</string>
+    <string name="hql_look_classic">Clássico</string>
+    <string name="hql_look_calm">Sóbrio</string>
+    <string name="hql_look_bold">Contraste</string>
+    <string name="hql_look_text">Texto</string>
+    <string name="hql_look_tiles">Blocos</string>
+    <string name="hql_col_map">Mapa</string>
+    <string name="hql_col_phone">Telefone</string>
+    <string name="hql_col_media">Mídia</string>
+    <string name="hql_col_assistant">Assistente</string>
+    <string name="hql_col_apps">Apps</string>
+    <string name="hql_col_limit">Limite %1$d</string>
+    <string name="hql_col_plan">Planejar rota</string>
+    <string name="hql_col_plan_sub">Destino e paradas de recarga</string>
+    <string name="hql_col_review">Analisar a viagem</string>
+    <string name="hql_col_ask">Pergunte ou diga um destino</string>
+    <string name="hql_col_arrive_pct">com %1$.0f %%</string>
+    <string name="hql_col_sentence">Você chegará a %1$s com cerca de %2$.0f %% de bateria.</string>
+    <string name="hql_col_sentence_eta">Às %1$s você estará em %2$s, com cerca de %3$.0f %% de bateria.</string>
+    <string name="hql_col_sentence_range">%1$s de bateria, cerca de %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s de bateria.</string>
+    <string name="hql_col_sentence_none">Sem dados atuais da bateria.</string>
+    <string name="hql_col_parked">Com o carro parado</string>
+    <string name="hql_col_parked_wait">Disponível quando o carro estiver parado</string>
+    <string name="hql_col_phone_note">Por enquanto as chamadas passam pelo Android Auto. O gerenciamento próprio de chamadas ficará aqui.</string>
 </resources>

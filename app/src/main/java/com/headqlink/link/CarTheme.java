@@ -14,6 +14,77 @@ final class CarTheme {
     private CarTheme() {
     }
 
+    /** Gestaltung, die gerade gilt (Look): 0 die klassische; sonst kommen Farben und Schriften von dort. */
+    private static volatile int look = Look.CLASSIC;
+    /** Die Farben gelten für diese Gestaltung (nach einem Wechsel müssen sie neu gesetzt werden). */
+    private static int applied = Look.CLASSIC;
+
+    static int look() {
+        return look;
+    }
+
+    /** Farben der neuen Gestaltung, oder null in der klassischen. */
+    static Look.Colors colors() {
+        return Look.colors(look, night);
+    }
+
+    /** Weisses Symbol: in den neuen Gestaltungen in der Textfarbe (sonst bei Tag weiss auf weiss). */
+    static android.graphics.drawable.Drawable icon(android.content.Context c, int res) {
+        android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(c, res);
+        if (d == null || look == Look.CLASSIC) return d;
+        d = d.mutate();
+        d.setTint(CarStyle.TEXT);
+        return d;
+    }
+
+    /** Legt die Gestaltung fest und setzt ihre Schriften und Farben ein. */
+    static synchronized void setLook(android.content.Context c, int wanted) {
+        look = Look.valid(wanted);
+        android.graphics.Typeface[] f = Look.fonts(c, look);
+        CarKit.REGULAR = f[0] != null ? f[0] : CarKit.SYSTEM_REGULAR;
+        CarKit.MEDIUM = f[1] != null ? f[1] : CarKit.SYSTEM_MEDIUM;
+        CarKit.HEADLINE = f[2] != null ? f[2] : CarKit.SYSTEM_MEDIUM;
+        CarKit.LIGHT = f[0] != null ? f[0] : CarKit.SYSTEM_LIGHT;
+        CarKit.CONDENSED = f[0] != null ? f[0] : CarKit.SYSTEM_CONDENSED;
+        if (applied != look) apply(night);
+    }
+
+    private static void applyLook(Look.Colors c, boolean isNight) {
+        CarKit.BG = c.sheet;
+        CarKit.SURFACE = c.card;
+        // Tasten auf einer Karte müssen sich von ihr abheben.
+        CarKit.SURFACE_HI = c.line;
+        CarKit.SURFACE_TOP = c.card;
+        CarKit.OUTLINE = c.line;
+        CarKit.EDGE = c.line;
+        CarKit.TEXT = c.text;
+        CarKit.DIM = c.dim;
+        CarKit.FAINT = c.dim;
+        CarKit.MUTED = c.dim;
+        CarKit.ACCENT = c.accent;
+        CarKit.ACCENT_2 = c.accent;
+        CarKit.ON_ACCENT = isNight ? 0xFF101214 : 0xFFFFFFFF;
+        CarKit.AMBER = c.warn;
+        CarKit.RED = c.bad;
+        CarKit.BLUE = c.accent;
+        CarKit.VIOLET = c.dim;
+        CarKit.GREEN = c.good;
+
+        CarStyle.BG = c.column;
+        CarStyle.TEXT = c.text;
+        CarStyle.TEXT_DIM = c.dim;
+        CarStyle.ACCENT = c.accent;
+        CarStyle.ACCENT_2 = c.accent;
+        CarStyle.ON_ACCENT = CarKit.ON_ACCENT;
+        CarStyle.ACCENT_BG = c.card;
+        CarStyle.ITEM_BG = c.card;
+        CarStyle.CARD = c.card;
+        CarStyle.GOOD = c.good;
+        CarStyle.WARN = c.warn;
+        CarStyle.BAD = c.bad;
+        CarStyle.PILL_BG = c.line;
+    }
+
     static boolean night() {
         return night;
     }
@@ -22,6 +93,12 @@ final class CarTheme {
     static synchronized boolean apply(boolean isNight) {
         boolean changed = isNight != night;
         night = isNight;
+        applied = look;
+        Look.Colors own = Look.colors(look, isNight);
+        if (own != null) {
+            applyLook(own, isNight);
+            return changed;
+        }
         if (isNight) {
             CarKit.BG = 0xFF0A0E14;
             CarKit.SURFACE = 0xFF111821;
@@ -169,6 +246,7 @@ final class CarTheme {
 
     /** ¿El panel, tal como se ve (color fijo o del día, y con su transparencia), es oscuro? */
     private static boolean panelDark() {
+        if (look != Look.CLASSIC) return night;
         if (fixedPanel != 0 || panelAlpha > 0) return isDark(panelColor(0xFF1E1E20));
         return night;
     }
@@ -178,12 +256,17 @@ final class CarTheme {
      * día, claro. Y fundido con negro según la transparencia.
      */
     static int panelColor(int nightGray) {
+        // Die neuen Gestaltungen haben ihre eigene Farbe für die Spalte.
+        Look.Colors own = colors();
+        if (own != null) return own.column;
         int base = fixedPanel != 0 ? fixedPanel : night ? nightGray : 0xFFE9EDF1;
         return panelAlpha > 0 ? dim(base, panelAlpha) : base;
     }
 
     /** Fondo de la tarjeta de aviso del panel: ámbar o verde, oscuro de noche y claro de día. */
     static int alertBg(boolean ok) {
+        Look.Colors own = colors();
+        if (own != null) return own.card;
         if (night) return ok ? 0xFF133B2A : 0xFF3B2F14;
         return ok ? 0xFFDDF3E6 : 0xFFFCEBD3;
     }

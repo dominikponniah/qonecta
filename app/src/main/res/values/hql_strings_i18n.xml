@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (English). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps average</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Interface style</string>
+    <string name="hql_look_note">The new styles show a driving column with speed, battery and navigation next to Android Auto. Videos, games and settings only open there while the car is stopped.</string>
+    <string name="hql_look_classic">Classic</string>
+    <string name="hql_look_calm">Calm</string>
+    <string name="hql_look_bold">Contrast</string>
+    <string name="hql_look_text">Text</string>
+    <string name="hql_look_tiles">Tiles</string>
+    <string name="hql_col_map">Map</string>
+    <string name="hql_col_phone">Phone</string>
+    <string name="hql_col_media">Media</string>
+    <string name="hql_col_assistant">Assistant</string>
+    <string name="hql_col_apps">Apps</string>
+    <string name="hql_col_limit">Speed limit %1$d</string>
+    <string name="hql_col_plan">Plan a route</string>
+    <string name="hql_col_plan_sub">Destination and charging stops</string>
+    <string name="hql_col_review">Review this trip</string>
+    <string name="hql_col_ask">Ask or say a destination</string>
+    <string name="hql_col_arrive_pct">with %1$.0f %%</string>
+    <string name="hql_col_sentence">You will reach %1$s with about %2$.0f %% battery.</string>
+    <string name="hql_col_sentence_eta">You will be in %2$s at %1$s, with about %3$.0f %% battery.</string>
+    <string name="hql_col_sentence_range">%1$s in the battery, about %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s in the battery.</string>
+    <string name="hql_col_sentence_none">No current battery data.</string>
+    <string name="hql_col_parked">While stopped</string>
+    <string name="hql_col_parked_wait">Available once the car is stopped</string>
+    <string name="hql_col_phone_note">Calls currently run through Android Auto. Call management of our own will appear here.</string>
 </resources>

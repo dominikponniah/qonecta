@@ -295,7 +295,7 @@ final class WebScreen implements CarScreen {
         List<String[]> recent = recent(c);
         if (!recent.isEmpty()) {
             TextView rt = CarStyle.text(c, Str.get(R.string.hql_web_recent), 22, CarStyle.TEXT_DIM);
-            rt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            rt.setTypeface(CarKit.MEDIUM);
             rt.setPadding(10, 28, 0, 8);
             col.addView(rt);
             LinearLayout row = new LinearLayout(c);
@@ -324,7 +324,7 @@ final class WebScreen implements CarScreen {
         FrameLayout iconBox = new FrameLayout(c);
         TextView letter = CarStyle.text(c, host.isEmpty() ? "?" : host.substring(0, 1).toUpperCase(Locale.ROOT), 34, 0xFFFFFFFF);
         letter.setGravity(Gravity.CENTER);
-        letter.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        letter.setTypeface(CarKit.MEDIUM);
         letter.setBackground(CarStyle.round(colorFor(host), 20));
         iconBox.addView(letter, new FrameLayout.LayoutParams(72, 72));
         ImageView icon = new ImageView(c);
@@ -788,7 +788,7 @@ final class WebScreen implements CarScreen {
         LinearLayout panel = CarStyle.card(c);
         panel.setPadding(24, 22, 24, 22);
         TextView title = CarStyle.text(c, Str.get(R.string.hql_web_tabs), 28, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setPadding(8, 0, 0, 14);
         panel.addView(title);
         GridLayout g = new GridLayout(c);

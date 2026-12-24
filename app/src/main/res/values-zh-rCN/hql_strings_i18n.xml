@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (Simplified Chinese). -->
 <resources>
     <string name="hql_trip_notice_fps">平均 %1$.0f fps</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">界面风格</string>
+    <string name="hql_look_note">新风格在 Android Auto 旁显示行车栏,包含车速、电量和导航。视频、游戏和设置仅在停车时可在此打开。</string>
+    <string name="hql_look_classic">经典</string>
+    <string name="hql_look_calm">简约</string>
+    <string name="hql_look_bold">对比</string>
+    <string name="hql_look_text">文字</string>
+    <string name="hql_look_tiles">卡片</string>
+    <string name="hql_col_map">地图</string>
+    <string name="hql_col_phone">电话</string>
+    <string name="hql_col_media">媒体</string>
+    <string name="hql_col_assistant">助手</string>
+    <string name="hql_col_apps">应用</string>
+    <string name="hql_col_limit">限速 %1$d</string>
+    <string name="hql_col_plan">规划路线</string>
+    <string name="hql_col_plan_sub">目的地和充电站</string>
+    <string name="hql_col_review">分析本次行程</string>
+    <string name="hql_col_ask">提问或说出目的地</string>
+    <string name="hql_col_arrive_pct">电量 %1$.0f %%</string>
+    <string name="hql_col_sentence">到达%1$s时电量约为 %2$.0f %%。</string>
+    <string name="hql_col_sentence_eta">%1$s到达%2$s,电量约为 %3$.0f %%。</string>
+    <string name="hql_col_sentence_range">电量 %1$s,约 %2$s。</string>
+    <string name="hql_col_sentence_soc">电量 %1$s。</string>
+    <string name="hql_col_sentence_none">暂无最新电量数据。</string>
+    <string name="hql_col_parked">停车时</string>
+    <string name="hql_col_parked_wait">停车后可用</string>
+    <string name="hql_col_phone_note">目前通话由 Android Auto 处理。通话管理功能将显示在这里。</string>
 </resources>

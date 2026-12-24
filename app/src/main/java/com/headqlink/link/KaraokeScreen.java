@@ -151,7 +151,7 @@ final class KaraokeScreen implements CarScreen {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(22, 0, 12, 0);
         title = CarStyle.text(c, Str.get(R.string.hql_karaoke), 30, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         artist = CarStyle.text(c, "", 22, CarStyle.TEXT_DIM);
@@ -425,7 +425,7 @@ final class KaraokeScreen implements CarScreen {
             l.setOrientation(LinearLayout.VERTICAL);
             l.setGravity(Gravity.CENTER);
             nowLine = CarStyle.text(c, "", 48, CarStyle.TEXT);
-            nowLine.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            nowLine.setTypeface(CarKit.MEDIUM);
             nowLine.setGravity(Gravity.CENTER);
             nowLine.setMaxLines(2);
             nowLine.setEllipsize(TextUtils.TruncateAt.END);
@@ -495,7 +495,7 @@ final class KaraokeScreen implements CarScreen {
             t.setTextColor(cur ? CarStyle.TEXT : CarStyle.TEXT_DIM);
             t.setAlpha(cur ? 1f : i < idx ? 0.45f : 0.8f);
             t.setTextSize(TypedValue.COMPLEX_UNIT_PX, CarStyle.textPx(cur ? 44 : 36));
-            t.setTypeface(cur ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.DEFAULT);
+            t.setTypeface(cur ? CarKit.MEDIUM : Typeface.DEFAULT);
         }
         if (scroll != null && idx >= 0 && idx < lineViews.size()) {
             TextView cur = lineViews.get(idx);

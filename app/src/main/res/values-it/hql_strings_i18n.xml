@@ -2,4 +2,31 @@
 <!-- headqlink: textos de la tarea de traducciones (italiano). -->
 <resources>
     <string name="hql_trip_notice_fps">%1$.0f fps in media</string>
+    <!-- Neue Oberfläche: Fahrspalte und Stile (Look, CarColumn, AppsSheet). -->
+    <string name="hql_look">Stile dell\'interfaccia</string>
+    <string name="hql_look_note">I nuovi stili mostrano accanto ad Android Auto una colonna con velocità, batteria e navigazione. Video, giochi e impostazioni si aprono lì solo ad auto ferma.</string>
+    <string name="hql_look_classic">Classico</string>
+    <string name="hql_look_calm">Sobrio</string>
+    <string name="hql_look_bold">Contrasto</string>
+    <string name="hql_look_text">Testo</string>
+    <string name="hql_look_tiles">Riquadri</string>
+    <string name="hql_col_map">Mappa</string>
+    <string name="hql_col_phone">Telefono</string>
+    <string name="hql_col_media">Musica</string>
+    <string name="hql_col_assistant">Assistente</string>
+    <string name="hql_col_apps">App</string>
+    <string name="hql_col_limit">Limite %1$d</string>
+    <string name="hql_col_plan">Pianifica percorso</string>
+    <string name="hql_col_plan_sub">Destinazione e soste di ricarica</string>
+    <string name="hql_col_review">Analizza il viaggio</string>
+    <string name="hql_col_ask">Chiedi o di\' una meta</string>
+    <string name="hql_col_arrive_pct">con %1$.0f %%</string>
+    <string name="hql_col_sentence">Arriverai a %1$s con circa il %2$.0f %% di batteria.</string>
+    <string name="hql_col_sentence_eta">Alle %1$s sarai a %2$s, con circa il %3$.0f %% di batteria.</string>
+    <string name="hql_col_sentence_range">%1$s di batteria, circa %2$s.</string>
+    <string name="hql_col_sentence_soc">%1$s di batteria.</string>
+    <string name="hql_col_sentence_none">Nessun dato attuale sulla batteria.</string>
+    <string name="hql_col_parked">Ad auto ferma</string>
+    <string name="hql_col_parked_wait">Disponibile ad auto ferma</string>
+    <string name="hql_col_phone_note">Per ora le chiamate passano da Android Auto. Qui ci sarà la gestione delle chiamate.</string>
 </resources>

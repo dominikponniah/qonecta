@@ -124,7 +124,7 @@ final class GamesScreen implements CarScreen {
     /** Título de bloque en mayúsculas pequeñas, en el color de acento. */
     private static TextView section(Context c, String text) {
         TextView t = CarStyle.text(c, text.toUpperCase(java.util.Locale.getDefault()), 22, CarStyle.ACCENT);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(CarKit.MEDIUM);
         t.setLetterSpacing(0.12f);
         t.setPadding(10, 0, 0, 12);
         return t;
@@ -174,7 +174,7 @@ final class GamesScreen implements CarScreen {
         s2.setEllipsize(android.text.TextUtils.TruncateAt.END);
         card.addView(s2);
         TextView play = CarStyle.text(c, Str.get(R.string.hql_games_play) + "  ›", 24, 0xFF101114);
-        play.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        play.setTypeface(CarKit.MEDIUM);
         play.setPadding(28, 10, 28, 10);
         play.setBackground(CarStyle.round(0xFFFFFFFF, 30));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -198,7 +198,7 @@ final class GamesScreen implements CarScreen {
         icon.setPadding(22, 22, 22, 22);
         card.addView(icon, new LinearLayout.LayoutParams(100, 100));
         TextView title = CarStyle.text(c, Str.get(GAMES[i][0]), 28, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setPadding(0, 16, 0, 4);
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
@@ -244,7 +244,7 @@ final class GamesScreen implements CarScreen {
         TextView back = CarStyle.pill(c, "‹  " + Str.get(R.string.hql_games));
         // Directamente sobre el fondo de la pantalla (el color del panel, que puede ser fijo): el color que contrasta con él.
         TextView title = CarStyle.text(c, Str.get(GAMES[row(game)][0]), 30, CarTheme.navText());
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         title.setPadding(16, 0, 24, 0);
         TextView status = CarStyle.text(c, "", 24, CarTheme.navTextDim());
         TextView again = CarStyle.pill(c, board.againLabel());

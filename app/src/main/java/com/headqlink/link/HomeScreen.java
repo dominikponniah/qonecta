@@ -96,7 +96,7 @@ final class HomeScreen implements CarScreen {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(28, 22, 28, 10);
         TextView title = CarStyle.text(c, Str.get(R.string.hql_ha_title), 34, CarStyle.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(CarKit.MEDIUM);
         head.addView(title);
         status = CarStyle.text(c, "", 22, CarStyle.TEXT_DIM);
         status.setPadding(24, 0, 0, 0);
@@ -328,7 +328,7 @@ final class HomeScreen implements CarScreen {
         top.addView(state, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         t.addView(top);
         TextView name = CarStyle.text(c, e.name, 26, CarStyle.TEXT);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        name.setTypeface(CarKit.MEDIUM);
         name.setMaxLines(2);
         name.setPadding(0, 14, 0, 0);
         t.addView(name);

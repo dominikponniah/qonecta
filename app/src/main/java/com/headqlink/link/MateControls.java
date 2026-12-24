@@ -238,7 +238,7 @@ final class MateControls {
         top.addView(st, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         t.addView(top);
         TextView name = CarStyle.text(ctx, label, 24, CarStyle.TEXT);
-        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        name.setTypeface(CarKit.MEDIUM);
         name.setMaxLines(2);
         name.setPadding(0, 12, 0, 0);
         t.addView(name);
