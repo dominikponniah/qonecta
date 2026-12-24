@@ -48,19 +48,50 @@ class PhoneTabsRenderTest {
         val cfg = com.headqlink.link.Config(app)
         cfg.setSetupDone(true)
         cfg.setMode(com.headqlink.link.Config.MODE_AA_EXT)
-        cfg.setCarView("photo")
         val acc = File(app.noBackupFilesDir, "carcloud").apply { mkdirs() }
         for (n in listOf("identity.bin", "session.bin")) File(acc, n).writeBytes(byteArrayOf(1, 2, 3, 4))
-        CarCloud.publish(app, LeapStatus.parse(org.json.JSONObject("""{"signal":{"1204":82}}""")), 0)
+        // Befehle eingeschaltet, Schloss bekannt; das Auto ist erfunden.
+        CarCloudStore.boxForTest = LockButtonTest.MemBox()
+        cfg.putBool(CarOrders.K_ENABLED, true)
+        CarCloudStore(app).savePin("1234")
+        CarCloud.publish(app, LeapStatus.parse(org.json.JSONObject("""{"signal":{"1204":82,"2188":377,"1298":1,"1318":12480,
+            "1349":19,"1182":14,"2646":250,"2653":250,"2660":260,"2667":260,"1277":0,"1278":0,"1279":0,"1280":0,"1281":0}}""")), 0)
+        CarOrders.noteLock(app, true, System.currentTimeMillis())
+        // Fahrten aus der Demonstration.
+        DemoMode.enable(false, 0.0)
+        val trips = TripLog.recent(app, 50)
+        DemoMode.disable()
+        try {
+            shots(app, dir, tag, trips)
+        } finally {
+            CarCloudStore.boxForTest = null
+        }
+    }
+
+    private fun shots(app: Application, dir: File, tag: String, trips: List<TripLog.Trip>) {
         val a = Robolectric.buildActivity(HomeActivity::class.java, HomeActivity.openIntent(app)).setup().get()
         idle(600)
         val nav = find(a.window.decorView)!!
+        val car = HomeActivity::class.java.getDeclaredField("phoneCar").apply { isAccessible = true }.get(a) as PhoneCar
+        for (p in listOf(PhoneCar.Page.CHARGE, PhoneCar.Page.USAGE, PhoneCar.Page.STATE)) {
+            car.open(p)
+            Thread.sleep(500)
+            idle(300)
+            save(a, File(dir, "handy_auto_${p.name.lowercase()}_$tag.png"))
+        }
+        car.back()
         for ((name, page) in listOf("auto" to 3, "route" to 4, "fahrten" to 1, "mehr" to 5)) {
             nav.selectedItemId = page
             // Die Seite „Fahrten" liest in einem eigenen Thread.
             idle(200)
             Thread.sleep(1000)
             idle(600)
+            if (page == 3) {
+                val f = PhoneCar::class.java
+                f.getDeclaredField("appTrips").apply { isAccessible = true }.set(car, trips)
+                f.getDeclaredMethod("paintRows").apply { isAccessible = true }.invoke(car)
+                idle(100)
+            }
             save(a, File(dir, "handy_${name}_$tag.png"))
         }
         a.onMore(PhoneMore.PAGE_CONNECTION)
@@ -71,6 +102,8 @@ class PhoneTabsRenderTest {
         save(a, File(dir, "handy_zuhause_$tag.png"))
         for ((name, cls) in listOf("einstellungen" to SettingsActivity::class.java, "konto" to CarCloudActivity::class.java,
             "pruefung" to ChecklistActivity::class.java, "einrichtung" to SetupActivity::class.java, "bericht" to MonthlyReportActivity::class.java)) {
+            // Lang genug, dass das Entschlüsseln sauber scheitert (die Kontoseite liest die Dateien).
+            for (n in listOf("identity.bin", "session.bin")) File(File(app.noBackupFilesDir, "carcloud"), n).writeBytes(byteArrayOf(12) + ByteArray(63))
             val s = Robolectric.buildActivity(cls).setup().get()
             idle(600)
             save(s, File(dir, "handy_${name}_$tag.png"))

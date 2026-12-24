@@ -154,4 +154,11 @@
     <string name="hql_tab_more">More</string>
     <string name="hql_more_car">In the car</string>
     <string name="hql_more_content">Radio, TV and videos</string>
+    <string name="hql_pc_unlock">Unlock</string>
+    <string name="hql_pc_lock">Lock</string>
+    <string name="hql_pc_view">View of the car</string>
+    <string name="hql_pc_image">Picture</string>
+    <string name="hql_pc_photo">Photo</string>
+    <string name="hql_pc_no_trips">No trips recorded yet</string>
+    <string name="hql_pc_tyres">Check tyre pressure</string>
 </resources>

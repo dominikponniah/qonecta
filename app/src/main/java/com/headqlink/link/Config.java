@@ -892,11 +892,11 @@ final class Config {
      */
     String carView() {
         String v = sp.getString("car_view", "");
-        return v.equals("photo") || v.equals("own") || v.equals("3d") ? v : "";
+        return v.equals("image") || v.equals("photo") || v.equals("own") || v.equals("3d") ? v : "";
     }
 
     void setCarView(String view) {
-        String v = "photo".equals(view) || "own".equals(view) ? view : "3d";
+        String v = "image".equals(view) || "photo".equals(view) || "own".equals(view) ? view : "3d";
         sp.edit().putString("car_view", v).apply();
     }
 

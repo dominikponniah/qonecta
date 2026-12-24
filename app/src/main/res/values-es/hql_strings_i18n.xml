@@ -154,4 +154,11 @@
     <string name="hql_tab_more">Más</string>
     <string name="hql_more_car">En el coche</string>
     <string name="hql_more_content">Radio, TV y vídeos</string>
+    <string name="hql_pc_unlock">Abrir</string>
+    <string name="hql_pc_lock">Cerrar</string>
+    <string name="hql_pc_view">Vista del coche</string>
+    <string name="hql_pc_image">Imagen</string>
+    <string name="hql_pc_photo">Foto</string>
+    <string name="hql_pc_no_trips">Aún no hay viajes guardados</string>
+    <string name="hql_pc_tyres">Revisa la presión de los neumáticos</string>
 </resources>

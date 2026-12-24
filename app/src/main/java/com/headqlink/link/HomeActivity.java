@@ -353,7 +353,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         linkButton.setText(toggle.getText());
         linkButton.setEnabled(!starting);
         boolean on = LinkState.car == LinkState.Car.CONNECTED;
-        linkState.setText(((TextView) carRow.findViewById(R.id.hql_status_value)).getText());
+        linkState.setText(Ui.linkTitle(cfg.linkMode()) + " · " + ((TextView) carRow.findViewById(R.id.hql_status_value)).getText());
         linkIcon.setImageTintList(android.content.res.ColorStateList.valueOf(on ? PhoneCharts.ACCENT : PhoneCharts.TEXT));
         boolean waitServer = waitingForAaServer();
         hint.setOnClickListener(waitServer ? v -> openAaForServer() : null);
@@ -650,6 +650,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         pages.addView(phoneHome.view());
         phoneCar = new PhoneCar(this);
         phoneCar.setHeader(carHeader());
+        phoneCar.onMoved = this::syncBack;
         pages.addView(phoneCar.view());
         phoneRoute = new PhoneRoute(this);
         pages.addView(phoneRoute.view());
@@ -684,6 +685,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         bar.setOnItemSelectedListener(item -> {
             if (navSync) return true;
             if (item.getItemId() == PAGE_MORE) phoneMore.back();
+            if (item.getItemId() == PAGE_CAR) phoneCar.back();
             selectTab(item.getItemId());
             return true;
         });
@@ -715,7 +717,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         box.setOrientation(LinearLayout.VERTICAL);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(Math.round(60 * d));
+        row.setMinimumHeight(Math.round(64 * d));
         row.setBackgroundResource(selectable());
         row.setOnClickListener(v -> openPage(PAGE_CONNECTION));
         linkIcon = new android.widget.ImageView(this);
@@ -744,7 +746,6 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         View update = connectionPage.findViewById(R.id.hql_home_update);
         ((android.view.ViewGroup) update.getParent()).removeView(update);
         box.addView(update);
-        box.setPadding(0, 0, 0, Math.round(12 * d));
         return box;
     }
 
@@ -831,11 +832,13 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
     }
 
     private boolean canGoBack() {
-        return tab == PAGE_CONNECTION || tab == PAGE_HOME || (tab == PAGE_MORE && phoneMore.deep());
+        return tab == PAGE_CONNECTION || tab == PAGE_HOME || (tab == PAGE_MORE && phoneMore.deep())
+                || (tab == PAGE_CAR && phoneCar.deep());
     }
 
     private void goBack() {
         if (tab == PAGE_MORE) phoneMore.back();
+        else if (tab == PAGE_CAR) phoneCar.back();
         else if (canGoBack()) selectTab(parent);
     }
 

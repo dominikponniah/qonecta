@@ -19,7 +19,6 @@ import android.widget.TextView;
 
 import com.andrerinas.openheadunit.R;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,24 +33,28 @@ import java.util.Map;
 import java.util.TimeZone;
 
 /**
- * Pestaña «Mi coche» de la app del móvil (28-10, pedida en el foro LPMFF por dominik): lo de la app de Leapmotor, a
- * nuestra manera. Arriba la autonomía, la batería y el cierre; en medio nuestro C10 en 3D (assets/car3d.html, el mismo
- * de la pestaña Estado del coche: se gira con el dedo, con las puertas y el maletero abiertos); debajo, la fila de
- * órdenes del widget «Coche» (abrir o cerrar, maletero, clima, localizar: CarControlActivity, con su confirmación y su
- * PIN) y dos tarjetas que se despliegan: «Clima» (la última orden) y «Salud» (presiones, puertas, temperaturas). Todo
- * sale de la nube de Leapmotor (CarCloud): sin cuenta, explica qué es y lleva a configurarla. Solo se lee mientras se
- * ve (CarCloud.acquire/release).
+ * Reiter „Auto" der Handy-App. Die Übersicht zeigt Reichweite, Schloss, das Auto, den Akku, vier Befehle
+ * (PhoneCarOrders), die Verbindung und die letzte Fahrt; unten spricht man mit dem Auto. Laden, Verbrauch und Zustand
+ * sind eigene Unterseiten mit Zurück. Alles kommt aus der Leapmotor-Cloud (CarCloud); ohne Konto steht hier, was es ist
+ * und wie man es verbindet. Gelesen wird nur, solange die Seite zu sehen ist (CarCloud.acquire/release).
  */
 final class PhoneCar {
     private static final long TICK_MS = 2_000;
     private static final String CLOUD_OWNER = "phone-car";
     private final Activity act;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ScrollView root;
+    /** Übersicht und Unterseiten. */
+    enum Page { OVERVIEW, CHARGE, USAGE, STATE }
+
+    private Page page = Page.OVERVIEW;
+    /** Unterseite auf oder zu: Die Zurück-Taste gehört dann dieser Seite (HomeActivity). */
+    Runnable onMoved = () -> { };
+    private final LinearLayout root;
+    private final ScrollView scroll;
+    /** „Mit dem Auto sprechen", fest über der Leiste. */
+    private final View ask;
     private final LinearLayout col;
     private boolean visible;
-    private boolean healthOpen;
-    private boolean climateOpen;
     private WebView car3d;
     private boolean ready3d;
     private String sent3d = "";
@@ -59,19 +62,21 @@ final class PhoneCar {
     /** Lo que se repinta sin reconstruir la pantalla (el 3D no se destruye en cada tick). */
     private TextView rangeText;
     private TextView socText;
-    /** Barra fina del % de batería bajo la cifra, como en la app de Leapmotor; su ancho y color siguen al dato. */
-    private View socBar;
-    private FrameLayout socTrack;
-    private TextView lockText;
+    private Level level;
+    private TextView plugText;
     /** La fila de órdenes: se repinta con cada dato (el botón de abrir/cerrar sigue al cierre del coche). */
     private PhoneCarOrders ordersRow;
     private TextView ageText;
-    private TextView stateText;
+    /** Zeilen der Übersicht, die nach dem Lesen der Fahrten gefüllt werden. */
+    private Row lastTrip;
+    private Row usage;
+    private Row state;
     /** Los cinco colores de Leapmotor España del C10 (los mismos que assets/car3d.html), o los tres del T03. */
     private static final int[] C10_PAINTS = {0xFF123C29, 0xFFE6E8E6, 0xFF121316, 0xFF34393F, 0xFF8C8A82};
     private LinearLayout colorRow;
-    /** Alto de la foto real del coche, en dp (#155: más pequeña que el 3D). */
-    private static final int PHOTO_DP = 120;
+    private LinearLayout viewRow;
+    /** Höhe des Autos (Bild oder Foto) auf der Übersicht, in dp. */
+    private static final int PHOTO_DP = 220;
     /** Donde va el coche: la foto real del modelo o el 3D (#155). */
     private FrameLayout stage;
     private LinearLayout healthBody;
@@ -89,7 +94,7 @@ final class PhoneCar {
     private boolean loading;
     private CarUsage.Period period = CarUsage.Period.WEEK;
     private TextView chargePct;
-    private Battery battery;
+    private Level chargeLevel;
     private TextView chargeState;
     /** «Desbloquear el cable de carga»: solo con el cable enchufado (29-10, LPMFF). */
     private View cableButton;
@@ -116,13 +121,17 @@ final class PhoneCar {
     PhoneCar(Activity act) {
         this.act = act;
         PhoneCharts.use(act);
-        root = new ScrollView(act);
-        root.setFillViewport(true);
-        root.setBackgroundColor(0x00000000);
+        root = new LinearLayout(act);
+        root.setOrientation(LinearLayout.VERTICAL);
+        scroll = new ScrollView(act);
+        scroll.setFillViewport(true);
+        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         PhoneUi.pad(col);
-        root.addView(col);
+        scroll.addView(col);
+        ask = askBar();
+        root.addView(ask);
     }
 
     View view() {
@@ -132,6 +141,23 @@ final class PhoneCar {
     /** Verbindung und Hinweis auf eine neue Version (HomeActivity), unter dem Titel. */
     void setHeader(View v) {
         header = v;
+    }
+
+    /** Offene Unterseite. */
+    boolean deep() {
+        return page != Page.OVERVIEW;
+    }
+
+    /** Zurück zur Übersicht. */
+    void back() {
+        if (deep()) open(Page.OVERVIEW);
+    }
+
+    void open(Page p) {
+        page = p;
+        build();
+        scroll.scrollTo(0, 0);
+        onMoved.run();
     }
 
     void show() {
@@ -160,7 +186,7 @@ final class PhoneCar {
     }
 
     private String shape() {
-        return PhoneUi.cloud(act, snap) + (CarOrders.enabled(act) ? "o" : "-") + (AutoLock.enabled(act) ? "l" : "-");
+        return page + ":" + PhoneUi.cloud(act, snap) + (CarOrders.enabled(act) ? "o" : "-") + (AutoLock.enabled(act) ? "l" : "-");
     }
 
     private void build() {
@@ -168,94 +194,266 @@ final class PhoneCar {
         drop3d();
         col.removeAllViews();
         rangeText = null;
+        ageText = null;
+        ordersRow = null;
+        stage = null;
+        colorRow = null;
+        viewRow = null;
+        lastTrip = null;
+        usage = null;
+        state = null;
         chargePct = null;
         cableButton = null;
         chargeBody = null;
         odoText = null;
         usageBody = null;
         cheapLine = null;
-        col.addView(PhoneUi.title(act, Str.get(R.string.hql_car_tab), 8));
-        if (header != null) col.addView(header);
-        // Sin cuenta (qué es y «Conectar la cuenta»), con la sesión cerrada («Volver a entrar») o esperando el primer dato.
+        climateBody = null;
+        healthBody = null;
+        // Ohne Konto (was es ist und „Konto verbinden"), mit abgelaufener Sitzung oder vor den ersten Daten.
         PhoneUi.Cloud gap = PhoneUi.cloud(act, snap);
+        ask.setVisibility(gap == PhoneUi.Cloud.DATA && page == Page.OVERVIEW ? View.VISIBLE : View.GONE);
         if (gap != PhoneUi.Cloud.DATA) {
-            MaterialCardView card = card();
+            col.addView(PhoneUi.title(act, CarSpec.current().name, 4));
+            addStage();
+            if (header != null) col.addView(header);
+            col.addView(line());
             LinearLayout in = PhoneUi.cloudEmpty(act, gap, Str.get(R.string.hql_car_intro));
-            in.setPadding(dp(18), dp(22), dp(18), dp(18));
-            card.addView(in);
-            col.addView(card);
+            in.setPadding(0, dp(22), 0, 0);
+            col.addView(in);
             return;
         }
-        col.addView(hero());
-        col.addView(orders());
-        col.addView(chargeCard());
-        col.addView(cheapCard());
-        col.addView(usageCard());
+        switch (page) {
+            case CHARGE:
+                sub(R.string.hql_car_charge_title);
+                col.addView(chargeCard());
+                col.addView(cheapCard());
+                break;
+            case USAGE:
+                sub(R.string.hql_car_use_title);
+                col.addView(usageCard());
+                break;
+            case STATE:
+                sub(R.string.hql_car_health);
+                buildState();
+                break;
+            default:
+                buildOverview();
+        }
         if (loadedAt > 0) {
             paintRecords();
             paintUsage();
+            paintRows();
         }
-        col.addView(section(Str.get(R.string.hql_cw_climate), climateOpen, () -> climateOpen = !climateOpen, b -> climateBody = b));
-        col.addView(section(Str.get(R.string.hql_car_health), healthOpen, () -> healthOpen = !healthOpen, b -> healthBody = b));
-        TextView note = text(Str.get(R.string.hql_car_note), R.style.HQL_Type_BodySmall,
-                PhoneCharts.FAINT);
-        note.setPadding(dp(4), dp(14), dp(4), 0);
-        col.addView(note);
         repaint();
     }
 
-    // ------------------------------------------------------------------ cabecera con el coche
-
-    /** Autonomía y batería a la izquierda, el cierre a la derecha, el coche en 3D y el estado debajo. */
-    private View hero() {
-        MaterialCardView card = card();
-        LinearLayout in = new LinearLayout(act);
-        in.setOrientation(LinearLayout.VERTICAL);
-        in.setPadding(dp(18), dp(16), dp(18), dp(14));
-        LinearLayout top = new LinearLayout(act);
-        top.setGravity(Gravity.TOP);
-        LinearLayout left = new LinearLayout(act);
-        left.setOrientation(LinearLayout.VERTICAL);
-        rangeText = text("", R.style.HQL_Type_DisplaySmall, PhoneCharts.TEXT);
-        rangeText.setTypeface(PhoneCharts.MEDIUM);
-        left.addView(rangeText);
-        socTrack = new FrameLayout(act);
-        socTrack.setBackgroundColor(PhoneCharts.TRACK);
-        socBar = new View(act);
-        socTrack.addView(socBar, new FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(150), dp(5));
-        tlp.topMargin = dp(6);
-        tlp.bottomMargin = dp(6);
-        left.addView(socTrack, tlp);
-        socText = text("", R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
-        left.addView(socText);
-        top.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        lockText = text("", R.style.HQL_Type_TitleSmall, PhoneCharts.DIM);
-        lockText.setGravity(Gravity.END);
-        lockText.setPadding(dp(8), dp(6), 0, 0);
-        top.addView(lockText);
-        in.addView(top);
-        stage = new FrameLayout(act);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(250));
-        slp.topMargin = dp(6);
-        in.addView(stage, slp);
-        in.addView(colors());
-        fillStage();
-        stateText = text("", R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
-        stateText.setGravity(Gravity.CENTER);
-        in.addView(stateText);
-        ageText = text("", R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
-        ageText.setGravity(Gravity.CENTER);
-        in.addView(ageText);
-        card.addView(in);
-        return card;
+    private void sub(int title) {
+        col.addView(PhoneUi.backTitle(act, Str.get(title), 8, this::back));
     }
 
-    /** Lo elegido con 📷 / Mía / 3D: "photo", "own" o "3d"; sin elegir, el T03 en foto y el C10 en 3D. */
+    // ------------------------------------------------------------------ Übersicht
+
+    private void buildOverview() {
+        LinearLayout top = new LinearLayout(act);
+        top.setGravity(Gravity.BOTTOM);
+        top.addView(PhoneUi.title(act, CarSpec.current().name, 0),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ageText = text("", R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
+        ageText.setPadding(0, 0, 0, dp(5));
+        top.addView(ageText);
+        col.addView(top);
+        rangeText = text("", R.style.HQL_Type_TitleMedium, PhoneCharts.DIM);
+        rangeText.setTypeface(PhoneCharts.REGULAR);
+        col.addView(rangeText);
+        addStage();
+        level = new Level(act);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
+        llp.topMargin = dp(10);
+        col.addView(level, llp);
+        LinearLayout under = new LinearLayout(act);
+        under.setPadding(0, dp(6), 0, 0);
+        socText = text("", R.style.HQL_Type_BodySmall, PhoneCharts.DIM);
+        under.addView(socText);
+        plugText = text("", R.style.HQL_Type_BodySmall, PhoneCharts.DIM);
+        plugText.setGravity(Gravity.END);
+        plugText.setPadding(dp(16), 0, 0, 0);
+        under.addView(plugText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        col.addView(under);
+        col.addView(orders());
+        col.addView(line());
+        if (header != null) {
+            col.addView(header);
+            col.addView(line());
+        }
+        lastTrip = new Row(R.drawable.hql_ph_road_horizon, Str.get(R.string.hql_dr_last), () -> {
+            if (act instanceof HomeActivity) ((HomeActivity) act).showTab(HomeActivity.PAGE_TRIPS);
+        });
+        col.addView(line());
+        usage = new Row(R.drawable.hql_ph_chart_bar, Str.get(R.string.hql_car_use_title), () -> open(Page.USAGE));
+        col.addView(line());
+        state = new Row(R.drawable.hql_ph_heartbeat, Str.get(R.string.hql_car_health), () -> open(Page.STATE));
+    }
+
+    /** Letzte Fahrt und die Woche, sobald die Fahrten gelesen sind. */
+    private void paintRows() {
+        if (lastTrip == null) return;
+        TimeZone tz = TimeZone.getDefault();
+        long now = System.currentTimeMillis();
+        List<CarUsage.Row> rows = CarUsage.rows(0, Long.MAX_VALUE, history, appTrips);
+        if (rows.isEmpty()) {
+            lastTrip.set(Str.get(R.string.hql_pc_no_trips), "", PhoneCharts.DIM);
+        } else {
+            CarUsage.Row r = rows.get(0);
+            lastTrip.set(day(r.startMs) + " · " + num(r.km, r.km < 10 ? 1 : 0) + " km · "
+                            + PhoneInsights.duration(Math.max(0, (r.endMs - r.startMs) / 60_000)),
+                    r.km >= 1 && r.kwh > 0 ? num(r.kwh / r.km * 100, 1) + " kWh/100" : "", PhoneCharts.DIM);
+        }
+        CarUsage.Totals t = CarUsage.compute(CarUsage.Period.WEEK, now, tz, history, appTrips, months);
+        double per = t.per100();
+        usage.set(capital(Str.get(R.string.hql_car_use_last7)) + " · " + num(t.km, 0) + " km",
+                Double.isNaN(per) ? "" : num(per, 1) + " kWh/100", PhoneCharts.DIM);
+    }
+
+    /** Eine Zeile der Übersicht: Symbol, Titel mit einer Angabe darunter, rechts ein Wert und der Pfeil. */
+    private final class Row {
+        private final TextView sub;
+        private final TextView value;
+
+        Row(int icon, String title, Runnable tap) {
+            LinearLayout r = new LinearLayout(act);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setMinimumHeight(dp(64));
+            r.setBackground(ripple());
+            r.setOnClickListener(v -> tap.run());
+            ImageView iv = new ImageView(act);
+            iv.setImageResource(icon);
+            iv.setImageTintList(ColorStateList.valueOf(PhoneCharts.TEXT));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(24), dp(24));
+            ilp.setMarginEnd(dp(14));
+            r.addView(iv, ilp);
+            LinearLayout t = new LinearLayout(act);
+            t.setOrientation(LinearLayout.VERTICAL);
+            t.addView(text(title, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT));
+            sub = text("", R.style.HQL_Type_BodySmall, PhoneCharts.DIM);
+            sub.setVisibility(View.GONE);
+            t.addView(sub);
+            r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            value = text("", R.style.HQL_Type_TitleSmall, PhoneCharts.TEXT);
+            value.setPadding(dp(10), 0, 0, 0);
+            r.addView(value);
+            ImageView go = new ImageView(act);
+            go.setImageResource(R.drawable.ic_chevron_right);
+            go.setImageTintList(ColorStateList.valueOf(PhoneCharts.DIM));
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            glp.setMarginStart(dp(8));
+            r.addView(go, glp);
+            col.addView(r);
+        }
+
+        void set(String line, String v, int color) {
+            sub.setText(line);
+            sub.setTextColor(color);
+            sub.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
+            value.setText(v);
+        }
+    }
+
+    private static android.graphics.drawable.Drawable ripple() {
+        return new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), null,
+                new android.graphics.drawable.ColorDrawable(Color.WHITE));
+    }
+
+    private View line() {
+        View v = new View(act);
+        v.setBackgroundColor(PhoneCharts.GRID);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.75f))));
+        return v;
+    }
+
+    /** Das Feld unten: antippen und einen Befehl ans Auto sprechen (CarControlActivity, mit Rückfrage und PIN). */
+    private View askBar() {
+        LinearLayout bar = new LinearLayout(act);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(20), dp(5), dp(5), dp(5));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(PhoneCharts.TRACK);
+        bg.setCornerRadius(dp(28));
+        bar.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), bg, null));
+        bar.setOnClickListener(v -> order(CarControlActivity.VOICE));
+        bar.addView(text(Str.get(R.string.hql_cw_voice), R.style.HQL_Type_BodyLarge, PhoneCharts.DIM),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView mic = new ImageView(act);
+        mic.setImageResource(R.drawable.hql_ph_microphone_fill);
+        mic.setImageTintList(ColorStateList.valueOf(act.getColor(R.color.hql_on_primary)));
+        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        dot.setColor(act.getColor(R.color.hql_primary));
+        mic.setBackground(dot);
+        int p = dp(11);
+        mic.setPadding(p, p, p, p);
+        bar.addView(mic, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+        lp.setMargins(dp(PhoneUi.SIDE), dp(8), dp(PhoneUi.SIDE), dp(12));
+        bar.setLayoutParams(lp);
+        return bar;
+    }
+
+    // ------------------------------------------------------------------ das Auto
+
+    private void addStage() {
+        stage = new FrameLayout(act);
+        col.addView(stage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(PHOTO_DP)));
+        fillStage();
+    }
+
+    /** Zustand: das Auto mit der Wahl der Ansicht, Kofferraum, Klima, Reifen, Türen und Temperaturen. */
+    private void buildState() {
+        addStage();
+        viewRow = new LinearLayout(act);
+        viewRow.setGravity(Gravity.CENTER);
+        viewRow.setContentDescription(Str.get(R.string.hql_pc_view));
+        col.addView(viewRow);
+        col.addView(colors());
+        fillStage();
+        healthBody = section(null);
+        MaterialButton trunk = new MaterialButton(act, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        trunk.setText(Str.get(R.string.hql_cw_trunk));
+        trunk.setIconResource(R.drawable.hql_ic_cw_trunk);
+        trunk.setMinHeight(dp(48));
+        trunk.setEnabled(CarOrders.enabled(act));
+        trunk.setOnClickListener(v -> order("trunk"));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = dp(14);
+        tlp.bottomMargin = dp(18);
+        col.addView(trunk, tlp);
+        climateBody = section(Str.get(R.string.hql_cw_climate));
+        TextView note = text(Str.get(R.string.hql_car_note), R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
+        note.setPadding(0, dp(22), 0, 0);
+        col.addView(note);
+    }
+
+    /** Ein Abschnitt mit Haarlinie und Überschrift; zurück kommt der Platz für den Inhalt. */
+    private LinearLayout section(String title) {
+        col.addView(line());
+        if (title != null) {
+            TextView t = text(title, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
+            t.setPadding(0, dp(16), 0, 0);
+            col.addView(t);
+        }
+        LinearLayout body = new LinearLayout(act);
+        body.setOrientation(LinearLayout.VERTICAL);
+        col.addView(body);
+        return body;
+    }
+
+    /** Gewählte Ansicht: "image", "photo", "own" oder "3d"; ohne Wahl beim C10 das Bild, beim T03 das Foto. */
     private String carView() {
         String v = new Config(act).carView();
+        boolean t03 = CarSpec.current().isT03();
         if (v.equals("own") && !OwnCarPhoto.exists(act)) v = "";
-        return v.isEmpty() ? (CarSpec.current().isT03() ? "photo" : "3d") : v;
+        if (v.equals("image") && t03) v = "";
+        return v.isEmpty() ? (t03 ? "photo" : "image") : v;
     }
 
     /** Desde HomeActivity, al volver de la cámara o la galería con la foto propia. */
@@ -263,51 +461,44 @@ final class PhoneCar {
         fillStage();
     }
 
-    /** Rellena el hueco del coche (foto oficial, la propia o el 3D) y pone el selector 📷 / Mía / 3D. */
+    /** Setzt das Auto in seinen Platz (Bild, Foto, eigenes Foto oder 3D) und frischt die Auswahl auf. */
     private void fillStage() {
         if (stage == null) return;
         drop3d();
         stage.removeAllViews();
         String view = carView();
-        boolean own = view.equals("own") && addOwnPhoto(stage);
-        boolean photo = own || (view.equals("photo") && addPhoto(stage));
-        if (!photo) setup3d(stage);
-        // La foto es apaisada: el hueco toma su forma (el coche entero); el 3D sigue con su alto de siempre.
+        boolean flat = view.equals("image") ? addImage(stage) : view.equals("own") ? addOwnPhoto(stage)
+                : view.equals("photo") && addPhoto(stage);
+        if (!flat) setup3d(stage);
         ViewGroup.LayoutParams slp = stage.getLayoutParams();
         if (slp != null) {
-            slp.height = photo ? ViewGroup.LayoutParams.WRAP_CONTENT : dp(250);
-            if (slp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) slp).bottomMargin = photo ? dp(10) : 0;
+            slp.height = view.equals("own") || view.equals("photo") ? ViewGroup.LayoutParams.WRAP_CONTENT : dp(flat ? PHOTO_DP : 250);
             stage.setLayoutParams(slp);
         }
-        if (colorRow != null) colorRow.setVisibility(photo ? View.GONE : View.VISIBLE);
-        LinearLayout toggle = new LinearLayout(act);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(PhoneCharts.SOFT);
-        bg.setCornerRadius(dp(16));
-        bg.setStroke(dp(1), PhoneCharts.GRID);
-        toggle.setBackground(bg);
-        toggle.setPadding(dp(3), dp(3), dp(3), dp(3));
-        toggle.addView(viewChip("📷", photo && !own, "photo"));
-        toggle.addView(viewChip(Str.get(R.string.hql_car_own), own, "own"));
-        toggle.addView(viewChip("3D", !photo, "3d"));
-        stage.addView(toggle, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
+        if (flat) {
+            stage.setOnClickListener(page == Page.OVERVIEW && PhoneUi.cloud(act, snap) == PhoneUi.Cloud.DATA
+                    ? v -> open(Page.STATE) : null);
+        }
+        if (colorRow != null) colorRow.setVisibility(flat ? View.GONE : View.VISIBLE);
+        if (viewRow == null) return;
+        viewRow.removeAllViews();
+        if (!CarSpec.current().isT03()) viewRow.addView(viewChip(Str.get(R.string.hql_pc_image), view, "image"));
+        viewRow.addView(viewChip(Str.get(R.string.hql_pc_photo), view, "photo"));
+        viewRow.addView(viewChip(Str.get(R.string.hql_car_own), view, "own"));
+        viewRow.addView(viewChip("3D", view, "3d"));
     }
 
-    private View viewChip(String label, boolean on, String view) {
-        TextView t = new TextView(act);
-        t.setText(label);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
-        t.setTypeface(PhoneCharts.MEDIUM);
-        t.setTextColor(on ? PhoneCharts.ON_ACCENT : PhoneCharts.DIM);
-        if (on) {
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setColor(PhoneCharts.ACCENT);
-            g.setCornerRadius(dp(13));
-            t.setBackground(g);
-        }
-        t.setPadding(dp(10), dp(4), dp(10), dp(4));
+    private View viewChip(String label, String chosen, String view) {
+        boolean on = view.equals(chosen);
+        TextView t = text(label, R.style.HQL_Type_LabelLarge, on ? PhoneCharts.ACCENT : PhoneCharts.DIM);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight(dp(48));
+        t.setMinWidth(dp(48));
+        t.setSelected(on);
+        t.setPadding(dp(14), 0, dp(14), 0);
+        t.setBackground(ripple());
         t.setOnClickListener(v -> {
-            // «Mía»: sin foto todavía, o tocándola ya elegida, el menú para hacerla, elegirla o quitarla.
+            // „Meins": ohne Foto, oder nochmals angetippt, das Menü zum Aufnehmen, Wählen oder Entfernen.
             if (view.equals("own") && (on || !OwnCarPhoto.exists(act))) {
                 OwnCarPhoto.menu(act, this::fillStage);
                 return;
@@ -316,8 +507,19 @@ final class PhoneCar {
             new Config(act).setCarView(view);
             L.i("mi coche: vista " + view);
             fillStage();
+            push3d();
         });
         return t;
+    }
+
+    /** Das gerenderte C10 (dasselbe Bild wie im Auto), ohne Hintergrund. */
+    private boolean addImage(FrameLayout into) {
+        ImageView img = new ImageView(act);
+        img.setImageResource(R.drawable.hql_c10_rear34);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        into.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return true;
     }
 
     /** La foto real del modelo (Wikimedia Commons, con su autor y licencia). false si no se pudo cargar. */
@@ -331,7 +533,7 @@ final class PhoneCar {
             return false;
         }
         if (bmp == null) return false;
-        photoBox(into, bmp, "📷 Alexander Migl · CC BY-SA 4.0 · Wikimedia Commons");
+        photoBox(into, bmp, "Alexander Migl · CC BY-SA 4.0 · Wikimedia Commons");
         return true;
     }
 
@@ -343,27 +545,23 @@ final class PhoneCar {
         return true;
     }
 
-    /**
-     * La foto, más pequeña que el hueco (11-12): centrada, de ~120 dp de alto, debajo del selector (no tapada por él)
-     * y con el crédito debajo, si lo lleva.
-     */
+    /** Das Foto in voller Breite, höchstens PHOTO_DP hoch, darunter der Urheber, falls nötig. */
     private void photoBox(FrameLayout into, android.graphics.Bitmap bmp, String creditText) {
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(0, dp(40), 0, 0);
+        box.setPadding(0, dp(10), 0, 0);
         com.google.android.material.imageview.ShapeableImageView img = new com.google.android.material.imageview.ShapeableImageView(act);
         img.setImageBitmap(bmp);
         img.setAdjustViewBounds(true);
         img.setMaxHeight(dp(PHOTO_DP));
-        img.setMaxWidth(dp(PHOTO_DP * 2));
         img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         img.setShapeAppearanceModel(img.getShapeAppearanceModel().toBuilder().setAllCornerSizes(dp(12)).build());
         box.addView(img, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (creditText != null) {
             TextView credit = new TextView(act);
             credit.setText(creditText);
-            credit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 9f);
+            credit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
             credit.setTextColor(PhoneCharts.FAINT);
             credit.setGravity(Gravity.CENTER);
             credit.setPadding(0, dp(4), 0, 0);
@@ -548,14 +746,15 @@ final class PhoneCar {
     private View orders() {
         boolean on = CarOrders.enabled(act);
         ordersRow = new PhoneCarOrders(act);
+        ordersRow.onCharge = () -> open(Page.CHARGE);
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(ordersRow.view());
         if (!on) {
-            TextView hint = text(Str.get(R.string.hql_cw_off), R.style.HQL_Type_BodySmall,
-                    PhoneCharts.WARN);
+            TextView hint = text(Str.get(R.string.hql_cw_off) + " ›", R.style.HQL_Type_BodySmall,
+                    PhoneCharts.ACCENT);
             hint.setGravity(Gravity.CENTER);
-            hint.setPadding(0, 0, 0, dp(6));
+            hint.setMinHeight(dp(48));
             hint.setOnClickListener(v -> act.startActivity(new Intent(act, CarCloudActivity.class)));
             box.addView(hint);
         }
@@ -576,73 +775,14 @@ final class PhoneCar {
         act.startActivity(new Intent(act, CarControlActivity.class).putExtra(CarControlActivity.EXTRA_WHAT, what));
     }
 
-    // ------------------------------------------------------------------ secciones desplegables
-
-    private interface BodyHolder {
-        void set(LinearLayout body);
-    }
-
-    /** Una tarjeta con título y flecha; al tocarla se despliega su cuerpo (lo rellena repaint). */
-    private View section(String title, boolean open, Runnable toggle, BodyHolder holder) {
-        MaterialCardView card = card();
-        LinearLayout in = new LinearLayout(act);
-        in.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout head = new LinearLayout(act);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(dp(18), dp(14), dp(14), dp(14));
-        head.setClickable(true);
-        head.setBackgroundResource(android.R.drawable.list_selector_background);
-        TextView t = text(title, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
-        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView arrow = text(open ? "⌃" : "⌄", R.style.HQL_Type_TitleMedium, PhoneCharts.FAINT);
-        head.addView(arrow);
-        in.addView(head);
-        LinearLayout body = new LinearLayout(act);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(18), 0, dp(18), dp(16));
-        body.setVisibility(open ? View.VISIBLE : View.GONE);
-        in.addView(body);
-        holder.set(body);
-        head.setOnClickListener(v -> {
-            toggle.run();
-            boolean now = body.getVisibility() != View.VISIBLE;
-            body.setVisibility(now ? View.VISIBLE : View.GONE);
-            arrow.setText(now ? "⌃" : "⌄");
-            if (now) repaint();
-        });
-        card.addView(in);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        card.setLayoutParams(lp);
-        return card;
-    }
-
     // ------------------------------------------------------------------ repintado con cada dato
 
     private void repaint() {
         LeapStatus s = snap.status;
-        if (s == null || rangeText == null) return;
+        if (s == null) return;
         long now = System.currentTimeMillis();
-        double range = s.evRangeKm();
-        rangeText.setText(Double.isNaN(range) ? "—" : num(range, 0) + " km");
-        String soc = Double.isNaN(s.socBest()) ? "—" : num(s.socBest(), 0) + " %";
-        String socLine = Str.get(R.string.hql_cloud_battery) + " " + soc;
-        if (s.reev() && !Double.isNaN(s.combinedRangeKm)) socLine += " · " + Str.get(R.string.hql_cloud_total_range, num(s.combinedRangeKm, 0));
-        socText.setText(socLine);
-        double pct = Double.isNaN(s.socBest()) ? 0 : Math.max(0, Math.min(100, s.socBest()));
-        int level = pct >= 20 ? PhoneCharts.TEXT : pct >= 8 ? PhoneCharts.WARN : PhoneCharts.BAD;
-        socBar.setBackgroundColor(level);
-        FrameLayout.LayoutParams blp = (FrameLayout.LayoutParams) socBar.getLayoutParams();
-        blp.width = (int) Math.round(dp(150) * pct / 100.0);
-        socBar.setLayoutParams(blp);
-        // El cierre: el de la nube o el de la última orden confirmada, si la nube aún no la ha visto (como el botón).
-        Boolean locked = snap.demo ? s.locked : CarOrders.locked(act, s.locked);
         if (ordersRow != null) ordersRow.refresh();
-        lockText.setText(locked == null ? "—" : (locked ? "🔒 " : "🔓 ")
-                + Str.get(locked ? R.string.hql_cloud_locked : R.string.hql_cloud_unlocked));
-        lockText.setTextColor(locked == null ? PhoneCharts.FAINT : locked ? PhoneCharts.DIM : PhoneCharts.WARN);
-        stateText.setText(stateLine(s, now));
-        ageText.setText(Str.get(R.string.hql_cloud_car_data) + " · " + CarCloud.ago(snap.ageMs(now)));
+        if (rangeText != null) paintTop(s, now);
         push3d();
         paintChargeNow(s, now);
         paintCheap(now);
@@ -650,8 +790,41 @@ final class PhoneCar {
             odoText.setVisibility(Double.isNaN(s.odometerKm) ? View.GONE : View.VISIBLE);
             odoText.setText(Str.get(R.string.hql_car_use_odo, CarStatusTab.odometer(s.odometerKm), CarSpec.current().name));
         }
-        if (climateBody != null && climateBody.getVisibility() == View.VISIBLE) paintClimate(s);
-        if (healthBody != null && healthBody.getVisibility() == View.VISIBLE) paintHealth(s);
+        if (climateBody != null) paintClimate(s);
+        if (healthBody != null) paintHealth(s);
+    }
+
+    /** Reichweite, Zustand und Schloss, der Akku und ob das Kabel steckt. */
+    private void paintTop(LeapStatus s, long now) {
+        double range = s.evRangeKm();
+        String km = Double.isNaN(range) ? "— km" : num(range, 0) + " km";
+        // Das Schloss: aus der Cloud oder aus dem letzten bestätigten Befehl, wenn die Cloud ihn noch nicht kennt.
+        Boolean locked = snap.demo ? s.locked : CarOrders.locked(act, s.locked);
+        String lock = locked == null ? "" : Str.get(locked ? R.string.hql_cloud_locked : R.string.hql_cloud_unlocked);
+        boolean moving = !Double.isNaN(s.speedKmh) && s.speedKmh > 1 && snap.ageMs(now) < 15 * 60_000L;
+        String line = km + " · " + (moving ? Str.get(R.string.hql_cloud_driving, num(s.speedKmh, 0))
+                : Str.get(Boolean.TRUE.equals(s.powerOn) ? R.string.hql_cloud_on : R.string.hql_car_parked));
+        if (!lock.isEmpty()) line += " · " + lock;
+        android.text.SpannableString sp = new android.text.SpannableString(line);
+        sp.setSpan(new android.text.style.ForegroundColorSpan(PhoneCharts.TEXT), 0, km.length(), 0);
+        if (Boolean.FALSE.equals(locked)) {
+            sp.setSpan(new android.text.style.ForegroundColorSpan(PhoneCharts.WARN), line.length() - lock.length(), line.length(), 0);
+        }
+        rangeText.setText(sp);
+        ageText.setText(CarCloud.ago(snap.ageMs(now)));
+        String soc = Str.get(R.string.hql_cloud_battery) + " " + (Double.isNaN(s.socBest()) ? "—" : num(s.socBest(), 0) + " %");
+        if (s.reev() && !Double.isNaN(s.combinedRangeKm)) soc += " · " + Str.get(R.string.hql_cloud_total_range, num(s.combinedRangeKm, 0));
+        socText.setText(soc);
+        level.set(s.socBest());
+        boolean plugged = s.charging() || s.pluggedIn();
+        plugText.setText(plugged ? stateLine(s, now) : Str.get(R.string.hql_car_unplugged));
+        plugText.setTextColor(s.charging() ? PhoneCharts.ACCENT : PhoneCharts.DIM);
+        boolean tyre = false;
+        for (int i = 0; i < 4; i++) tyre |= s.tyreWarning(i);
+        String open = openList(s);
+        String health = tyre ? Str.get(R.string.hql_pc_tyres) : open == null ? Str.get(R.string.hql_cloud_doors_closed)
+                : Str.get(R.string.hql_cloud_open_list, open);
+        state.set(health, "", tyre || open != null ? PhoneCharts.WARN : PhoneCharts.DIM);
     }
 
     /** «Aparcado», «En marcha · 87 km/h», «Cargando · carga rápida (CC) · 85 kW · completa en 25 min». */
@@ -791,6 +964,7 @@ final class PhoneCar {
                 if (!visible) return;
                 paintRecords();
                 paintUsage();
+                paintRows();
             });
             // Con la cuenta de Leapmotor, lo del coche para el periodo que se ve (km y reparto). Si no trae nada nuevo (lo
             // guardado aún vale, falla, tope diario), CarCloud.usage devuelve lo mismo que había: nada que repintar.
@@ -835,24 +1009,16 @@ final class PhoneCar {
 
     /** «Carga», como el «Centro de carga» de Leapmotor: el % grande, la batería dibujada, el estado y los registros. */
     private View chargeCard() {
-        MaterialCardView card = card();
         LinearLayout in = new LinearLayout(act);
         in.setOrientation(LinearLayout.VERTICAL);
-        in.setPadding(dp(18), dp(16), dp(18), dp(16));
-        in.addView(text(Str.get(R.string.hql_car_charge_title), R.style.HQL_Type_TitleMedium,
-                PhoneCharts.TEXT));
         chargePct = text("", R.style.HQL_Type_DisplayMedium, PhoneCharts.TEXT);
         chargePct.setTypeface(PhoneCharts.MEDIUM);
-        chargePct.setGravity(Gravity.CENTER);
-        in.addView(chargePct, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        battery = new Battery(act);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
+        in.addView(chargePct);
+        chargeLevel = new Level(act);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
         blp.topMargin = dp(8);
-        blp.leftMargin = dp(16);
-        blp.rightMargin = dp(16);
-        in.addView(battery, blp);
+        in.addView(chargeLevel, blp);
         chargeState = text("", R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
-        chargeState.setGravity(Gravity.CENTER);
         chargeState.setPadding(0, dp(10), 0, 0);
         in.addView(chargeState);
         com.google.android.material.button.MaterialButton cable = new com.google.android.material.button.MaterialButton(act, null,
@@ -865,18 +1031,13 @@ final class PhoneCar {
         cable.setVisibility(View.GONE);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.gravity = Gravity.CENTER_HORIZONTAL;
         clp.topMargin = dp(8);
         in.addView(cable, clp);
         cableButton = cable;
         chargeBody = new LinearLayout(act);
         chargeBody.setOrientation(LinearLayout.VERTICAL);
         in.addView(chargeBody);
-        card.addView(in);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        card.setLayoutParams(lp);
-        return card;
+        return in;
     }
 
     /** Con cada dato: el %, la batería y el estado («Cargando · CC · 85 kW…», y en la carga en directo, el objetivo). */
@@ -884,7 +1045,7 @@ final class PhoneCar {
         if (chargePct == null) return;
         double soc = s.socBest();
         chargePct.setText(Double.isNaN(soc) ? "—" : num(soc, 0) + " %");
-        battery.set(Double.isNaN(soc) ? -1 : soc, s.charging());
+        chargeLevel.set(soc);
         boolean plugged = s.charging() || s.pluggedIn();
         String st = plugged ? stateLine(s, now) : Str.get(R.string.hql_car_unplugged);
         if (!plugged) {
@@ -944,10 +1105,11 @@ final class PhoneCar {
      * ventana puesta y, con el PVPC, los precios por hora de las próximas 24 con la ventana resaltada.
      */
     private View cheapCard() {
-        MaterialCardView card = card();
         LinearLayout in = new LinearLayout(act);
         in.setOrientation(LinearLayout.VERTICAL);
-        in.setPadding(dp(18), dp(16), dp(18), dp(12));
+        in.setPadding(0, dp(22), 0, 0);
+        in.addView(line());
+        in.addView(space(16));
         in.addView(text(Str.get(R.string.hql_cb_title), R.style.HQL_Type_TitleMedium,
                 PhoneCharts.TEXT));
         cheapLine = text("", R.style.HQL_Type_BodyLarge, PhoneCharts.DIM);
@@ -980,11 +1142,7 @@ final class PhoneCar {
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(4);
         in.addView(settings, slp);
-        card.addView(in);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        card.setLayoutParams(lp);
-        return card;
+        return in;
     }
 
     /** Con cada dato: el estado de «Carga barata» y, con el PVPC, la barrita de precios. */
@@ -1130,12 +1288,8 @@ final class PhoneCar {
 
     /** «Consumo», como el de la app de Leapmotor: los km del coche, Semana / Mes / Año, las cifras y los últimos viajes. */
     private View usageCard() {
-        MaterialCardView card = card();
         LinearLayout in = new LinearLayout(act);
         in.setOrientation(LinearLayout.VERTICAL);
-        in.setPadding(dp(18), dp(16), dp(18), dp(16));
-        in.addView(text(Str.get(R.string.hql_car_use_title), R.style.HQL_Type_TitleMedium,
-                PhoneCharts.TEXT));
         odoText = text("", R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
         odoText.setPadding(0, dp(2), 0, 0);
         in.addView(odoText);
@@ -1168,11 +1322,7 @@ final class PhoneCar {
         usageBody = new LinearLayout(act);
         usageBody.setOrientation(LinearLayout.VERTICAL);
         in.addView(usageBody);
-        card.addView(in);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        card.setLayoutParams(lp);
-        return card;
+        return in;
     }
 
     /** Las cifras del periodo elegido y sus últimos viajes. */
@@ -1368,59 +1518,34 @@ final class PhoneCar {
     }
 
     private static String day(long ms) {
-        return new SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(new Date(ms));
+        return new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM"), Locale.getDefault()).format(new Date(ms));
     }
 
-    /**
-     * La batería del «Centro de carga»: el cuerpo redondeado con la parte llena en degradado verde (ámbar por debajo del
-     * 20 %, rojo del 8 %), el borne a la derecha y, cargando, el rayo encima.
-     */
-    static final class Battery extends View {
+    /** Der Akkustand als schmaler Balken; unter 20 % bernsteinfarben, unter 8 % rot. */
+    static final class Level extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.RectF body = new android.graphics.RectF();
-        private final android.graphics.RectF fill = new android.graphics.RectF();
-        private double pct = -1;
-        private boolean charging;
+        private double pct = Double.NaN;
 
-        Battery(android.content.Context c) {
+        Level(android.content.Context c) {
             super(c);
         }
 
-        void set(double pct, boolean charging) {
-            if (pct == this.pct && charging == this.charging) return;
+        void set(double pct) {
+            if (Double.compare(pct, this.pct) == 0) return;
             this.pct = pct;
-            this.charging = charging;
             invalidate();
         }
 
         @Override
         protected void onDraw(android.graphics.Canvas cv) {
-            float d = getResources().getDisplayMetrics().density;
-            float w = getWidth(), h = getHeight();
-            float nub = 5 * d, stroke = 2 * d, gap = 2 * d, inset = 4 * d;
-            body.set(stroke / 2, stroke / 2, w - nub - gap - stroke / 2, h - stroke / 2);
-            float rad = h * 0.28f;
-            p.setStyle(android.graphics.Paint.Style.FILL);
-            p.setColor(PhoneCharts.TRACK);
-            cv.drawRoundRect(body, rad, rad, p);
-            if (pct >= 0) {
-                float left = body.left + inset, right = body.right - inset;
-                float to = left + (right - left) * (float) Math.max(0, Math.min(100, pct)) / 100f;
-                if (to > left + 1) {
-                    p.setColor(pct < 8 ? PhoneCharts.BAD : pct < 20 ? PhoneCharts.WARN : PhoneCharts.TEXT);
-                    fill.set(left, body.top + inset, to, body.bottom - inset);
-                    float fr = Math.max(2 * d, rad - inset);
-                    cv.drawRoundRect(fill, fr, fr, p);
-                }
-            }
-            p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(stroke);
+            float r = getHeight() / 2f;
             p.setColor(PhoneCharts.GRID);
-            cv.drawRoundRect(body, rad, rad, p);
-            p.setStyle(android.graphics.Paint.Style.FILL);
-            fill.set(body.right + gap, h * 0.32f, body.right + gap + nub, h * 0.68f);
-            cv.drawRoundRect(fill, 2 * d, 2 * d, p);
-            if (charging) CarIcons.bolt(cv, (body.left + body.right) / 2, h / 2, h * 0.62f, PhoneCharts.TEXT, p);
+            cv.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, p);
+            if (Double.isNaN(pct)) return;
+            float w = getWidth() * (float) Math.max(0, Math.min(100, pct)) / 100f;
+            if (w <= 0) return;
+            p.setColor(pct < 8 ? PhoneCharts.BAD : pct < 20 ? PhoneCharts.WARN : PhoneCharts.TEXT);
+            cv.drawRoundRect(0, 0, Math.max(w, 2 * r), getHeight(), r, r, p);
         }
     }
 
@@ -1441,13 +1566,10 @@ final class PhoneCar {
         return String.format(Locale.getDefault(), decimals == 0 ? "%.0f" : decimals == 1 ? "%.1f" : "%.2f", v);
     }
 
-    private MaterialCardView card() {
-        MaterialCardView c = new MaterialCardView(act, null, com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        c.setCardBackgroundColor(PhoneCharts.CARD);
-        c.setStrokeColor(PhoneCharts.GRID);
-        c.setRadius(dp(PhoneUi.RADIUS));
-        c.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
-        return c;
+    private View space(int h) {
+        View v = new View(act);
+        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(h)));
+        return v;
     }
 
     private TextView text(String s, int appearance, int color) {

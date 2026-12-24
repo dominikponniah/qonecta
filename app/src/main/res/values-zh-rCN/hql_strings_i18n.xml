@@ -154,4 +154,11 @@
     <string name="hql_tab_more">更多</string>
     <string name="hql_more_car">车内</string>
     <string name="hql_more_content">广播、电视和视频</string>
+    <string name="hql_pc_unlock">解锁</string>
+    <string name="hql_pc_lock">上锁</string>
+    <string name="hql_pc_view">车辆视图</string>
+    <string name="hql_pc_image">图片</string>
+    <string name="hql_pc_photo">照片</string>
+    <string name="hql_pc_no_trips">尚无行程记录</string>
+    <string name="hql_pc_tyres">请检查胎压</string>
 </resources>

@@ -57,7 +57,9 @@ class PhoneCarLoadTest {
                 val w = waitFor("«Mi coche» no llegó a pedir el consumo a la nube") { cloudWaiter() }
                 shadowOf(Looper.getMainLooper()).idle()
                 // Sin cargas ni viajes guardados: los dos «aún no hay», ya pintados con la nube sin contestar.
+                car.open(PhoneCar.Page.CHARGE)
                 assertTrue("las cargas esperan a la nube", hasText(car.view(), noCharges))
+                car.open(PhoneCar.Page.USAGE)
                 assertTrue("el consumo espera a la nube", hasText(car.view(), noTrips))
                 assertTrue(w.isAlive)
                 w

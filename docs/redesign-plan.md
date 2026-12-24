@@ -33,6 +33,8 @@ Pfade ohne Angabe liegen in `app/src/main/java/com/headqlink/link/`.
 
 **Stand Phase 6, Schritt 1 (Handy-App):** Farben und Schrift wie im Auto, hell und dunkel nach der Systemeinstellung (`hql_colors.xml`, `hql_type.xml`). Vier Reiter: Auto (Startseite), Route, Fahrten, Mehr. „Mehr“ (`PhoneMore`) ersetzt das Zahnrad-Menü und nimmt Home Assistant und die Verbindung auf; die Verbindung ist auch oben auf „Auto“ mit einem Tipp erreichbar. Das Widget und der Monatsbericht bleiben dunkel. Es folgen Startseite, Fahrten und Route, Assistent.
 
+**Stand Phase 6, Schritt 2 (Startseite):** „Auto“ (`PhoneCar`) zeigt Reichweite, Schloss, das Bild des C10, den Akku, vier Befehle, die Verbindung, die letzte Fahrt, Verbrauch und Zustand als Zeilen; unten das Feld „Mit dem Auto sprechen“ mit den bisherigen Sprachbefehlen. Laden, Verbrauch und Zustand sind Unterseiten mit Zurück. Kofferraum, Foto, eigenes Foto und 3D liegen unter „Zustand“.
+
 Vorlage ist die Tesla-Beschreibung aus [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/tesla). Sie beschreibt die Website, nicht das Fahrzeug. Übernommen sind die Prinzipien; Grössen und Abstände sind für das Auto neu festgelegt. Keine Logos, Schriften, Symbole oder Bilder von Tesla.
 
 - Das eigene C10 ist das einzige Bild in der Spalte. Quelle ist das vorhandene Modell `assets/c10.glb` (CC BY 4.0, Nachweis in `NOTICE`), als fertig gerendertes Bild in Wagenfarbe mit Studiolicht. Das vom Nutzer genannte [Sketchfab-Modell](https://sketchfab.com/3d-models/leapmotors-c10-6206d1ddcc1b4c1288ba75d521b29b83) ist dessen Original mit Texturen und Innenraum; der Download verlangt ein Sketchfab-Konto. Keine erfundene Umgebungserkennung.

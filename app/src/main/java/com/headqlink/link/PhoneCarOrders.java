@@ -14,14 +14,12 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import com.andrerinas.openheadunit.R;
-import com.google.android.material.card.MaterialCardView;
 
 /**
- * La fila de órdenes de «Mi coche» (PhoneCar), como la de la app de Leapmotor: botones redondos con su icono y el
- * nombre debajo, cada uno por CarControlActivity (con su confirmación y su PIN). «Abrir» y «Cerrar» son un solo botón
- * cuando se sabe cómo está el coche (CarOrders.LockButton): cerrado, «Abrir» con el candado cerrado en verde tenue;
- * abierto, «Cerrar» con el candado abierto en rojo tenue; sin saberlo, los dos de siempre. Mientras se manda la orden,
- * su botón enseña el progreso; al confirmarla el coche, cambia (CarOrders avisa), y si falla, vuelve a como estaba.
+ * Die Befehle auf „Auto": ein Schloss-Knopf (oder zwei, solange der Zustand unbekannt ist), Klima, Laden und Suchen;
+ * alle Befehle gehen durch CarControlActivity mit Rückfrage und PIN. Das Schloss-Symbol zeigt, wie das Auto steht, der
+ * Text, was der Knopf tut; offen ist er bernsteinfarben. Während des Sendens zeigt er den Fortschritt, danach den neuen
+ * Zustand (CarOrders meldet ihn). Kofferraum und Sprache stehen unter „Zustand" und im Feld unten.
  */
 final class PhoneCarOrders {
     private final Activity act;
@@ -29,13 +27,15 @@ final class PhoneCarOrders {
     /** Lo pintado (las órdenes activadas y CarOrders.LockButton.key): si no cambia, no se rehace la fila. */
     private String painted;
     private final Runnable onChange = this::refresh;
+    /** „Laden": die Unterseite, kein Befehl. */
+    Runnable onCharge = () -> { };
 
     PhoneCarOrders(Activity act) {
         PhoneCharts.use(act);
         this.act = act;
         row = new LinearLayout(act);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, dp(14), 0, dp(4));
+        row.setPadding(0, dp(14), 0, dp(12));
         // Solo escucha mientras está en pantalla (la ventanita de la orden va encima: la fila sigue a la vista).
         row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
@@ -65,94 +65,80 @@ final class PhoneCarOrders {
         painted = key;
         row.removeAllViews();
         if (lock.single()) {
-            add(lock.icon(), Str.get(lock.label()), Str.get(lock.description()), on, lock.what(), lockColor(lock), PhoneCharts.SOFT, true,
-                    lock.busy(lock.what()));
+            add(icon(lock.what().equals("unlock")), label(lock.what()), Str.get(lock.description()), lockColor(lock), lock.busy(lock.what()),
+                    () -> order(lock.what()));
         } else {
-            addLock(lock, R.drawable.hql_ic_cw_unlock, R.string.hql_cw_unlock, on, "unlock");
-            addLock(lock, R.drawable.hql_ic_cw_lock, R.string.hql_cw_lock, on, "lock");
+            addLock(lock, on, "unlock");
+            addLock(lock, on, "lock");
         }
-        add(R.drawable.hql_ic_cw_trunk, R.string.hql_cw_trunk, on, "trunk", false);
-        add(R.drawable.hql_ic_cw_climate, R.string.hql_cw_climate, on, "climate", false);
-        add(R.drawable.hql_ic_cw_find, R.string.hql_cw_find, on, "find", false);
-        // «Voz», como en el widget: hablarle al coche sin salir de la app (#205).
-        add(R.drawable.hql_ic_cw_mic, R.string.hql_cw_voice_short, on, CarControlActivity.VOICE, false);
+        int color = on ? PhoneCharts.TEXT : PhoneCharts.FAINT;
+        String climate = Str.get(R.string.hql_cw_climate);
+        add(R.drawable.hql_ph_fan, climate, climate, color, false, () -> order("climate"));
+        String charge = Str.get(R.string.hql_car_charge_title);
+        add(R.drawable.hql_ph_lightning, charge, charge, PhoneCharts.TEXT, false, () -> onCharge.run());
+        String find = Str.get(R.string.hql_cw_find);
+        add(R.drawable.hql_ph_map_pin, find, find, color, false, () -> order("find"));
     }
 
-    /** «Abrir» o «Cerrar» con los dos a la vista: con «Dos botones» (#165), el del estado del coche lleva su color. */
-    private void addLock(CarOrders.LockButton lock, int icon, int label, boolean on, String what) {
-        if (on && lock.current(what)) {
-            String name = Str.get(label);
-            add(icon, name, name, on, what, lockColor(lock), PhoneCharts.SOFT, true, lock.busy(what));
-        } else {
-            add(icon, label, on, what, lock.busy(what));
-        }
+    private static int icon(boolean locked) {
+        return locked ? R.drawable.hql_ph_lock : R.drawable.hql_ph_lock_open;
     }
 
-    /** Verriegelt oder offen in den Farben der App, die auch auf hellem Grund lesbar sind. */
+    private static String label(String what) {
+        return Str.get(what.equals("unlock") ? R.string.hql_pc_unlock : R.string.hql_pc_lock);
+    }
+
+    /** Beide Knöpfe sichtbar: der, der zum Zustand des Autos gehört, trägt dessen Farbe. */
+    private void addLock(CarOrders.LockButton lock, boolean on, String what) {
+        String name = label(what);
+        int color = !on ? PhoneCharts.FAINT : lock.current(what) ? lockColor(lock) : PhoneCharts.TEXT;
+        add(icon(what.equals("lock")), name, name, color, lock.busy(what), () -> order(what));
+    }
+
+    /** Offen fällt auf, verriegelt ist der ruhige Normalfall. */
     private static int lockColor(CarOrders.LockButton lock) {
-        return lock.color() == CarOrders.LOCKED_COLOR ? PhoneCharts.OK : PhoneCharts.BAD;
+        return lock.color() == CarOrders.LOCKED_COLOR ? PhoneCharts.TEXT : PhoneCharts.WARN;
     }
 
-    /** Un botón sin color de estado. */
-    private void add(int icon, int label, boolean on, String what, boolean busy) {
-        String name = Str.get(label);
-        add(icon, name, name, on, what, on ? PhoneCharts.TEXT : PhoneCharts.FAINT, on ? PhoneCharts.SOFT : PhoneCharts.CARD, false, busy);
-    }
-
-    /**
-     * Un botón redondo con su icono (o el progreso, mientras se manda su orden) y el nombre debajo. color: el del icono
-     * (y, con state, el del filo y el nombre: el botón de abrir/cerrar); fill: el fondo del círculo. Todos se reparten
-     * el ancho por igual.
-     */
-    private void add(int icon, String label, String description, boolean on, String what, int color, int fill, boolean state,
-                     boolean busy) {
+    /** Ein Knopf ohne Rahmen: Symbol (oder der Fortschritt) und der Name darunter; alle teilen sich die Breite. */
+    private void add(int icon, String label, String description, int color, boolean busy, Runnable tap) {
         LinearLayout v = new LinearLayout(act);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER_HORIZONTAL);
-        v.setPadding(dp(2), dp(4), dp(2), dp(4));
-        MaterialCardView circle = new MaterialCardView(act);
-        circle.setRadius(dp(CIRCLE_DP / 2f));
-        circle.setCardElevation(0);
-        circle.setCardBackgroundColor(fill);
-        circle.setStrokeColor(state ? color : on ? PhoneCharts.GRID : PhoneCharts.TRACK);
-        circle.setStrokeWidth(dp(1));
-        circle.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
-        circle.setContentDescription(description);
-        // Mientras se manda, no se manda otra vez.
-        circle.setClickable(!busy);
-        if (!busy) circle.setOnClickListener(x -> order(what));
+        FrameLayout box = new FrameLayout(act);
+        android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(dp(14));
+        box.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), null, mask));
+        box.setContentDescription(description);
         if (busy) {
             ProgressBar p = new ProgressBar(act);
             p.setIndeterminate(true);
             p.setIndeterminateTintList(ColorStateList.valueOf(color));
-            FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(dp(28), dp(28));
-            plp.gravity = Gravity.CENTER;
-            circle.addView(p, plp);
+            box.addView(p, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
         } else {
+            // Während des Sendens nicht noch einmal senden.
+            box.setOnClickListener(x -> tap.run());
+            v.setOnClickListener(x -> tap.run());
+            v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             ImageView img = new ImageView(act);
             img.setImageResource(icon);
             img.setImageTintList(ColorStateList.valueOf(color));
-            int pad = dp(15);
-            img.setPadding(pad, pad, pad, pad);
-            circle.addView(img, new FrameLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)));
+            box.addView(img, new FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER));
         }
-        v.addView(circle, new LinearLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)));
+        v.addView(box, new LinearLayout.LayoutParams(dp(64), dp(48)));
         TextView t = new TextView(act);
-        t.setTextAppearance(R.style.HQL_Type_LabelMedium);
+        t.setTextAppearance(R.style.HQL_Type_BodySmall);
         t.setText(label);
-        t.setTextColor(state ? color : on ? PhoneCharts.DIM : PhoneCharts.FAINT);
+        t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, dp(6), 0, 0);
-        // Una línea con setMaxLines: con setSingleLine el texto no encoge (Android no ajusta el tamaño de los que se desplazan).
+        // setMaxLines, nicht setSingleLine: Sonst verkleinert Android lange Namen bei grosser Schrift nicht.
         t.setMaxLines(1);
-        // El círculo ya lo dice (con el estado, si lo hay).
+        // Der Knopf sagt es schon (mit dem Zustand, falls bekannt).
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        // «Localizar» y «Maletero» con la letra grande del sistema no caben a 11 sp: encogen hasta caber en su hueco
-        // (el nombre ocupa todo el ancho del hueco: con el ancho justo del texto no encogía y salía cortado).
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        t.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        int line = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16, act.getResources().getDisplayMetrics()));
-        v.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, line + dp(6)));
+        t.setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, TypedValue.COMPLEX_UNIT_SP);
+        int line = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 20, act.getResources().getDisplayMetrics()));
+        v.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, line + dp(4)));
         row.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
     }
 
@@ -160,9 +146,6 @@ final class PhoneCarOrders {
     private void order(String what) {
         act.startActivity(new Intent(act, CarControlActivity.class).putExtra(CarControlActivity.EXTRA_WHAT, what));
     }
-
-    /** Seis botones (con «Voz») caben en un móvil de 360 dp: círculos de 54 en vez de 60. */
-    private static final int CIRCLE_DP = 54;
 
     private int dp(float v) {
         return Math.round(v * act.getResources().getDisplayMetrics().density);

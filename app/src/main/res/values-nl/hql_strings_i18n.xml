@@ -154,4 +154,11 @@
     <string name="hql_tab_more">Meer</string>
     <string name="hql_more_car">In de auto</string>
     <string name="hql_more_content">Radio, tv en video\'s</string>
+    <string name="hql_pc_unlock">Ontgrendelen</string>
+    <string name="hql_pc_lock">Vergrendelen</string>
+    <string name="hql_pc_view">Weergave van de auto</string>
+    <string name="hql_pc_image">Beeld</string>
+    <string name="hql_pc_photo">Foto</string>
+    <string name="hql_pc_no_trips">Nog geen rit opgeslagen</string>
+    <string name="hql_pc_tyres">Controleer de bandenspanning</string>
 </resources>

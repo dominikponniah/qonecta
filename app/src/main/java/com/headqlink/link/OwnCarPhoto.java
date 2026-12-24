@@ -177,7 +177,7 @@ final class OwnCarPhoto {
         file(ctx).delete();
         cached = null;
         Config cfg = new Config(ctx);
-        if ("own".equals(cfg.carView())) cfg.setCarView(CarSpec.current().isT03() ? "photo" : "3d");
+        if ("own".equals(cfg.carView())) cfg.setCarView(CarSpec.current().isT03() ? "photo" : "image");
         L.i("mi coche: foto propia quitada");
         if (onChange != null) onChange.run();
     }

@@ -166,7 +166,7 @@ class PhoneScreensRenderTest {
             val act = Robolectric.buildActivity(Activity::class.java).setup().get()
             act.setTheme(com.andrerinas.openheadunit.R.style.Theme_HeadQLink)
             val car = PhoneCar(act)
-            car.view().setBackgroundColor(0xFF111821.toInt())
+            car.view().setBackgroundColor(PhoneCharts.PAGE)
             act.setContentView(car.view())
             car.show()
             idle(500)
@@ -178,6 +178,7 @@ class PhoneScreensRenderTest {
                 if (v is android.view.ViewGroup) for (i in 0 until v.childCount) find(v.getChildAt(i), text)?.let { return it }
                 return null
             }
+            car.open(PhoneCar.Page.STATE)
             find(car.view(), "3D")!!.performClick()
             idle(300)
             save(car.view(), File(dir, "movil_mi_coche_t03_3d.png"))

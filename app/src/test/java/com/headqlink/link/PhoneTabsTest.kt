@@ -69,7 +69,7 @@ class PhoneTabsTest {
         val menu = nav(a).menu
         assertEquals(listOf("Auto", "Route", "Fahrten", "Mehr"), (0 until menu.size()).map { menu.getItem(it).title.toString() })
         assertEquals(HomeActivity.PAGE_CAR, nav(a).selectedItemId)
-        assertTrue(shown(a).contains("Mein Auto"))
+        assertTrue(shown(a).contains("C10"))
     }
 
     @Test
@@ -111,6 +111,28 @@ class PhoneTabsTest {
         assertTrue(shown(a).contains("Einstellungen"))
         tap(a, "Einstellungen")
         assertEquals(SettingsActivity::class.java.name, shadowOf(a).nextStartedActivity.component!!.className)
+    }
+
+    /** Laden, Verbrauch und Zustand sind Unterseiten von „Auto"; Zurück führt zur Übersicht, nicht aus der App. */
+    @Test
+    fun theSubpagesOfTheCarGoBackToTheOverview() {
+        val acc = java.io.File(app.noBackupFilesDir, "carcloud").apply { mkdirs() }
+        for (n in listOf("identity.bin", "session.bin")) java.io.File(acc, n).writeBytes(byteArrayOf(1, 2, 3, 4))
+        CarCloud.publish(app, LeapStatus.parse(org.json.JSONObject("""{"signal":{"1204":70}}""")), 0)
+        val a = home()
+        assertTrue(shown(a).contains("Akku 70 %"))
+        tap(a, "Laden")
+        assertTrue(shown(a).contains("Günstig laden"))
+        a.onBackPressed()
+        tap(a, "Verbrauch")
+        assertTrue(shown(a).contains("Woche"))
+        a.onBackPressed()
+        tap(a, "Zustand")
+        // Kofferraum und die Ansichten des Autos (Foto, eigenes Foto, 3D) sind von der Startseite hierher gezogen.
+        for (t in listOf("Kofferraum", "Bild", "Foto", "Meins", "3D")) assertTrue(t, shown(a).contains(t))
+        a.onBackPressed()
+        assertFalse(a.isFinishing)
+        assertTrue(shown(a).contains("Mit dem Auto sprechen"))
     }
 
     /** Alles aus dem früheren Zahnrad-Menü ist noch da (16, Home Assistant einrichten, öffnet die Seite „Home Assistant"). */

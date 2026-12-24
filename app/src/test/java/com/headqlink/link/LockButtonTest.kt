@@ -212,58 +212,54 @@ class LockButtonTest {
     }
 
     @Test
-    fun myCarLockedShowsOneGreenUnlockButton() {
+    fun myCarLockedShowsOneUnlockButton() {
         CarOrders.noteLock(ctx, true, now() - 3 * 3_600_000L)
         val (act, orders) = row()
-        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
+        assertEquals(listOf("Abrir", "Clima", "Carga", "Localizar"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche cerrado. Abrir", b.description)
-        assertEquals(PhoneCharts.OK, b.color)
-        assertEquals(PhoneCharts.OK, b.icon.imageTintList!!.defaultColor)
-        assertEquals(R.drawable.hql_ic_cw_lock, shadowOf(b.icon.drawable).createdFromResId)
-        val card = b.circle as com.google.android.material.card.MaterialCardView
-        assertEquals(PhoneCharts.OK, card.strokeColor)
-        assertEquals(PhoneCharts.SOFT, card.cardBackgroundColor.defaultColor)
+        assertEquals(PhoneCharts.TEXT, b.color)
+        assertEquals(PhoneCharts.TEXT, b.icon.imageTintList!!.defaultColor)
+        assertEquals(R.drawable.hql_ph_lock, shadowOf(b.icon.drawable).createdFromResId)
         assertEquals("unlock", tap(act, b))
-        // Los demás, sin color.
-        assertEquals(PhoneCharts.DIM, buttons(orders)[3].color)
+        // Los demás, igual de sobrios.
+        assertEquals(PhoneCharts.TEXT, buttons(orders)[3].color)
     }
 
     @Test
-    fun myCarUnlockedShowsOneRedLockButton() {
+    fun myCarUnlockedShowsOneLockButtonThatStandsOut() {
         CarOrders.noteLock(ctx, false, now())
         val (act, orders) = row()
-        assertEquals(listOf("Cerrar", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
+        assertEquals(listOf("Cerrar", "Clima", "Carga", "Localizar"), labels(orders))
         val b = buttons(orders)[0]
         assertEquals("Coche abierto. Cerrar", b.description)
-        assertEquals(PhoneCharts.BAD, b.color)
-        assertEquals(PhoneCharts.BAD, b.icon.imageTintList!!.defaultColor)
-        assertEquals(R.drawable.hql_ic_cw_unlock, shadowOf(b.icon.drawable).createdFromResId)
-        assertEquals(PhoneCharts.BAD, (b.circle as com.google.android.material.card.MaterialCardView).strokeColor)
+        assertEquals(PhoneCharts.WARN, b.color)
+        assertEquals(PhoneCharts.WARN, b.icon.imageTintList!!.defaultColor)
+        assertEquals(R.drawable.hql_ph_lock_open, shadowOf(b.icon.drawable).createdFromResId)
         assertEquals("lock", tap(act, b))
     }
 
     @Test
     fun myCarWithoutTheLockStateShowsBothButtonsAsBefore() {
         val (act, orders) = row()
-        assertEquals(listOf("Abrir", "Cerrar", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
+        assertEquals(listOf("Abrir", "Cerrar", "Clima", "Carga", "Localizar"), labels(orders))
         val b = buttons(orders)
-        assertEquals(PhoneCharts.DIM, b[0].color)
-        assertEquals(PhoneCharts.DIM, b[1].color)
+        assertEquals(PhoneCharts.TEXT, b[0].color)
+        assertEquals(PhoneCharts.TEXT, b[1].color)
         assertEquals(PhoneCharts.TEXT, b[0].icon.imageTintList!!.defaultColor)
         assertEquals("unlock", tap(act, b[0]))
         assertEquals("lock", tap(act, b[1]))
         // Con la sesión de Leapmotor cerrada, también los dos, aunque se supiera el cierre.
         CarOrders.noteLock(ctx, true, now())
         orders.refresh()
-        assertEquals(5, labels(orders).size)
+        assertEquals(4, labels(orders).size)
         CarCloudStore(ctx).markRelogin("renovación rechazada (17)")
         orders.refresh()
-        assertEquals(6, labels(orders).size)
+        assertEquals(5, labels(orders).size)
         // Y sin las órdenes activadas (la fila apagada).
         Config(ctx).putBool(CarOrders.K_ENABLED, false)
         orders.refresh()
-        assertEquals(6, labels(orders).size)
+        assertEquals(5, labels(orders).size)
         assertEquals(PhoneCharts.FAINT, buttons(orders)[0].color)
     }
 
@@ -287,7 +283,7 @@ class LockButtonTest {
         val b = buttons(orders)[0]
         assertFalse(b.busy)
         assertEquals("Cerrar", b.label)
-        assertEquals(PhoneCharts.BAD, b.color)
+        assertEquals(PhoneCharts.WARN, b.color)
         assertEquals("Coche abierto. Cerrar", b.description)
         // Y el texto de arriba de «Mi coche» dice lo mismo, aunque la foto de la nube siga con lo de antes.
         assertEquals(false, CarOrders.locked(ctx, true))
@@ -297,7 +293,7 @@ class LockButtonTest {
         idle()
         assertEquals(listOf(CarCommand.Kind.UNLOCK, CarCommand.Kind.LOCK), car.sent)
         assertEquals("Abrir", buttons(orders)[0].label)
-        assertEquals(PhoneCharts.OK, buttons(orders)[0].color)
+        assertEquals(PhoneCharts.TEXT, buttons(orders)[0].color)
     }
 
     @Test
@@ -320,7 +316,7 @@ class LockButtonTest {
         val b = buttons(orders)[0]
         assertFalse(b.busy)
         assertEquals("Cerrar", b.label)
-        assertEquals(PhoneCharts.BAD, b.color)
+        assertEquals(PhoneCharts.WARN, b.color)
         assertTrue(b.circle.isClickable)
         assertNull(pending)
     }
@@ -350,7 +346,7 @@ class LockButtonTest {
         idle()
         assertFalse(buttons(orders)[0].busy)
         assertEquals("Abrir", buttons(orders)[0].label)
-        assertEquals(PhoneCharts.OK, buttons(orders)[0].color)
+        assertEquals(PhoneCharts.TEXT, buttons(orders)[0].color)
     }
 
     @Test
@@ -374,10 +370,10 @@ class LockButtonTest {
             LeapStatus.parse(org.json.JSONObject("""{"signal":{"1298":$locked}}""")), now(), 0, 60.0, "C10", 0, demo)
         CarOrders.observeLock(ctx, snap(1, true))
         idle()
-        assertEquals(6, labels(orders).size)
+        assertEquals(5, labels(orders).size)
         CarOrders.observeLock(ctx, snap(1, false))
         idle()
-        assertEquals(listOf("Abrir", "Maletero", "Clima", "Localizar", "Voz"), labels(orders))
+        assertEquals(listOf("Abrir", "Clima", "Carga", "Localizar"), labels(orders))
         CarOrders.observeLock(ctx, snap(0, false))
         idle()
         assertEquals("Cerrar", labels(orders)[0])
@@ -389,7 +385,7 @@ class LockButtonTest {
         // Otra cuenta u otro coche: se olvida.
         CarOrders.forgetLock(ctx)
         orders.refresh()
-        assertEquals(6, labels(orders).size)
+        assertEquals(5, labels(orders).size)
     }
 
     // ------------------------------------------------------------------ el widget
