@@ -279,6 +279,9 @@ public class SettingsActivity extends Activity implements LinkState.Listener {
                 L.i("tráfico DGT: " + (on ? "activado" : "desactivado"));
             });
         }
+        if (AstraTraffic.supported()) {
+            row(Str.get(R.string.hql_ch_setting), () -> AstraSetup.summary(this)).setOnClickListener(v -> AstraSetup.show(this, this::refreshAll));
+        }
         switchRow(Str.get(R.string.hql_radar_voice), () -> Str.get(R.string.hql_radar_voice_help), cfg::radarVoice, on -> {
             cfg.putBool(Config.RADAR_VOICE, on);
             L.i("avisos de radar por voz: " + (on ? "sí" : "no"));

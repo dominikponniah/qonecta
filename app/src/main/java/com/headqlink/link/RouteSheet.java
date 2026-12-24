@@ -6,7 +6,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -45,6 +44,7 @@ final class RouteSheet implements CarScreen {
     private TextView soc;
     private TextView left;
     private TextView notice;
+    private TextView[] traffic;
     private final List<TextView[]> stopViews = new ArrayList<>();
 
     private final Runnable tick = new Runnable() {
@@ -89,7 +89,7 @@ final class RouteSheet implements CarScreen {
             planner.demoCharge();
             RouteInfo r = RouteInfo.read(p, planner.lastChargePlan(), planner.batteryKnown());
             String key = "route|" + moving + "|" + r.destination + "|" + r.stopsTitle + "|" + r.stops.size() + "|" + !r.notice.isEmpty()
-                    + r.noticeWarn;
+                    + r.noticeWarn + r.trafficTitle.isEmpty() + r.trafficSerious;
             if (!key.equals(built)) {
                 built = key;
                 showRoute(r, moving);
@@ -130,6 +130,13 @@ final class RouteSheet implements CarScreen {
         notice.setMaxLines(2);
         notice.setVisibility(r.notice.isEmpty() ? View.GONE : View.VISIBLE);
         col.addView(notice);
+        traffic = null;
+        if (!r.trafficTitle.isEmpty()) {
+            LinearLayout t = row();
+            t.setPadding(0, 10, 0, 0);
+            traffic = item(t, R.drawable.hql_ph_warning, r.trafficSerious ? k.warn : k.dim);
+            col.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 98));
+        }
         stopViews.clear();
         if (!r.stopsTitle.isEmpty()) {
             TextView t = text(24, k.dim, false);
@@ -140,15 +147,8 @@ final class RouteSheet implements CarScreen {
         for (int i = 0; i < r.stops.size(); i++) {
             if (i > 0) col.addView(line());
             LinearLayout s = row();
-            ImageView ic = CarColumn.icon(c, R.drawable.hql_ph_charging_station, k.accent);
-            s.addView(ic, new LinearLayout.LayoutParams(44, 44));
-            TextView n = text(28, k.text, true);
-            TextView sub = text(24, k.dim, false);
-            TextView km = text(28, k.text, true);
-            s.addView(twoLines(n, sub), weight());
-            s.addView(km);
+            stopViews.add(item(s, R.drawable.hql_ph_charging_station, k.accent));
             col.addView(s, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 88));
-            stopViews.add(new TextView[]{n, sub, km});
         }
         col.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
         LinearLayout a = row();
@@ -166,7 +166,23 @@ final class RouteSheet implements CarScreen {
         swap(col);
     }
 
+    /** Symbol, Name mit Zusatz und Kilometer in einer Zeile. */
+    private TextView[] item(LinearLayout to, int icon, int color) {
+        to.addView(CarColumn.icon(c, icon, color), new LinearLayout.LayoutParams(44, 44));
+        TextView n = text(28, k.text, true);
+        TextView sub = text(24, k.dim, false);
+        TextView km = text(28, k.text, true);
+        to.addView(twoLines(n, sub), weight());
+        to.addView(km);
+        return new TextView[]{n, sub, km};
+    }
+
     private void fill(RouteInfo r) {
+        if (traffic != null) {
+            set(traffic[0], r.trafficTitle);
+            set(traffic[1], r.trafficDetail);
+            set(traffic[2], r.trafficKm);
+        }
         set(eta, r.eta);
         set(etaNote, r.etaNote);
         set(soc, r.soc);

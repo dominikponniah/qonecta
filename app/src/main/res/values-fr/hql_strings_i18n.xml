@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Autonomie juste : arrivée avec environ %1$.0f %% seulement.</string>
     <string name="hql_rt_search_failed">La recherche a échoué. Vérifiez la connexion du téléphone et réessayez.</string>
     <string name="hql_rt_home_say">à la maison|rentrer à la maison|chez moi</string>
+    <string name="hql_ch_setting">Infos trafic suisses</string>
+    <string name="hql_ch_setting_sum">Bouchons, accidents et chantiers de l\'Office fédéral des routes. Nécessite votre propre clé gratuite</string>
+    <string name="hql_ch_setup_text">Connectez-vous au portail opentransportdata.swiss, abonnez-vous aux informations sur le trafic routier et collez la clé ici. L\'accès dure six mois ; une prolongation doit être justifiée auprès de l\'Office fédéral des routes. La clé est chiffrée sur ce téléphone. Votre position et votre destination ne sont pas transmises.</string>
+    <string name="hql_ch_key">Clé API</string>
+    <string name="hql_ch_get_key">Ouvrir le portail</string>
+    <string name="hql_ch_key_invalid">Cette clé est incomplète. Copiez-la depuis le portail sans espaces.</string>
+    <string name="hql_ch_key_failed">La clé n\'a pas pu être enregistrée. Réessayez.</string>
+    <string name="hql_ch_ok">Actif, dernière mise à jour %1$s</string>
+    <string name="hql_ch_waiting">Clé enregistrée. Les infos se chargent dès qu\'un itinéraire en Suisse est actif</string>
+    <string name="hql_ch_bad_key">Clé refusée ou expirée. Vérifiez-la sur le portail</string>
+    <string name="hql_ch_limit">Limite de requêtes atteinte, nouvel essai dans 30 minutes</string>
+    <string name="hql_ch_offline">Service indisponible pour le moment, nouvel essai en cours</string>
+    <string name="hql_ch_none">Aucune info trafic sur le reste de l\'itinéraire.</string>
+    <string name="hql_ch_source">Source des données : Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

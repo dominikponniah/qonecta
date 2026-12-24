@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Autonomia al limite: arrivi con solo circa %1$.0f %%.</string>
     <string name="hql_rt_search_failed">Ricerca non riuscita. Controlla la connessione del telefono e riprova.</string>
     <string name="hql_rt_home_say">a casa|vai a casa|portami a casa</string>
+    <string name="hql_ch_setting">Notizie sul traffico svizzere</string>
+    <string name="hql_ch_setting_sum">Code, incidenti e cantieri dall\'Ufficio federale delle strade. Serve una chiave personale gratuita</string>
+    <string name="hql_ch_setup_text">Accedi al portale opentransportdata.swiss, abbonati alle informazioni sul traffico stradale e incolla qui la chiave. L\'accesso dura sei mesi; la proroga va motivata all\'Ufficio federale delle strade. La chiave è salvata cifrata su questo telefono. Posizione e destinazione non vengono trasmesse.</string>
+    <string name="hql_ch_key">Chiave API</string>
+    <string name="hql_ch_get_key">Apri il portale</string>
+    <string name="hql_ch_key_invalid">La chiave non è completa. Copiala dal portale senza spazi.</string>
+    <string name="hql_ch_key_failed">Impossibile salvare la chiave. Riprova.</string>
+    <string name="hql_ch_ok">Attivo, ultimo aggiornamento %1$s</string>
+    <string name="hql_ch_waiting">Chiave salvata. Le notizie si caricano con un percorso in Svizzera</string>
+    <string name="hql_ch_bad_key">Chiave rifiutata o scaduta. Controllala nel portale</string>
+    <string name="hql_ch_limit">Limite di richieste raggiunto, nuovo tentativo tra 30 minuti</string>
+    <string name="hql_ch_offline">Servizio al momento non raggiungibile, nuovo tentativo in corso</string>
+    <string name="hql_ch_none">Nessuna notizia sul traffico sul resto del percorso.</string>
+    <string name="hql_ch_source">Fonte dei dati: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

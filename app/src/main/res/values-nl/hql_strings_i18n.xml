@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Krap bereik: je komt aan met maar ongeveer %1$.0f %%.</string>
     <string name="hql_rt_search_failed">Zoeken mislukt. Controleer de verbinding van de telefoon en probeer het opnieuw.</string>
     <string name="hql_rt_home_say">naar huis|ga naar huis</string>
+    <string name="hql_ch_setting">Zwitserse verkeersmeldingen</string>
+    <string name="hql_ch_setting_sum">Files, ongevallen en wegwerkzaamheden van het Zwitserse wegenbureau. Vereist een eigen gratis sleutel</string>
+    <string name="hql_ch_setup_text">Meld je aan bij het portaal van opentransportdata.swiss, abonneer je op de verkeersinformatie (wegverkeer) en plak de sleutel hier. De toegang geldt zes maanden; een verlenging moet je motiveren bij het Zwitserse wegenbureau. De sleutel wordt versleuteld op deze telefoon bewaard. Je locatie en bestemming worden niet verzonden.</string>
+    <string name="hql_ch_key">API-sleutel</string>
+    <string name="hql_ch_get_key">Portaal openen</string>
+    <string name="hql_ch_key_invalid">Dit is geen volledige sleutel. Kopieer hem zonder spaties uit het portaal.</string>
+    <string name="hql_ch_key_failed">De sleutel kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="hql_ch_ok">Actief, laatst bijgewerkt %1$s</string>
+    <string name="hql_ch_waiting">Sleutel opgeslagen. Meldingen worden geladen zodra er een route in Zwitserland actief is</string>
+    <string name="hql_ch_bad_key">Sleutel geweigerd of verlopen. Controleer hem in het portaal</string>
+    <string name="hql_ch_limit">Aanvraaglimiet bereikt, nieuwe poging over 30 minuten</string>
+    <string name="hql_ch_offline">Dienst nu niet bereikbaar, wordt opnieuw geprobeerd</string>
+    <string name="hql_ch_none">Geen verkeersmeldingen op de rest van de route.</string>
+    <string name="hql_ch_source">Gegevensbron: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

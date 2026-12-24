@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Autonomia justa: chegas só com cerca de %1$.0f %%.</string>
     <string name="hql_rt_search_failed">A pesquisa falhou. Verifica a ligação do telemóvel e tenta de novo.</string>
     <string name="hql_rt_home_say">para casa|ir para casa</string>
+    <string name="hql_ch_setting">Avisos de trânsito da Suíça</string>
+    <string name="hql_ch_setting_sum">Congestionamentos, acidentes e obras do Departamento Federal de Estradas da Suíça. Precisa da sua própria chave gratuita</string>
+    <string name="hql_ch_setup_text">Entre no portal opentransportdata.swiss, subscreva as informações de trânsito (estradas) e cole a chave aqui. O acesso dura seis meses; o prolongamento tem de ser justificado junto do Departamento Federal de Estradas. A chave fica cifrada neste telemóvel. A sua localização e o seu destino não são enviados.</string>
+    <string name="hql_ch_key">Chave de API</string>
+    <string name="hql_ch_get_key">Abrir o portal</string>
+    <string name="hql_ch_key_invalid">Esta não é uma chave completa. Copie-a do portal sem espaços.</string>
+    <string name="hql_ch_key_failed">Não foi possível guardar a chave. Tente novamente.</string>
+    <string name="hql_ch_ok">Ativo, última atualização %1$s</string>
+    <string name="hql_ch_waiting">Chave guardada. Os avisos são carregados com uma rota na Suíça</string>
+    <string name="hql_ch_bad_key">Chave recusada ou expirada. Verifique no portal</string>
+    <string name="hql_ch_limit">Limite de consultas atingido, nova tentativa em 30 minutos</string>
+    <string name="hql_ch_offline">Serviço indisponível de momento, a tentar novamente</string>
+    <string name="hql_ch_none">Sem avisos de trânsito no resto da rota.</string>
+    <string name="hql_ch_source">Fonte dos dados: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

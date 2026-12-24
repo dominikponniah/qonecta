@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Tight range: you arrive with only about %1$.0f %%.</string>
     <string name="hql_rt_search_failed">Search failed. Check the phone\'s connection and try again.</string>
     <string name="hql_rt_home_say">go home|take me home|drive home</string>
+    <string name="hql_ch_setting">Swiss traffic reports</string>
+    <string name="hql_ch_setting_sum">Congestion, accidents and roadworks from the Swiss Federal Roads Office. Needs your own free key</string>
+    <string name="hql_ch_setup_text">Sign in to the opentransportdata.swiss portal, subscribe to the traffic information (road traffic) and paste the key here. Access lasts six months; you must justify an extension to the Federal Roads Office. The key is stored encrypted on this phone. Your location and destination are not sent.</string>
+    <string name="hql_ch_key">API key</string>
+    <string name="hql_ch_get_key">Open portal</string>
+    <string name="hql_ch_key_invalid">This is not a complete key. Copy it from the portal without spaces.</string>
+    <string name="hql_ch_key_failed">The key could not be saved. Try again.</string>
+    <string name="hql_ch_ok">Active, last update %1$s</string>
+    <string name="hql_ch_waiting">Key saved. Reports load once a route in Switzerland is active</string>
+    <string name="hql_ch_bad_key">Key rejected or expired. Check it in the portal</string>
+    <string name="hql_ch_limit">Request limit reached, retrying in 30 minutes</string>
+    <string name="hql_ch_offline">Service currently unavailable, retrying</string>
+    <string name="hql_ch_none">No traffic reports on the rest of the route.</string>
+    <string name="hql_ch_source">Data source: Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

@@ -1819,7 +1819,7 @@ final class RouteTab implements CarScreen {
         panel.setPadding(CarKit.PAD, 18, CarKit.PAD, CarKit.PAD);
         LinearLayout bar = CarKit.row(ctx);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = CarStyle.text(ctx, Str.get(R.string.hql_tr_list_title), 34, CarKit.TEXT);
+        TextView title = CarStyle.text(ctx, DgtTraffic.listTitle(), 34, CarKit.TEXT);
         title.setTypeface(CarKit.MEDIUM);
         title.setSingleLine(true);
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1834,9 +1834,9 @@ final class RouteTab implements CarScreen {
         panel.addView(sv, svp);
         done.setOnClickListener(v -> root.removeView(panel));
         java.util.List<DgtTraffic.Ahead> list = DgtTraffic.ahead();
-        if (list.isEmpty()) body.addView(hint(Str.get(R.string.hql_tr_none)));
+        if (list.isEmpty()) body.addView(hint(DgtTraffic.noneText()));
         for (DgtTraffic.Ahead a : list) body.addView(trafficRow(a), itemParams());
-        body.addView(hint(Str.get(R.string.hql_tr_source)));
+        body.addView(hint(DgtTraffic.sourceText()));
         L.i("tráfico DGT: lista abierta (" + list.size() + ")");
         root.addView(panel, CarStyle.match());
     }

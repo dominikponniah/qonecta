@@ -37,6 +37,11 @@ final class RouteInfo {
     String notice = "";
     boolean noticeWarn;
     String stopsTitle = "";
+    /** Die nächste wichtige Verkehrsmeldung auf der Route; leer ohne. */
+    String trafficTitle = "";
+    String trafficDetail = "";
+    String trafficKm = "";
+    boolean trafficSerious;
     final List<Stop> stops = new ArrayList<>();
 
     static RouteInfo read(RoutePlanner.Plan p, ChargePlanner.Result cp, boolean batteryKnown) {
@@ -46,8 +51,37 @@ final class RouteInfo {
                 DemoMode.wallClockMs());
         // Mit Range-Extender gibt es keinen Ladeplan, obwohl der Akkustand bekannt ist.
         if (cp == null && batteryKnown) r.notice = "";
+        r.traffic(DgtTraffic.ahead());
+        r.fit();
         return r;
     }
+
+    /** Zeigt die nächste wichtige Meldung, sonst die nächste überhaupt; «(+2)» zählt die übrigen. */
+    void traffic(List<DgtTraffic.Ahead> ahead) {
+        if (ahead.isEmpty()) return;
+        DgtTraffic.Ahead a = ahead.get(0);
+        for (DgtTraffic.Ahead x : ahead) {
+            if (!x.inc.serious()) continue;
+            a = x;
+            break;
+        }
+        trafficSerious = a.inc.serious();
+        trafficTitle = DgtTraffic.title(a.inc) + (ahead.size() > 1 ? " (+" + (ahead.size() - 1) + ")" : "");
+        trafficDetail = DgtTraffic.where(a.inc);
+        trafficKm = DgtTraffic.kmText(a.km) + " km";
+    }
+
+    /** Warnung und Verkehr brauchen je eine Zeile: dafür weichen die hintersten Ladestopps, der nächste bleibt immer. */
+    void fit() {
+        int max = Math.max(1, MAX_STOPS - (notice.isEmpty() ? 0 : 1) - (trafficTitle.isEmpty() ? 0 : 1));
+        while (stops.size() > max) {
+            stops.remove(stops.size() - 1);
+            stopsMore++;
+        }
+        if (!stops.isEmpty()) stopsTitle = Str.get(R.string.hql_rt_stops) + (stopsMore > 0 ? " (+" + stopsMore + ")" : "");
+    }
+
+    private int stopsMore;
 
     /** Fahrzeit ab dem Punkt at (segS[i] führt vom Punkt i-1 zum Punkt i), oder -1. */
     static double secondsLeft(double[] segS, int at) {
@@ -96,7 +130,10 @@ final class RouteInfo {
                     DriveTab.duration(Math.round(s.minutes * 60))), Math.round(cp.kmTo(s)) + " km"));
         }
         if (ahead == 0) r.stopsTitle = stuck ? "" : Str.get(R.string.hql_rt_no_stops);
-        else r.stopsTitle = Str.get(R.string.hql_rt_stops) + (ahead > MAX_STOPS ? " (+" + (ahead - MAX_STOPS) + ")" : "");
+        else {
+            r.stopsMore = Math.max(0, ahead - MAX_STOPS);
+            r.stopsTitle = Str.get(R.string.hql_rt_stops) + (r.stopsMore > 0 ? " (+" + r.stopsMore + ")" : "");
+        }
         return r;
     }
 

@@ -421,6 +421,25 @@ final class DgtTraffic {
     private static volatile List<Ahead> ahead = new ArrayList<>();
     private static final Set<String> announced = new HashSet<>();
 
+    /** De qué países son los avisos de la ruta en curso. */
+    private static volatile boolean spain;
+    private static volatile boolean swiss;
+
+    /** Titel der Liste: mit den Schweizer Meldungen ohne «(DGT)». */
+    static String listTitle() {
+        return Str.get(swiss ? R.string.hql_tr_title : R.string.hql_tr_list_title);
+    }
+
+    static String noneText() {
+        return Str.get(swiss ? R.string.hql_ch_none : R.string.hql_tr_none);
+    }
+
+    /** Die Quellen; das ASTRA verlangt die Angabe. */
+    static String sourceText() {
+        String ch = Str.get(R.string.hql_ch_source);
+        return !swiss ? Str.get(R.string.hql_tr_source) : spain ? ch + "\n" + Str.get(R.string.hql_tr_source) : ch;
+    }
+
     /** Las que quedan por delante en la ruta actual (de la más cercana a la más lejana). */
     static List<Ahead> ahead() {
         return ahead;
@@ -431,22 +450,35 @@ final class DgtTraffic {
      * ella y, de las que quedan por delante, las importantes a ALERT_KM avisan (una vez cada una). Sin ruta, nada.
      */
     static void update(Context ctx, RoutePlanner.Plan plan, double hereKm, Alert alert) {
-        if (!new Config(ctx).dgtTraffic() || plan == null || plan.n < 2 || !DgtChargers.nearSpain(plan.lat, plan.lon)) {
+        boolean has = plan != null && plan.n >= 2;
+        boolean spain = has && new Config(ctx).dgtTraffic() && DgtChargers.nearSpain(plan.lat, plan.lon);
+        // Dieselbe Liste für die Schweizer Meldungen des ASTRA, sobald der Nutzer seinen Schlüssel hinterlegt hat.
+        boolean swiss = has && AstraTraffic.hasKey(ctx) && AstraTraffic.nearSwitzerland(plan.lat, plan.lon, plan.n);
+        DgtTraffic.spain = spain;
+        DgtTraffic.swiss = swiss;
+        if (!spain && !swiss) {
             ahead = new ArrayList<>();
             onRoute = new ArrayList<>();
+            routeFor = null;
             return;
         }
         long now = System.currentTimeMillis();
-        if (!downloading && now - loadedAtMs > REFRESH_MS && now - lastTryMs > RETRY_MS) fetch(ctx);
-        List<Incident> all = incidents;
-        if (all == null) return;
-        if (plan != routeFor || version != routeVersion) {
+        if (spain && !downloading && now - loadedAtMs > REFRESH_MS && now - lastTryMs > RETRY_MS) fetch(ctx);
+        if (swiss) AstraTraffic.refresh(ctx);
+        List<Incident> all = spain ? incidents : null;
+        int v = version + AstraTraffic.version();
+        if (plan != routeFor || v != routeVersion) {
             routeFor = plan;
-            routeVersion = version;
-            onRoute = onRoute(all, plan.lat, plan.lon, plan.km, plan.n);
+            routeVersion = v;
+            List<OnRoute> on = onRoute(all, plan.lat, plan.lon, plan.km, plan.n);
+            if (swiss) {
+                on.addAll(AstraTraffic.onRoute(plan));
+                Collections.sort(on, (a, b) -> Double.compare(a.kmAlong, b.kmAlong));
+            }
+            onRoute = on;
             int serious = 0;
             for (OnRoute r : onRoute) if (r.inc.serious()) serious++;
-            L.i("tráfico DGT: " + onRoute.size() + " incidencias en la ruta (" + serious + " importantes)"); // sin sitios
+            L.i("tráfico: " + onRoute.size() + " incidencias en la ruta (" + serious + " importantes)"); // sin sitios
         }
         List<Ahead> a = ahead(onRoute, hereKm);
         ahead = a;
@@ -456,7 +488,7 @@ final class DgtTraffic {
             String km = kmText(x.km);
             String title = Str.get(R.string.hql_tr_title);
             String text = title(x.inc) + " " + Str.get(R.string.hql_tr_at, km) + (where(x.inc).isEmpty() ? "" : " · " + where(x.inc));
-            L.i("tráfico DGT: aviso de " + x.inc.kind.name().toLowerCase(Locale.ROOT) + " a " + km + " km");
+            L.i("tráfico: aviso de " + x.inc.kind.name().toLowerCase(Locale.ROOT) + " a " + km + " km");
             if (alert != null) alert.onTraffic(title, text, Str.get(R.string.hql_tr_voice, label(x.inc.kind), km));
         }
     }

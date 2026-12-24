@@ -47,4 +47,18 @@
     <string name="hql_rt_low">续航紧张：到达时仅剩约 %1$.0f %%。</string>
     <string name="hql_rt_search_failed">搜索失败。请检查手机网络后重试。</string>
     <string name="hql_rt_home_say">回家|带我回家</string>
+    <string name="hql_ch_setting">瑞士路况信息</string>
+    <string name="hql_ch_setting_sum">瑞士联邦公路局发布的拥堵、事故和施工信息。需要您自己的免费密钥</string>
+    <string name="hql_ch_setup_text">登录 opentransportdata.swiss 门户，订阅道路交通信息，然后将密钥粘贴到此处。访问权限有效期为六个月，延期须向瑞士联邦公路局说明理由。密钥加密保存在此手机上。不会发送您的位置和目的地。</string>
+    <string name="hql_ch_key">API 密钥</string>
+    <string name="hql_ch_get_key">打开门户</string>
+    <string name="hql_ch_key_invalid">密钥不完整。请从门户复制，不要包含空格。</string>
+    <string name="hql_ch_key_failed">无法保存密钥，请重试。</string>
+    <string name="hql_ch_ok">已启用，上次更新 %1$s</string>
+    <string name="hql_ch_waiting">密钥已保存。在瑞士境内有路线时加载信息</string>
+    <string name="hql_ch_bad_key">密钥被拒绝或已过期，请在门户中检查</string>
+    <string name="hql_ch_limit">已达请求上限，30 分钟后重试</string>
+    <string name="hql_ch_offline">服务暂时不可用，正在重试</string>
+    <string name="hql_ch_none">剩余路线上没有路况信息。</string>
+    <string name="hql_ch_source">数据来源：Federal Roads Office (FEDRO) Traffic Data Platform (TDP)</string>
 </resources>

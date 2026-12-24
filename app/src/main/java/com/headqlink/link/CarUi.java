@@ -2741,6 +2741,14 @@ final class CarUi {
     };
 
     /** Jede Sekunde: fährt das Auto? Beim Losfahren schliesst, was nur im Stand offen sein darf. */
+    /** Beim Losfahren verschwindet jede Tastatur, egal welcher Bildschirm sie geöffnet hat. */
+    private static void hideKeyboards(View v) {
+        if (v instanceof CarKeyboard) v.setVisibility(View.GONE);
+        else if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) hideKeyboards(((ViewGroup) v).getChildAt(i));
+        }
+    }
+
     private final Runnable driveTick = new Runnable() {
         @Override
         public void run() {
@@ -2751,6 +2759,7 @@ final class CarUi {
             boolean now = drive.update(s != null && s.gpsLive(), s == null ? Double.NaN : s.speedKmh, SystemClock.elapsedRealtime());
             if (now != was) {
                 L.i("CarUi: " + (now ? "fährt" : "steht"));
+                if (now) hideKeyboards(root);
                 if (now && DriveState.parkedOnly(screenName) && !aaShown) open("aa");
                 else if ("apps".equals(sheetName)) openSheet("apps");
             }

@@ -115,6 +115,19 @@ class CarPanelRenderTest {
                 if ('@' in name) DemoMode.applyState(name.substringAfter('@'))
                 ui.showForPreview(name.substringBefore('@').substringBefore("-panel"))
                 idle(1800)
+                // «route@verkehr»: zwei erfundene Meldungen vor dem Auto.
+                if (name.endsWith("@verkehr")) {
+                    val p = RoutePlanner.start(act).plan()!!
+                    fun inc(ahead: Double, k: DgtTraffic.Kind, w: String) = DgtTraffic.Incident().apply {
+                        val i = (p.progress until p.n).first { p.km[it] >= p.km[p.progress] + ahead }
+                        id = w; kind = k; road = w; lat1 = p.lat[i]; lon1 = p.lon[i]; lat2 = lat1; lon2 = lon1
+                    }
+                    val on = listOf(inc(4.0, DgtTraffic.Kind.ROADWORKS, "A1 · Beispielwil"),
+                        inc(12.0, DgtTraffic.Kind.CONGESTION, "A1 · Musterdorf – Beispielstadt-Nord"))
+                    DgtTraffic::class.java.getDeclaredField("ahead").apply { isAccessible = true }
+                        .set(null, listOf(DgtTraffic.Ahead(on[0], 4.0), DgtTraffic.Ahead(on[1], 12.0)))
+                    idle(1200)
+                }
                 save(root, File(dir, "bild_${name.replace('@', '_')}$suffix.png"))
             }
             for (shot in PreviewShots.ALL) {

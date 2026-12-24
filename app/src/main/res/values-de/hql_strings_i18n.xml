@@ -47,4 +47,18 @@
     <string name="hql_rt_low">Knappe Reichweite: Du kommst mit nur etwa %1$.0f %% an.</string>
     <string name="hql_rt_search_failed">Suche fehlgeschlagen. Prüfe die Verbindung des Handys und versuch es noch mal.</string>
     <string name="hql_rt_home_say">nach hause|heim|nach hause fahren</string>
+    <string name="hql_ch_setting">Verkehrsmeldungen Schweiz</string>
+    <string name="hql_ch_setting_sum">Stau, Unfälle und Baustellen vom Bundesamt für Strassen. Braucht einen eigenen, kostenlosen Schlüssel</string>
+    <string name="hql_ch_setup_text">Melde dich beim Portal von opentransportdata.swiss an, abonniere dort die Verkehrsmeldungen (Strassenverkehr) und füge den Schlüssel hier ein. Der Zugang gilt sechs Monate; eine Verlängerung musst du beim Bundesamt für Strassen begründen. Der Schlüssel wird verschlüsselt auf diesem Handy gespeichert. Dein Standort und dein Ziel werden nicht übertragen.</string>
+    <string name="hql_ch_key">Schlüssel (API Key)</string>
+    <string name="hql_ch_get_key">Portal öffnen</string>
+    <string name="hql_ch_key_invalid">Das ist kein vollständiger Schlüssel. Kopiere ihn ohne Leerzeichen aus dem Portal.</string>
+    <string name="hql_ch_key_failed">Der Schlüssel konnte nicht gespeichert werden. Versuche es noch einmal.</string>
+    <string name="hql_ch_ok">Aktiv, letzter Stand %1$s</string>
+    <string name="hql_ch_waiting">Schlüssel gespeichert. Die Meldungen kommen, sobald eine Route in der Schweiz läuft</string>
+    <string name="hql_ch_bad_key">Schlüssel abgelehnt oder abgelaufen. Prüfe ihn im Portal</string>
+    <string name="hql_ch_limit">Abfragelimit erreicht, neuer Versuch in 30 Minuten</string>
+    <string name="hql_ch_offline">Dienst zurzeit nicht erreichbar, wird erneut versucht</string>
+    <string name="hql_ch_none">Keine Verkehrsmeldungen auf der restlichen Route.</string>
+    <string name="hql_ch_source">Datenquelle: Verkehrsdaten-Plattform (VDP) ASTRA</string>
 </resources>
