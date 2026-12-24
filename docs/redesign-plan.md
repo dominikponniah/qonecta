@@ -19,9 +19,11 @@ Pfade ohne Angabe liegen in `app/src/main/java/com/headqlink/link/`.
 
 ### Gestaltung
 
+**Offen:** Zur Wahl stehen vier Richtungen im Entwurf: A Reduziert (Tesla-Prinzipien), B Revolut-Stil, C Perplexity-Stil, D Apple-Stil. Der folgende Stand beschreibt A und wird nach der Wahl angepasst. Layout, Funktionen und Regeln sind bei allen gleich.
+
 Vorlage ist die Tesla-Beschreibung aus [awesome-design-md](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/tesla). Sie beschreibt die Website, nicht das Fahrzeug. Übernommen sind die Prinzipien; Grössen und Abstände sind für das Auto neu festgelegt. Keine Logos, Schriften, Symbole oder Bilder von Tesla.
 
-- Das eigene C10 ist das einzige Bild in der Spalte. Quelle ist das vorhandene Modell `assets/c10.glb` (CC BY 4.0, Nachweis in `NOTICE`), als fertig gerendertes Bild in Wagenfarbe. Keine erfundene Umgebungserkennung.
+- Das eigene C10 ist das einzige Bild in der Spalte. Quelle ist das vorhandene Modell `assets/c10.glb` (CC BY 4.0, Nachweis in `NOTICE`), als fertig gerendertes Bild in Wagenfarbe mit Studiolicht. Das vom Nutzer genannte [Sketchfab-Modell](https://sketchfab.com/3d-models/leapmotors-c10-6206d1ddcc1b4c1288ba75d521b29b83) ist dessen Original mit Texturen und Innenraum; der Download verlangt ein Sketchfab-Konto. Keine erfundene Umgebungserkennung.
 - Keine Kacheln, Schatten, Verläufe, Pillen und farbigen Symbolkästen. Gliederung durch Abstand und Haarlinien.
 - Zwei Schriftstärken (400, 500). Schrift Hanken Grotesk (SIL OFL) statt Roboto, als Datei in der App.
 - Eine Akzentfarbe: `#2B63D9` am Tag; nachts `#3A6BE0` für Flächen und `#8FB3FF` für Symbole. Grün und Rot nur für Annehmen und Ablehnen, Bernstein nur für Warnungen.
