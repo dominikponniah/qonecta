@@ -81,14 +81,6 @@ final class PhoneCharts {
         return d * v.getResources().getDisplayMetrics().density;
     }
 
-    /** Color de un consumo frente a la media: verde si gasta menos, ámbar cerca, rojo si bastante más. */
-    static int consumptionColor(double v, double avg) {
-        if (Double.isNaN(v) || Double.isNaN(avg) || avg <= 0) return FAINT;
-        if (v <= avg * 0.95) return OK;
-        if (v <= avg * 1.15) return WARN;
-        return BAD;
-    }
-
     /** Anillo de batería con el % en grande y una línea debajo. */
     static final class Ring extends View {
         private double pct = Double.NaN;
@@ -198,7 +190,7 @@ final class PhoneCharts {
                 boolean started = false;
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(this, 2));
-                p.setColor(WARN);
+                p.setColor(TEXT);
                 for (int i = 0; i < line.length && i < n; i++) {
                     if (Double.isNaN(line[i])) continue;
                     float x = i * slot + slot / 2;
@@ -256,7 +248,7 @@ final class PhoneCharts {
                 float x = i * slot + (slot - bw) / 2;
                 float bh = (float) ((bottom - top) * v[i] / max);
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(consumptionColor(v[i], avg));
+                p.setColor(ACCENT);
                 cv.drawRoundRect(x, bottom - bh, x + bw, bottom, dp(this, 3), dp(this, 3), p);
             }
             if (!Double.isNaN(avg)) {
@@ -557,74 +549,6 @@ final class PhoneCharts {
             cv.drawCircle(sx, sy, dp(this, 3.5f), p);
             p.setColor(ACCENT);
             cv.drawCircle(ex, ey, dp(this, 4.5f), p);
-        }
-    }
-
-    /** Barras horizontales con etiqueta a la izquierda y valor a la derecha (consumo por tipo de viaje). */
-    static final class HBars extends View {
-        private String[] labels = new String[0];
-        private double[] values = new double[0];
-        private String[] notes = new String[0];
-        private double avg = Double.NaN;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        HBars(Context c) {
-            super(c);
-        }
-
-        void set(String[] labels, double[] values, String[] notes, double avg) {
-            this.labels = labels;
-            this.values = values;
-            this.notes = notes;
-            this.avg = avg;
-            requestLayout();
-            invalidate();
-        }
-
-        @Override
-        protected void onMeasure(int wSpec, int hSpec) {
-            int w = MeasureSpec.getSize(wSpec);
-            setMeasuredDimension(w, (int) (labels.length * dp(this, 40)));
-        }
-
-        @Override
-        protected void onDraw(Canvas cv) {
-            float w = getWidth();
-            float row = dp(this, 40);
-            float labelW = dp(this, 92);
-            float valueW = dp(this, 96);
-            double max = 1;
-            for (double v : values) if (!Double.isNaN(v) && v > max) max = v;
-            for (int i = 0; i < labels.length; i++) {
-                float cy = i * row + row / 2;
-                p.setStyle(Paint.Style.FILL);
-                p.setTypeface(REGULAR);
-                p.setTextSize(dp(this, 13));
-                p.setColor(DIM);
-                p.setTextAlign(Paint.Align.LEFT);
-                cv.drawText(labels[i], 0, cy + dp(this, 5), p);
-                float x0 = labelW;
-                float x1 = w - valueW;
-                p.setColor(TRACK);
-                cv.drawRoundRect(x0, cy - dp(this, 6), x1, cy + dp(this, 6), dp(this, 6), dp(this, 6), p);
-                if (!Double.isNaN(values[i])) {
-                    p.setColor(consumptionColor(values[i], avg));
-                    cv.drawRoundRect(x0, cy - dp(this, 6), (float) (x0 + (x1 - x0) * values[i] / max), cy + dp(this, 6), dp(this, 6),
-                            dp(this, 6), p);
-                }
-                // La nota («62 viajes») a la derecha y el valor justo antes, sin pisarse.
-                String note = notes.length > i && notes[i] != null ? notes[i] : "";
-                p.setTypeface(REGULAR);
-                p.setTextSize(dp(this, 10));
-                p.setColor(FAINT);
-                p.setTextAlign(Paint.Align.RIGHT);
-                cv.drawText(note, w, cy + dp(this, 5), p);
-                float noteW = note.isEmpty() ? 0 : p.measureText(note) + dp(this, 6);
-                p.setTextSize(dp(this, 13));
-                p.setColor(TEXT);
-                p.setTypeface(MEDIUM);
-                cv.drawText(Double.isNaN(values[i]) ? "—" : String.format(Locale.getDefault(), "%.1f", values[i]), w - noteW, cy + dp(this, 5), p);
-            }
         }
     }
 }

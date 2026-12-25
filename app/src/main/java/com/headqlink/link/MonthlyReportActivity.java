@@ -56,9 +56,10 @@ public class MonthlyReportActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Str.init(this);
+        PhoneCharts.use(this);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setBackgroundColor(MonthlyReportView.background());
+        col.setBackgroundColor(PhoneCharts.PAGE);
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         int p = dp(12);
@@ -68,7 +69,7 @@ public class MonthlyReportActivity extends Activity {
         bar.addView(back);
         TextView t = new TextView(this);
         t.setTextAppearance(R.style.HQL_Type_TitleLarge);
-        t.setTextColor(0xFFEAF2F7);
+        t.setTextColor(PhoneCharts.TEXT);
         t.setText(Str.get(R.string.hql_report_title));
         t.setPadding(dp(8), 0, 0, 0);
         bar.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -82,7 +83,7 @@ public class MonthlyReportActivity extends Activity {
         next.setOnClickListener(v -> go(index + 1));
         title = new TextView(this);
         title.setTextAppearance(R.style.HQL_Type_TitleMedium);
-        title.setTextColor(0xFFEAF2F7);
+        title.setTextColor(PhoneCharts.TEXT);
         title.setGravity(Gravity.CENTER);
         nav.addView(prev);
         nav.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -95,10 +96,6 @@ public class MonthlyReportActivity extends Activity {
         sv.addView(body);
         col.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(col);
-        // Der Bericht bleibt dunkel (er wird so auch als Bild geteilt): helle Symbole in den Systemleisten.
-        androidx.core.view.WindowInsetsControllerCompat bars = androidx.core.view.WindowCompat.getInsetsController(getWindow(), col);
-        bars.setAppearanceLightStatusBars(false);
-        bars.setAppearanceLightNavigationBars(false);
         String wanted = getIntent().getStringExtra(EXTRA_MONTH);
         new Thread(() -> {
             Map<String, MonthlyReport.Summary> m = MonthlyReport.refresh(this);
@@ -174,12 +171,12 @@ public class MonthlyReportActivity extends Activity {
     private ImageButton icon(int res, String desc) {
         ImageButton b = new ImageButton(this);
         b.setImageResource(res);
-        b.setColorFilter(0xFFEAF2F7);
+        b.setColorFilter(PhoneCharts.TEXT);
         b.setContentDescription(desc);
         android.util.TypedValue tv = new android.util.TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
         b.setBackgroundResource(tv.resourceId);
-        int s = dp(44);
+        int s = dp(48);
         b.setLayoutParams(new LinearLayout.LayoutParams(s, s));
         return b;
     }

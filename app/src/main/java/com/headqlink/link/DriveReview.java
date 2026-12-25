@@ -19,6 +19,8 @@ final class DriveReview {
     /** Annahme beim Tipp zum Klima: so viele Grad näher an der Aussentemperatur. */
     static final double CLIMATE_DEG = 2;
     static final int MAX_TIPS = 3;
+    /** So viele gespeicherte Fahrten bilden den Schnitt. */
+    static final int COMPARE_TRIPS = 20;
     /** Weniger ist kein Tipp, sondern Rauschen. */
     static final double MIN_SAVING_KWH = 0.05;
     static final double MIN_SAVING_PART = 0.01;

@@ -137,6 +137,7 @@ class PhoneScreensRenderTest {
             val m = PhoneInsights::class.java.getDeclaredMethod("build", PhoneInsights.Data::class.java)
             m.isAccessible = true
             m.invoke(pi, d)
+            pi.view().setBackgroundColor(PhoneCharts.PAGE)
             act.setContentView(pi.view())
             idle(300)
             save(pi.view(), File(dir, "movil_viajes_cargando.png"))

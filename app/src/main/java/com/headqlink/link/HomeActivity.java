@@ -644,6 +644,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
         pages.addView(connectionPage);
         insights = new PhoneInsights(this);
+        insights.onMoved = this::syncBack;
         pages.addView(insights.view());
         phoneHome = new PhoneHome(this);
         phoneHome.onBack = this::goBack;
@@ -653,6 +654,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         phoneCar.onMoved = this::syncBack;
         pages.addView(phoneCar.view());
         phoneRoute = new PhoneRoute(this);
+        phoneRoute.onMoved = this::syncBack;
         pages.addView(phoneRoute.view());
         phoneMore = new PhoneMore(this, this);
         pages.addView(phoneMore.view());
@@ -686,6 +688,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
             if (navSync) return true;
             if (item.getItemId() == PAGE_MORE) phoneMore.back();
             if (item.getItemId() == PAGE_CAR) phoneCar.back();
+            if (item.getItemId() == PAGE_TRIPS) insights.back();
             selectTab(item.getItemId());
             return true;
         });
@@ -833,12 +836,15 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
 
     private boolean canGoBack() {
         return tab == PAGE_CONNECTION || tab == PAGE_HOME || (tab == PAGE_MORE && phoneMore.deep())
-                || (tab == PAGE_CAR && phoneCar.deep());
+                || (tab == PAGE_CAR && phoneCar.deep())
+                || (tab == PAGE_TRIPS && insights.deep()) || (tab == PAGE_ROUTE && phoneRoute.deep());
     }
 
     private void goBack() {
         if (tab == PAGE_MORE) phoneMore.back();
         else if (tab == PAGE_CAR) phoneCar.back();
+        else if (tab == PAGE_TRIPS) insights.back();
+        else if (tab == PAGE_ROUTE) phoneRoute.back();
         else if (canGoBack()) selectTab(parent);
     }
 

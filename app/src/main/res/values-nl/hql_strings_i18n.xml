@@ -161,4 +161,20 @@
     <string name="hql_pc_photo">Foto</string>
     <string name="hql_pc_no_trips">Nog geen rit opgeslagen</string>
     <string name="hql_pc_tyres">Controleer de bandenspanning</string>
+    <string name="hql_pt_more">%1$s: %2$d %% meer verbruikt dan normaal</string>
+    <string name="hql_pt_less">%1$s: %2$d %% minder verbruikt dan normaal</string>
+    <string name="hql_pt_same">%1$s: ongeveer hetzelfde als normaal</string>
+    <string name="hql_pt_day">%1$s</string>
+    <string name="hql_pt_regen">teruggewonnen</string>
+    <string name="hql_pt_style">Rijstijl</string>
+    <string name="hql_pt_saves">≈ %1$s kWh minder</string>
+    <string name="hql_pt_longer">≈ %1$d min langer</string>
+    <string name="hql_pt_map">Op de kaart bekijken</string>
+    <string name="hql_pt_month">Maand</string>
+    <string name="hql_pt_arrival">Aankomst</string>
+    <string name="hql_pt_battery_there">Accu bij aankomst</string>
+    <string name="hql_pt_from">Vertrekpunt</string>
+    <string name="hql_pt_edit">Route wijzigen</string>
+    <string name="hql_pt_show">Berekende route tonen</string>
+    <string name="hql_pt_gmaps">Openen in Google Maps</string>
 </resources>

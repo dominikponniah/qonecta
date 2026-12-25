@@ -161,4 +161,20 @@
     <string name="hql_pc_photo">Foto</string>
     <string name="hql_pc_no_trips">Aún no hay viajes guardados</string>
     <string name="hql_pc_tyres">Revisa la presión de los neumáticos</string>
+    <string name="hql_pt_more">%1$s: un %2$d %% más de consumo de lo habitual</string>
+    <string name="hql_pt_less">%1$s: un %2$d %% menos de consumo de lo habitual</string>
+    <string name="hql_pt_same">%1$s: consumo parecido al habitual</string>
+    <string name="hql_pt_day">%1$s</string>
+    <string name="hql_pt_regen">recuperado</string>
+    <string name="hql_pt_style">Conducción</string>
+    <string name="hql_pt_saves">≈ %1$s kWh menos</string>
+    <string name="hql_pt_longer">≈ %1$d min más</string>
+    <string name="hql_pt_map">Ver en el mapa</string>
+    <string name="hql_pt_month">Mes</string>
+    <string name="hql_pt_arrival">Llegada</string>
+    <string name="hql_pt_battery_there">Batería al llegar</string>
+    <string name="hql_pt_from">Salida</string>
+    <string name="hql_pt_edit">Cambiar la ruta</string>
+    <string name="hql_pt_show">Ver la ruta calculada</string>
+    <string name="hql_pt_gmaps">Abrir en Google Maps</string>
 </resources>

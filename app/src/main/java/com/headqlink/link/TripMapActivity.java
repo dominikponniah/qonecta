@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -47,7 +46,8 @@ public class TripMapActivity extends Activity {
             finish();
             return;
         }
-        FrameLayout root = new FrameLayout(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(PhoneCharts.PAGE);
         root.setFitsSystemWindows(true);
         WebView w = new WebView(this);
@@ -58,21 +58,17 @@ public class TripMapActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " " + Http.USER_AGENT);
         w.setWebViewClient(new WebViewClient());
         List<TripStops.Stop> stops = TripStops.find(trip.track);
-        w.loadDataWithBaseURL("file:///android_asset/", TripDetail.mapHtml(trip, stops), "text/html", "utf-8", null);
-        root.addView(w, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        com.google.android.material.card.MaterialCardView frame = new com.google.android.material.card.MaterialCardView(this);
-        frame.setCardBackgroundColor(getColor(R.color.hql_surface_hi));
-        frame.setStrokeWidth(0);
-        frame.setRadius(dp(12));
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(16);
-        card.setPadding(pad, dp(12), pad, dp(12));
-        frame.addView(card);
-        TextView head = text(new SimpleDateFormat("EEEE d MMMM · HH:mm", Locale.getDefault()).format(new Date(trip.startMs)), 15,
-                PhoneCharts.ACCENT);
-        head.setTypeface(PhoneCharts.MEDIUM);
+        w.loadDataWithBaseURL("file:///android_asset/", TripDetail.mapHtml(trip, stops, RouteMap.Look.phone(this)), "text/html", "utf-8", null);
+        FrameLayout top = new FrameLayout(this);
+        top.addView(w, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        top.addView(PhoneRoute.backButton(this, this::finish));
+        root.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout card = PhoneRoute.sheet(this);
+        int pad = dp(PhoneUi.SIDE);
+        card.setPadding(pad, dp(20), pad, dp(16));
+        TextView head = text(new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM")
+                + " · HH:mm", Locale.getDefault()).format(new Date(trip.startMs)), 15,
+                PhoneCharts.DIM);
         card.addView(head);
         List<CloudHistory.Trip> history = CarCloud.history();
         double per100 = TripStats.bestKwhPer100(trip, history);
@@ -99,10 +95,9 @@ public class TripMapActivity extends Activity {
         plp.topMargin = dp(6);
         card.addView(postcard, plp);
         if (getIntent().getBooleanExtra(EXTRA_POSTCARD, false)) root.post(() -> TripPostcard.show(this, forCard));
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP);
-        clp.setMargins(dp(12), dp(12), dp(12), 0);
-        root.addView(frame, clp);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = -dp(16);
+        root.addView(card, clp);
         setContentView(root);
     }
 

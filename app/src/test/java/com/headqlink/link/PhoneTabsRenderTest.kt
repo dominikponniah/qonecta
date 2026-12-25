@@ -47,6 +47,8 @@ class PhoneTabsRenderTest {
         Str.init(app)
         val cfg = com.headqlink.link.Config(app)
         cfg.setSetupDone(true)
+        cfg.setCurrencyChoice("CHF")
+        Money.init(app)
         cfg.setMode(com.headqlink.link.Config.MODE_AA_EXT)
         val acc = File(app.noBackupFilesDir, "carcloud").apply { mkdirs() }
         for (n in listOf("identity.bin", "session.bin")) File(acc, n).writeBytes(byteArrayOf(1, 2, 3, 4))
@@ -94,6 +96,42 @@ class PhoneTabsRenderTest {
             }
             save(a, File(dir, "handy_${name}_$tag.png"))
         }
+        // Fahrten mit erfundenen Werten: Reiter und Unterseiten.
+        nav.selectedItemId = 1
+        val ins = HomeActivity::class.java.getDeclaredField("insights").apply { isAccessible = true }.get(a) as PhoneInsights
+        Thread.sleep(500)
+        idle(300)
+        val d = PhoneInsights.Data()
+        d.trips = SampleRoute.trips(app)
+        d.price = 0.27
+        d.account = true
+        d.cloud = CarCloud.car()
+        PhoneInsights::class.java.getDeclaredField("data").apply { isAccessible = true }.set(ins, d)
+        for (t in PhoneInsights.Tab.values()) {
+            ins.select(t)
+            save(a, File(dir, "handy_fahrten_${t.name.lowercase()}_$tag.png"))
+        }
+        for (p in listOf(PhoneInsights.Page.ALL, PhoneInsights.Page.CHARGES, PhoneInsights.Page.PARKED, PhoneInsights.Page.PHONE)) {
+            ins.open(p)
+            save(a, File(dir, "handy_fahrten_${p.name.lowercase()}_$tag.png"))
+        }
+        ins.back()
+        // Route: Planen mit gespeicherten Orten, dann die fertige Route (die Karte ist im Test leer; ihr HTML liegt daneben).
+        cfgPlaces(app)
+        nav.selectedItemId = 4
+        val route = HomeActivity::class.java.getDeclaredField("phoneRoute").apply { isAccessible = true }.get(a) as PhoneRoute
+        for (m in listOf("paintWhere", "paintDepart")) PhoneRoute::class.java.getDeclaredMethod(m).apply { isAccessible = true }.invoke(route)
+        idle(200)
+        save(a, File(dir, "handy_route_plan_$tag.png"))
+        for (n in 0..1) {
+            SampleRoute.show(route, a, n)
+            idle(200)
+            save(a, File(dir, "handy_route_karte${n}_$tag.png"))
+            File(dir, "karte${n}_$tag.html").writeText(RouteMap.html(SampleRoute.plan(), SampleRoute.charge(n), RoutePlanner.draft(a), RouteMap.Look.phone(a)))
+        }
+        route.back()
+        idle(100)
+        save(a, File(dir, "handy_route_ziel_$tag.png"))
         a.onMore(PhoneMore.PAGE_CONNECTION)
         idle(300)
         save(a, File(dir, "handy_verbindung_$tag.png"))
@@ -108,6 +146,14 @@ class PhoneTabsRenderTest {
             idle(600)
             save(s, File(dir, "handy_${name}_$tag.png"))
         }
+    }
+
+    private fun cfgPlaces(app: Application) {
+        val c = com.headqlink.link.Config(app)
+        fun place(n: String, d: String, la: Double) = RoutePlanner.Place().apply { name = n; detail = d; lat = la; lon = 8.5 }
+        var r = c.recentPlaces()
+        for (p in listOf(place("Musterdorf", "Beispielkanton", 46.2), place("Beispielstadt", "Musterkanton", 47.4))) r = PlaceSearch.remember(r, p)
+        c.setRecentPlaces(r)
     }
 
     private fun find(v: View): BottomNavigationView? {

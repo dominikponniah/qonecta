@@ -23,10 +23,7 @@ import java.util.TimeZone;
  * cifras, sin lugares ni rutas). Lo usan MonthlyReportActivity y las capturas del PC.
  */
 final class MonthlyReportView {
-    private static final int BG = 0xFF0A0E14;
-    private static final int CARD = 0xFF111821;
-    private static final int STROKE = 0xFF243140;
-    private static final int GOLD = 0xFFFFD54F;
+    private static final int BG = 0xFF141618;
 
     private MonthlyReportView() {
     }
@@ -73,6 +70,7 @@ final class MonthlyReportView {
      * medias). Con el botón «Compartir» que llama a onShare.
      */
     static View build(Context c, MonthlyReport.Summary s, MonthlyReport.Summary prev, boolean current, Runnable onShare) {
+        PhoneCharts.use(c);
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         boolean cmp = MonthlyReport.comparable(s, prev);
@@ -84,7 +82,7 @@ final class MonthlyReportView {
         double saved = s.savedEur();
         if (!Double.isNaN(saved) && saved > 0) {
             LinearLayout k = card(c, Str.get(R.string.hql_report_saved_title));
-            TextView big = text(c, "~" + Money.format(saved, 0), 0xFF4CFF9F, 34, true);
+            TextView big = text(c, "≈ " + Money.format(saved, 0), PhoneCharts.TEXT, 30, true);
             k.addView(big);
             Config cfg = new Config(c);
             k.addView(note(c, Str.get(cfg.compareDiesel() ? R.string.hql_report_saved_diesel : R.string.hql_report_saved,
@@ -108,7 +106,7 @@ final class MonthlyReportView {
             LinearLayout pk = card(c, Str.get(R.string.hql_report_parked_title));
             pk.addView(text(c, Str.get(R.string.hql_report_parked, num(s.parkedPct, 1), num(s.parkedKwh, 1),
                     s.parkedHours >= 48 ? num(s.parkedHours, 0) + " h" : PhoneInsights.duration(Math.round(s.parkedHours * 60))),
-                    0xFFEAF2F7, 16, false));
+                    PhoneCharts.TEXT, 16, false));
             col.addView(pk, lp(c, 14));
         }
         LinearLayout hl = card(c, Str.get(R.string.hql_report_highlights));
@@ -140,17 +138,10 @@ final class MonthlyReportView {
     private static View hero(Context c, MonthlyReport.Summary s, MonthlyReport.Summary prev, boolean current) {
         LinearLayout k = new LinearLayout(c);
         k.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(c, 20);
-        k.setPadding(p, dp(c, 18), p, dp(c, 18));
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF0E3B37, 0xFF111821});
-        bg.setCornerRadius(dp(c, 22));
-        bg.setStroke(dp(c, 1), 0xFF1F5A52);
-        k.setBackground(bg);
         TextView month = text(c, monthTitle(s.year, s.month) + (current ? " · " + Str.get(R.string.hql_report_so_far) : ""),
-                0xFF00E5C7, 13, true);
-        month.setLetterSpacing(0.08f);
+                PhoneCharts.DIM, 13, true);
         k.addView(month);
-        k.addView(text(c, heading(s), 0xFFEAF2F7, 23, true), lp(c, 4));
+        k.addView(text(c, heading(s), PhoneCharts.TEXT, 23, true), lp(c, 4));
         if (!s.complete && !current) k.addView(note(c, Str.get(R.string.hql_report_partial)), lp(c, 4));
         LinearLayout r1 = row(c);
         r1.addView(stat(c, num(s.km, 0), "km", prev == null ? "" : delta(MonthlyReport.changePct(s.km, prev.km)), 0), weight());
@@ -174,18 +165,18 @@ final class MonthlyReportView {
         LinearLayout k = new LinearLayout(c);
         k.setOrientation(LinearLayout.VERTICAL);
         k.setPadding(84, 84, 84, 72);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF0E3B37, BG, BG});
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(BG);
         k.setBackground(bg);
-        TextView brand = px(c, "Qonecta+", 0xFF00E5C7, 40, true);
-        brand.setLetterSpacing(0.12f);
+        TextView brand = px(c, "Qonecta+", 0xFFF4F5F6, 40, true);
         k.addView(brand);
         k.addView(px(c, Str.carText(Str.get(R.string.hql_report_share_heading, monthName(s.year, s.month)), CarSpec.current()),
-                0xFFEAF2F7, 64, true), pxLp(28));
-        k.addView(px(c, String.valueOf(s.year), 0xFFA3B3C2, 36, false), pxLp(6));
+                0xFFF4F5F6, 64, true), pxLp(28));
+        k.addView(px(c, String.valueOf(s.year), 0xFFA6ABB2, 36, false), pxLp(6));
         LinearLayout big = new LinearLayout(c);
         big.setGravity(Gravity.BOTTOM);
-        big.addView(px(c, num(s.km, 0), 0xFFEAF2F7, 190, true));
-        TextView km = px(c, " km", 0xFFA3B3C2, 64, false);
+        big.addView(px(c, num(s.km, 0), 0xFFF4F5F6, 190, true));
+        TextView km = px(c, " km", 0xFFA6ABB2, 64, false);
         km.setPadding(0, 0, 0, 34);
         big.addView(km);
         k.addView(big, pxLp(36));
@@ -200,20 +191,20 @@ final class MonthlyReportView {
         double saved = s.savedEur();
         if (!Double.isNaN(saved) && saved > 0) {
             int savedText = new Config(c).compareDiesel() ? R.string.hql_report_share_saved_diesel : R.string.hql_report_share_saved;
-            TextView sv = px(c, Str.get(savedText, Money.format(saved, 0)), 0xFF4CFF9F, 46, true);
+            TextView sv = px(c, Str.get(savedText, Money.format(saved, 0)), 0xFFF4F5F6, 46, true);
             k.addView(sv, pxLp(56));
         }
         View spacer = new View(c);
         k.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        k.addView(px(c, Str.get(R.string.hql_report_share_footer), 0xFF8296A9, 30, false));
+        k.addView(px(c, Str.get(R.string.hql_report_share_footer), 0xFF8F959D, 30, false));
         return k;
     }
 
     private static View pxStat(Context c, String value, String label) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.addView(px(c, value, 0xFFEAF2F7, 84, true));
-        l.addView(px(c, label, 0xFFA3B3C2, 34, false));
+        l.addView(px(c, value, 0xFFF4F5F6, 84, true));
+        l.addView(px(c, label, 0xFFA6ABB2, 34, false));
         return l;
     }
 
@@ -238,15 +229,10 @@ final class MonthlyReportView {
     private static LinearLayout card(Context c, String title) {
         LinearLayout k = new LinearLayout(c);
         k.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(c, 18);
-        k.setPadding(p, dp(c, 16), p, dp(c, 16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(CARD);
-        bg.setCornerRadius(dp(c, 22));
-        bg.setStroke(dp(c, 1), STROKE);
-        k.setBackground(bg);
-        TextView t = text(c, title, 0xFFEAF2F7, 17, true);
-        t.setPadding(0, 0, 0, dp(c, 10));
+        View line = PhoneUi.line(c);
+        k.addView(line);
+        TextView t = text(c, title, PhoneCharts.TEXT, 17, true);
+        t.setPadding(0, dp(c, 18), 0, dp(c, 10));
         k.addView(t);
         return k;
     }
@@ -257,15 +243,15 @@ final class MonthlyReportView {
         l.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = new LinearLayout(c);
         top.setGravity(Gravity.BOTTOM);
-        top.addView(text(c, value, 0xFFEAF2F7, 28, true));
+        top.addView(text(c, value, PhoneCharts.TEXT, 28, true));
         if (!delta.isEmpty()) {
-            int color = better == 0 || delta.equals("=") ? 0xFFA3B3C2 : (delta.startsWith("↓") == (better < 0)) ? 0xFF4CFF9F : 0xFFFFB547;
+            int color = better == 0 || delta.equals("=") ? PhoneCharts.DIM : (delta.startsWith("↓") == (better < 0)) ? PhoneCharts.OK : PhoneCharts.WARN;
             TextView d = text(c, "  " + delta, color, 14, true);
             d.setPadding(0, 0, 0, dp(c, 4));
             top.addView(d);
         }
         l.addView(top);
-        l.addView(text(c, unit, 0xFFA3B3C2, 13, false));
+        l.addView(text(c, unit, PhoneCharts.DIM, 14, false));
         return l;
     }
 
@@ -276,9 +262,9 @@ final class MonthlyReportView {
     private static View highlight(Context c, String label, String value) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        TextView t = text(c, "★ " + label, GOLD, 13, true);
+        TextView t = text(c, label, PhoneCharts.DIM, 14, false);
         l.addView(t);
-        l.addView(text(c, value, 0xFFEAF2F7, 16, false));
+        l.addView(text(c, value, PhoneCharts.TEXT, 16, false));
         return l;
     }
 
@@ -289,7 +275,7 @@ final class MonthlyReportView {
     }
 
     private static TextView note(Context c, String s) {
-        return text(c, s, 0xFFA3B3C2, 14, false);
+        return text(c, s, PhoneCharts.DIM, 14, false);
     }
 
     private static TextView text(Context c, String s, int color, int sp, boolean bold) {
@@ -298,7 +284,7 @@ final class MonthlyReportView {
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setLineSpacing(0, 1.12f);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(bold ? PhoneCharts.MEDIUM : PhoneCharts.REGULAR);
         return t;
     }
 
@@ -316,7 +302,4 @@ final class MonthlyReportView {
         return Math.round(d * c.getResources().getDisplayMetrics().density);
     }
 
-    static int background() {
-        return BG;
-    }
 }

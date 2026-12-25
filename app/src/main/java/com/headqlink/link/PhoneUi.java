@@ -67,6 +67,156 @@ final class PhoneUi {
         return r;
     }
 
+    // ------------------------------------------------------------------ Zeilen, Zahlen, Balken
+
+    /** Haarlinie zwischen Zeilen. */
+    static View line(Context c) {
+        View v = new View(c);
+        v.setBackgroundColor(PhoneCharts.GRID);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(c, 0.75f))));
+        return v;
+    }
+
+    static TextView text(Context c, String s, int appearance, int color) {
+        TextView t = new TextView(c);
+        t.setTextAppearance(appearance);
+        t.setText(s);
+        t.setTextColor(color);
+        return t;
+    }
+
+    static android.graphics.drawable.Drawable ripple() {
+        return new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), null,
+                new android.graphics.drawable.ColorDrawable(0xFFFFFFFF));
+    }
+
+    /**
+     * Eine Zeile zum Antippen: Symbol, Titel, darunter sub, rechts value und ein Pfeil. sub und value dürfen leer sein;
+     * ohne tap ist es eine Zeile zum Lesen, ohne Pfeil.
+     */
+    static LinearLayout row(Context c, int icon, String title, String sub, String value, Runnable tap) {
+        LinearLayout r = new LinearLayout(c);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(dp(c, 60));
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(PhoneCharts.TEXT));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24));
+        ilp.setMarginEnd(dp(c, 14));
+        r.addView(iv, ilp);
+        LinearLayout t = new LinearLayout(c);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setPadding(0, dp(c, 9), 0, dp(c, 9));
+        t.addView(text(c, title, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT));
+        if (!sub.isEmpty()) t.addView(text(c, sub, R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
+        r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (!value.isEmpty()) {
+            TextView v = text(c, value, R.style.HQL_Type_BodyLarge, PhoneCharts.DIM);
+            v.setPadding(dp(c, 10), 0, 0, 0);
+            v.setMaxWidth(dp(c, 170));
+            r.addView(v);
+        }
+        if (tap != null) {
+            r.setBackground(ripple());
+            r.setOnClickListener(v -> tap.run());
+            ImageView go = new ImageView(c);
+            go.setImageResource(R.drawable.ic_chevron_right);
+            go.setImageTintList(ColorStateList.valueOf(PhoneCharts.DIM));
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22));
+            glp.setMarginStart(dp(c, 8));
+            r.addView(go, glp);
+        }
+        return r;
+    }
+
+    /** Grosse Zahlen nebeneinander, je mit Beschriftung: Wert, Text, Wert, Text… */
+    static LinearLayout figures(Context c, String... pairs) {
+        LinearLayout r = new LinearLayout(c);
+        for (int i = 0; i + 1 < pairs.length; i += 2) {
+            LinearLayout l = new LinearLayout(c);
+            l.setOrientation(LinearLayout.VERTICAL);
+            l.setPadding(0, 0, dp(c, 8), 0);
+            TextView v = text(c, pairs[i], R.style.HQL_Type_HeadlineSmall, PhoneCharts.TEXT);
+            v.setSingleLine(true);
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(v, 16, 24, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            l.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 34)));
+            l.addView(text(c, pairs[i + 1], R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
+            r.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return r;
+    }
+
+    /** Der blaue Hauptknopf einer Seite, unten in voller Breite. */
+    static MaterialButton primary(Context c, String label, int icon) {
+        MaterialButton b = new MaterialButton(c);
+        b.setText(label);
+        b.setTextAppearance(R.style.HQL_Type_TitleMedium);
+        b.setTextColor(c.getColor(R.color.hql_on_primary));
+        b.setBackgroundTintList(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{PhoneCharts.TRACK, c.getColor(R.color.hql_primary)}));
+        b.setCornerRadius(dp(c, 12));
+        b.setInsetTop(0);
+        b.setInsetBottom(0);
+        if (icon != 0) {
+            b.setIconResource(icon);
+            b.setIconTint(ColorStateList.valueOf(c.getColor(R.color.hql_on_primary)));
+            b.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 54));
+        lp.setMargins(dp(c, SIDE), dp(c, 8), dp(c, SIDE), dp(c, 12));
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    /** Eine Balkenzeile: Name, Balken (0–1) mit Strich bei mark (oder NaN), Wert. */
+    static LinearLayout bar(Context c, String name, double part, double mark, String value, boolean strong) {
+        LinearLayout r = new LinearLayout(c);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(dp(c, 34));
+        TextView n = text(c, name, R.style.HQL_Type_BodyMedium, PhoneCharts.TEXT);
+        n.setPadding(0, 0, dp(c, 8), 0);
+        if (strong) n.setTypeface(PhoneCharts.MEDIUM);
+        r.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 38f));
+        r.addView(new Bar(c, part, mark, strong ? PhoneCharts.ACCENT : PhoneCharts.FAINT),
+                new LinearLayout.LayoutParams(0, dp(c, 18), 36f));
+        TextView v = text(c, value, R.style.HQL_Type_BodyMedium, PhoneCharts.TEXT);
+        v.setGravity(Gravity.END);
+        if (strong && !Double.isNaN(mark)) v.setTypeface(PhoneCharts.MEDIUM);
+        r.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 26f));
+        return r;
+    }
+
+    private static final class Bar extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final double part;
+        private final double mark;
+        private final int color;
+
+        Bar(Context c, double part, double mark, int color) {
+            super(c);
+            this.part = part;
+            this.mark = mark;
+            this.color = color;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            float h = dp(getContext(), 9);
+            float top = (getHeight() - h) / 2f;
+            float w = Math.max(dp(getContext(), 2), getWidth() * (float) Math.max(0, Math.min(1, part)));
+            float r = dp(getContext(), 3);
+            p.setColor(color);
+            // Links gerade (dort ist null), rechts gerundet.
+            cv.drawRoundRect(-r, top, w, top + h, r, r, p);
+            if (Double.isNaN(mark)) return;
+            p.setColor(PhoneCharts.TEXT);
+            float x = getWidth() * (float) Math.max(0, Math.min(1, mark));
+            float t = dp(getContext(), 2);
+            cv.drawRect(Math.min(getWidth() - t, x), 0, Math.min(getWidth(), x + t), getHeight(), p);
+        }
+    }
+
     // ------------------------------------------------------------------ estados vacíos
 
     /**

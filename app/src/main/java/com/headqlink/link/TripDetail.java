@@ -110,6 +110,10 @@ final class TripDetail {
 
     /** La página del mapa de un viaje (también la usa TripMapActivity en el móvil). */
     static String mapHtml(TripLog.Trip t, java.util.List<TripStops.Stop> stops) {
+        return mapHtml(t, stops, RouteMap.Look.CAR);
+    }
+
+    static String mapHtml(TripLog.Trip t, java.util.List<TripStops.Stop> stops, RouteMap.Look k) {
         JSONObject d = new JSONObject();
         try {
             JSONArray pts = new JSONArray();
@@ -128,24 +132,21 @@ final class TripDetail {
         return "<!doctype html><html><head><meta charset=\"utf-8\"/>"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\"/>"
                 + "<link rel=\"stylesheet\" href=\"./leaflet/leaflet.css\"/><script src=\"./leaflet/leaflet.js\"></script>"
-                + "<style>html,body,#map{height:100%;margin:0;padding:0;background:#17202B}"
-                + ".leaflet-container{background:#17202B;font:600 15px sans-serif}"
-                // Mapa oscuro: las teselas normales de OSM invertidas y apagadas, a juego con la pantalla del coche.
-                + ".leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}"
-                + ".leaflet-control-attribution{background:rgba(10,14,20,.7)!important;color:#8296A9!important;font-size:11px}"
-                + ".leaflet-control-attribution a{color:#A3B3C2!important}"
-                + ".stop{background:#FFB547;color:#1A1203;border-radius:14px;padding:3px 10px;font:700 16px sans-serif;"
+                + "<style>html,body,#map{height:100%;margin:0;padding:0;background:" + k.bg + "}"
+                + ".leaflet-container{background:" + k.bg + ";font:600 15px sans-serif}"
+                + k.tiles()
+                + ".stop{background:" + k.stop + ";color:" + k.onStop + ";border-radius:14px;padding:3px 10px;font:700 16px sans-serif;"
                 + "white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}"
                 + "</style></head><body><div id=\"map\"></div><script>"
                 + "var D=" + d + ";"
                 + "var map=L.map('map',{zoomControl:false,attributionControl:true});"
                 + "if(D.tiles){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,"
                 + "attribution:'&copy; OpenStreetMap'}).addTo(map);}"
-                + "var line=L.polyline(D.track,{color:'#00E5C7',weight:7,opacity:.95,lineJoin:'round'}).addTo(map);"
+                + "var line=L.polyline(D.track,{color:'" + k.line + "',weight:7,opacity:.95,lineJoin:'round'}).addTo(map);"
                 + "L.polyline(D.track,{color:'#00211C',weight:2,opacity:.35}).addTo(map);"
                 + "var a=D.track[0],b=D.track[D.track.length-1];"
-                + "L.circleMarker(a,{radius:9,color:'#0A0E14',weight:3,fillColor:'#EAF2F7',fillOpacity:1}).addTo(map);"
-                + "L.circleMarker(b,{radius:11,color:'#0A0E14',weight:3,fillColor:'#4CFF9F',fillOpacity:1}).addTo(map);"
+                + "L.circleMarker(a,{radius:9,color:'" + k.ring + "',weight:3,fillColor:'" + k.start + "',fillOpacity:1}).addTo(map);"
+                + "L.circleMarker(b,{radius:11,color:'" + k.ring + "',weight:3,fillColor:'" + k.end + "',fillOpacity:1}).addTo(map);"
                 + "D.stops.forEach(function(s,i){L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:"
                 + "'<div class=\"stop\">P'+(D.stops.length>1?(i+1):'')+' · '+s.label+'</div>',iconSize:null,iconAnchor:[20,14]})})"
                 + ".addTo(map);});"

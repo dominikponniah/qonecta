@@ -63,7 +63,7 @@ class MonthlyReportRenderTest {
         assertTrue(t.toString(), t.any { it.contains("↑ 13 %") }) // km: 1243 frente a 1102
         assertTrue(t.toString(), t.any { it.endsWith("Cambios frente a septiembre.") })
         assertTrue(t.toString(), t.contains("Perdió 6,8 % (4,8 kWh) en 402 h aparcado."))
-        assertTrue(t.toString(), t.contains("★ Viaje más largo"))
+        assertTrue(t.toString(), t.contains("Viaje más largo"))
         // Sin el mes de antes completo: sin cambios y con el aviso.
         val first = texts(MonthlyReportView.build(ctx, october(), null, false) { })
         assertTrue(first.none { it.contains("↑") || it.contains("↓") })

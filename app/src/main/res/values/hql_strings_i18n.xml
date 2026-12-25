@@ -161,4 +161,20 @@
     <string name="hql_pc_photo">Photo</string>
     <string name="hql_pc_no_trips">No trips recorded yet</string>
     <string name="hql_pc_tyres">Check tyre pressure</string>
+    <string name="hql_pt_more">%1$s: %2$d%% more energy than usual</string>
+    <string name="hql_pt_less">%1$s: %2$d%% less energy than usual</string>
+    <string name="hql_pt_same">%1$s: about the same as usual</string>
+    <string name="hql_pt_day">%1$s</string>
+    <string name="hql_pt_regen">recovered</string>
+    <string name="hql_pt_style">Driving style</string>
+    <string name="hql_pt_saves">≈ %1$s kWh less</string>
+    <string name="hql_pt_longer">≈ %1$d min longer</string>
+    <string name="hql_pt_map">View on the map</string>
+    <string name="hql_pt_month">Month</string>
+    <string name="hql_pt_arrival">Arrival</string>
+    <string name="hql_pt_battery_there">Battery there</string>
+    <string name="hql_pt_from">Start</string>
+    <string name="hql_pt_edit">Change route</string>
+    <string name="hql_pt_show">Show the calculated route</string>
+    <string name="hql_pt_gmaps">Open in Google Maps</string>
 </resources>

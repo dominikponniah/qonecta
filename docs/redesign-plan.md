@@ -124,6 +124,8 @@ Neue Berechtigungen für Weg 1 mit Reserve 2: `ANSWER_PHONE_CALLS`, `CALL_PHONE`
 - Andere Bildschirmgrössen (T03, 1024 px): bleiben bei der alten Oberfläche.
 - Handynamen, Nummern, Orte und Gesprächstexte nie ins Log.
 
+**Stand Phase 6, Schritt 3 (Fahrten und Route):** „Fahrten“ (`PhoneInsights`) hat die Reiter Fahrt, Vergleich und Monat. „Fahrt“ zeigt für die letzte Fahrt ab 2 km eine Schlagzeile, drei Zahlen, die Energieverteilung und den grössten Tipp (Rechnung aus `DriveReview`, wie im Auto). Alle Fahrten, Ladungen, geparktes Auto und Handy-Akku sind Unterseiten; der Monatsbericht folgt den Farben der App. „Route“ (`PhoneRoute`) hat zwei Seiten: planen und die fertige Route mit der Karte oben und einem Blatt darunter. Die Karten auf dem Handy folgen hell und dunkel (`RouteMap.Look`), die im Auto sind unverändert. Es folgt der Assistent.
+
 ## 6. Phasen
 
 1. Designsystem, Spalte, Panels, Apps, Fahrzustand, Umschalter alt/neu

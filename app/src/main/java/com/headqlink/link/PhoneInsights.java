@@ -147,27 +147,327 @@ final class PhoneInsights {
 
     // ------------------------------------------------------------------ pantalla
 
-    private void build(Data d) {
-        col.removeAllViews();
-        col.addView(PhoneUi.title(act, Str.get(R.string.hql_tab_trips), 12));
-        liveCard(d);
-        carCard(d);
-        reportCard();
-        monthCard(d);
-        parkedCard(d);
-        howCard(d);
-        chargesCard(d);
-        curveCard(d);
-        drivesCard(d);
-        energyCard(d);
+    /** Die drei Reiter oben. */
+    enum Tab { TRIP, COMPARE, MONTH }
+
+    /** Die Seite mit den Reitern oder eine Unterseite davon. */
+    enum Page { TABS, ALL, CHARGES, PARKED, PHONE }
+
+    private Tab tab = Tab.TRIP;
+    private Page page = Page.TABS;
+    private Data data;
+    /** Wird gerufen, wenn sich die Seite ändert (HomeActivity: Zurück-Geste). */
+    Runnable onMoved = () -> {
+    };
+
+    boolean deep() {
+        return page != Page.TABS;
     }
+
+    void back() {
+        if (deep()) open(Page.TABS);
+    }
+
+    void open(Page p) {
+        page = p;
+        moved();
+    }
+
+    void select(Tab t) {
+        tab = t;
+        page = Page.TABS;
+        moved();
+    }
+
+    private void moved() {
+        if (data != null) build(data);
+        root.scrollTo(0, 0);
+        onMoved.run();
+    }
+
+    private void build(Data d) {
+        data = d;
+        col.removeAllViews();
+        switch (page) {
+            case ALL:
+                sub(R.string.hql_dr_all_trips);
+                drivesCard(d);
+                return;
+            case CHARGES:
+                sub(R.string.hql_ins_charges);
+                liveCard(d);
+                chargesCard(d);
+                curveCard(d);
+                return;
+            case PARKED:
+                sub(R.string.hql_parked_title);
+                parkedCard(d);
+                return;
+            case PHONE:
+                sub(R.string.hql_energy_title);
+                energyCard(d);
+                return;
+            default:
+        }
+        col.addView(PhoneUi.title(act, Str.get(R.string.hql_tab_trips), 8));
+        col.addView(tabs());
+        if (tab == Tab.TRIP) showTrip(d);
+        else if (tab == Tab.COMPARE) showCompare(d);
+        else showMonth(d);
+    }
+
+    private void sub(int title) {
+        col.addView(PhoneUi.backTitle(act, Str.get(title), 8, this::back));
+    }
+
+    private View tabs() {
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout r = new LinearLayout(act);
+        int[] names = {R.string.hql_dr_tab_trip, R.string.hql_dr_tab_compare, R.string.hql_pt_month};
+        for (Tab t : Tab.values()) {
+            boolean on = t == tab;
+            android.widget.FrameLayout f = new android.widget.FrameLayout(act);
+            TextView v = PhoneUi.text(act, Str.get(names[t.ordinal()]), R.style.HQL_Type_BodyLarge, on ? PhoneCharts.TEXT : PhoneCharts.DIM);
+            if (on) v.setTypeface(PhoneCharts.MEDIUM);
+            v.setGravity(Gravity.CENTER);
+            v.setMaxLines(1);
+            f.addView(v, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+            if (on) {
+                View u = new View(act);
+                u.setBackgroundColor(PhoneCharts.ACCENT);
+                f.addView(u, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.BOTTOM));
+            }
+            f.setBackground(PhoneUi.ripple());
+            f.setSelected(on);
+            f.setOnClickListener(x -> select(t));
+            r.addView(f, weight());
+        }
+        box.addView(r);
+        box.addView(PhoneUi.line(act));
+        box.setPadding(0, 0, 0, dp(18));
+        return box;
+    }
+
+    // ------------------------------------------------------------------ Reiter „Fahrt"
+
+    /** Die letzte Fahrt, die lang genug ist, oder null. */
+    static TripLog.Trip last(List<TripLog.Trip> trips) {
+        for (TripLog.Trip t : trips) if (t.km >= DriveReview.MIN_KM) return t;
+        return null;
+    }
+
+    private void showTrip(Data d) {
+        liveCard(d);
+        TripLog.Trip t = last(d.trips);
+        if (t == null) {
+            // Ohne Fahrt: was mit dem Konto ist (mit Knopf) oder, wenn dort alles gut ist, wann die erste erscheint.
+            PhoneUi.Cloud gap = PhoneUi.cloud(d.account, d.cloud, d.relogin);
+            col.addView(gap != PhoneUi.Cloud.DATA ? PhoneUi.cloudEmpty(act, gap, Str.get(R.string.hql_ins_no_cloud))
+                    : PhoneUi.empty(act, R.drawable.hql_ph_road_horizon, Str.get(R.string.hql_dr_none)));
+            return;
+        }
+        double per = TripStats.comparableKwhPer100(t, d.history);
+        boolean real = TripStats.source(t, d.history) != TripStats.Source.ESTIMATED;
+        EnergyBreakdown split = split(t, per);
+        List<DriveReview.Row> old = DriveReview.rows(d.trips, d.history, t.startMs, DriveReview.COMPARE_TRIPS);
+        col.addView(headline(headline(t.startMs, System.currentTimeMillis(), per, DriveReview.average(old))));
+        String line = fmt0(t.km) + " km · " + duration(t.minutes);
+        double cost = TripStats.cost(t, d.history, d.price, new Config(act).fuelPrice());
+        if (!Double.isNaN(cost) && cost > 0) line += " · " + (real ? "" : "≈ ") + Money.format(cost);
+        if (!real) line += " · " + Str.get(R.string.hql_dr_estimated);
+        col.addView(small(line));
+        double back = split == null ? Double.NaN : DriveReview.recoveredPct(split);
+        LinearLayout f = PhoneUi.figures(act, num(per, 1, !real), "kWh/100 km",
+                Double.isNaN(back) ? "–" : num(back, 0, true) + "\u00A0%", Str.get(R.string.hql_pt_regen),
+                t.smooth < 0 ? "–" : String.valueOf(t.smooth), Str.get(R.string.hql_pt_style));
+        f.setPadding(0, dp(14), 0, dp(14));
+        col.addView(f);
+        if (split == null) {
+            col.addView(note(Str.get(R.string.hql_dr_no_split)));
+        } else {
+            double max = 0;
+            for (int i = 0; i < EnergyBreakdown.PARTS; i++) max = Math.max(max, split.part(i));
+            for (int i = 0; i < EnergyBreakdown.PARTS; i++) {
+                col.addView(PhoneUi.bar(act, Str.get(PARTS[i]), max > 0 ? split.part(i) / max : 0, Double.NaN,
+                        num(split.part(i), 1, true) + " kWh", true));
+            }
+        }
+        space(14);
+        col.addView(PhoneUi.line(act));
+        List<DriveReview.Tip> tips = DriveReview.tips(split, java.util.Arrays.asList(t.track), t.tempC);
+        if (!tips.isEmpty()) {
+            DriveReview.Tip top = tips.get(0);
+            col.addView(PhoneUi.row(act, tipIcon(top.kind), tipTitle(top.kind), tipGain(top), "", () -> openTips(tips, t.km, d.price)));
+            col.addView(PhoneUi.line(act));
+        } else if (split != null) {
+            TextView none = note(Str.get(R.string.hql_dr_tips_none));
+            none.setPadding(0, dp(14), 0, dp(14));
+            col.addView(none);
+            col.addView(PhoneUi.line(act));
+        }
+        if (t.track.length >= 2) {
+            col.addView(PhoneUi.row(act, R.drawable.hql_ph_map_trifold, Str.get(R.string.hql_pt_map), "", "", () -> openMap(t)));
+            col.addView(PhoneUi.line(act));
+        }
+        col.addView(PhoneUi.row(act, R.drawable.hql_ph_list, Str.get(R.string.hql_dr_all_trips), "", "", () -> open(Page.ALL)));
+    }
+
+    private static final int[] PARTS = {R.string.hql_air, R.string.hql_rolling, R.string.hql_climbs, R.string.hql_acceleration,
+            R.string.hql_hvac, R.string.hql_electronics};
+
+    /** „Am Montag 9 % mehr verbraucht als sonst"; ohne Vergleich nur der Tag. */
+    static String headline(long startMs, long now, double per, double average) {
+        TimeZone tz = TimeZone.getDefault();
+        long days = Math.round((TripStats.startOfDay(now, tz) - TripStats.startOfDay(startMs, tz)) / 86_400_000.0);
+        Locale l = Locale.getDefault();
+        // Älter als sechs Tage ist der Wochentag nicht mehr eindeutig.
+        String day = new SimpleDateFormat(days < 7 ? "EEEE" : android.text.format.DateFormat.getBestDateTimePattern(l, "dMMMM"), l)
+                .format(new Date(startMs));
+        if (Double.isNaN(per) || !(average > 0)) return capital(day);
+        int diff = DriveReview.diffPct(per, average);
+        String on = capital(Str.get(R.string.hql_pt_day, day));
+        return diff == 0 ? Str.get(R.string.hql_pt_same, on)
+                : Str.get(diff > 0 ? R.string.hql_pt_more : R.string.hql_pt_less, on, Math.abs(diff));
+    }
+
+    private static String capital(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.getDefault()) + s.substring(1);
+    }
+
+    /** Wohin die Energie der Fahrt ging, auf ihren Verbrauch gerechnet; null bei Fahrten ohne diese Aufteilung. */
+    private static EnergyBreakdown split(TripLog.Trip t, double per100) {
+        if (t.energy == null || Double.isNaN(per100)) return null;
+        EnergyBreakdown model = new EnergyBreakdown();
+        EnergyBreakdown out = new EnergyBreakdown();
+        model.fromArray(t.energy);
+        out.fitTo(model, per100 * t.km / 100);
+        return out.consumed() >= 0.05 ? out : null;
+    }
+
+    private static int tipIcon(int kind) {
+        return kind == EcoTip.SLOWER ? R.drawable.hql_ph_road_horizon : kind == EcoTip.GENTLER ? R.drawable.hql_ph_gauge
+                : R.drawable.hql_ph_fan;
+    }
+
+    private static String tipTitle(int kind) {
+        return Str.get(kind == EcoTip.SLOWER ? R.string.hql_dr_slower : kind == EcoTip.GENTLER ? R.string.hql_dr_gentler
+                : R.string.hql_dr_climate);
+    }
+
+    private static String tipGain(DriveReview.Tip t) {
+        String s = Str.get(R.string.hql_pt_saves, num(t.kwh, 1, false));
+        return t.kind == EcoTip.SLOWER ? s + " · " + Str.get(R.string.hql_pt_longer, Math.max(1, (int) Math.round(t.minutes))) : s;
+    }
+
+    /** Alle Tipps der Fahrt mit ihrer Annahme und dem Betrag. */
+    private void openTips(List<DriveReview.Tip> tips, double km, double price) {
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(8), dp(24), 0);
+        for (DriveReview.Tip t : tips) {
+            String why = t.kind == EcoTip.SLOWER ? Str.get(R.string.hql_dr_slower_why, Math.max(1, (int) Math.round(t.minutes)))
+                    : Str.get(t.kind == EcoTip.GENTLER ? R.string.hql_dr_gentler_why : R.string.hql_dr_climate_why);
+            box.addView(PhoneUi.row(act, tipIcon(t.kind), tipTitle(t.kind),
+                    Str.get(R.string.hql_pt_saves, num(t.kwh, 2, false)) + " · ≈ " + Money.format(t.kwh * price) + "\n" + why, "", null));
+            box.addView(PhoneUi.line(act));
+        }
+        TextView basis = small(Str.get(R.string.hql_dr_basis_last, fmt0(km)) + (tips.size() > 1 ? " " + Str.get(R.string.hql_dr_no_sum) : ""));
+        basis.setPadding(0, dp(12), 0, 0);
+        box.addView(basis);
+        ScrollView sv = new ScrollView(act);
+        sv.addView(box);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(act)
+                .setTitle(Str.get(R.string.hql_dr_tab_tips))
+                .setView(sv)
+                .setPositiveButton(Str.get(R.string.hql_close), null)
+                .show();
+    }
+
+    private void openMap(TripLog.Trip t) {
+        act.startActivity(new Intent(act, TripMapActivity.class).putExtra(TripMapActivity.EXTRA_START, t.startMs));
+    }
+
+    // ------------------------------------------------------------------ Reiter „Vergleich"
+
+    private void showCompare(Data d) {
+        TripLog.Trip t = last(d.trips);
+        List<DriveReview.Row> old = t == null ? new ArrayList<>()
+                : DriveReview.rows(d.trips, d.history, t.startMs, DriveReview.COMPARE_TRIPS);
+        double per = t == null ? Double.NaN : TripStats.comparableKwhPer100(t, d.history);
+        if (old.isEmpty() || Double.isNaN(per)) {
+            col.addView(PhoneUi.empty(act, R.drawable.hql_ph_chart_bar, Str.get(R.string.hql_dr_no_compare)));
+        } else {
+            double avg = DriveReview.average(old);
+            int diff = DriveReview.diffPct(per, avg);
+            col.addView(headline(diff == 0 ? Str.get(R.string.hql_dr_same)
+                    : Str.get(diff < 0 ? R.string.hql_dr_less : R.string.hql_dr_more, Math.abs(diff))));
+            TextView s = small(Str.get(R.string.hql_dr_average, old.size(), num(avg, 1, DriveReview.anyEstimated(old))));
+            s.setPadding(0, 0, 0, dp(12));
+            col.addView(s);
+            List<DriveReview.Row> rows = new ArrayList<>();
+            boolean est = TripStats.source(t, d.history) == TripStats.Source.ESTIMATED;
+            rows.add(new DriveReview.Row(t.startMs, t.km, per, est, true));
+            rows.addAll(old.subList(0, Math.min(8, old.size())));
+            double max = avg;
+            for (DriveReview.Row r : rows) max = Math.max(max, r.kwh100);
+            SimpleDateFormat day = new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdM"),
+                    Locale.getDefault());
+            for (DriveReview.Row r : rows) {
+                col.addView(PhoneUi.bar(act, r.current ? Str.get(R.string.hql_dr_last)
+                        : day.format(new Date(r.startMs)) + " · " + fmt0(r.km) + " km", r.kwh100 / max, avg / max,
+                        num(r.kwh100, 1, r.estimated), r.current));
+            }
+            space(18);
+        }
+        howCard(d);
+    }
+
+    // ------------------------------------------------------------------ Reiter „Monat"
+
+    private void showMonth(Data d) {
+        monthCard(d);
+        rowTo(R.drawable.hql_ph_chart_bar, R.string.hql_report_title, () -> act.startActivity(MonthlyReportActivity.intent(act, null)));
+        rowTo(R.drawable.hql_ph_charging_station, R.string.hql_ins_charges, () -> open(Page.CHARGES));
+        rowTo(R.drawable.hql_ph_moon, R.string.hql_parked_title, () -> open(Page.PARKED));
+        rowTo(R.drawable.hql_ph_device_mobile, R.string.hql_energy_title, () -> open(Page.PHONE));
+        // Fahrten sind da, aber das Konto liefert nichts: hier steht, warum.
+        PhoneUi.Cloud gap = PhoneUi.cloud(d.account, d.cloud, d.relogin);
+        if (gap != PhoneUi.Cloud.DATA && last(d.trips) != null) {
+            LinearLayout e = PhoneUi.cloudEmpty(act, gap, Str.get(R.string.hql_ins_no_cloud));
+            e.setPadding(0, dp(22), 0, 0);
+            col.addView(e);
+        }
+    }
+
+    private void rowTo(int icon, int title, Runnable tap) {
+        col.addView(PhoneUi.line(act));
+        col.addView(PhoneUi.row(act, icon, Str.get(title), "", "", tap));
+    }
+
+    private TextView headline(String s) {
+        TextView t = PhoneUi.text(act, s, R.style.HQL_Type_TitleLarge, PhoneCharts.TEXT);
+        t.setPadding(0, 0, 0, dp(4));
+        return t;
+    }
+
+    private void space(int d) {
+        col.addView(new View(act), new LinearLayout.LayoutParams(1, dp(d)));
+    }
+
+    private static String num(double v, int decimals, boolean estimated) {
+        if (Double.isNaN(v)) return "–";
+        return (estimated ? "≈ " : "") + String.format(Locale.getDefault(), "%." + decimals + "f", v);
+    }
+
+    // ------------------------------------------------------------------ Inhalte der Unterseiten
 
     /**
      * Lo que gasta Qonecta+ de la batería del móvil (AppEnergy): hoy en reposo, por hora de viaje (últimos 7 días) y lo
      * que bajó el móvil en el último viaje (TripLog). En % si se sabe la capacidad de la batería; si no, en mAh.
      */
     private void energyCard(Data d) {
-        LinearLayout c = card(Str.get(R.string.hql_energy_title));
+        LinearLayout c = card(null);
         double[] today = AppEnergy.lastDays(act, 1);
         double[] week = AppEnergy.lastDays(act, 7);
         long[] b = PhoneBattery.read(act);
@@ -180,7 +480,7 @@ final class PhoneInsights {
             }
         }
         if (AppEnergy.daysMeasured(act) == 0 && last == null) {
-            c.addView(PhoneUi.empty(act, R.drawable.hql_ln_phone, Str.get(R.string.hql_energy_none)));
+            c.addView(PhoneUi.empty(act, R.drawable.hql_ph_device_mobile, Str.get(R.string.hql_energy_none)));
             addCard(c);
             return;
         }
@@ -205,55 +505,6 @@ final class PhoneInsights {
             return String.format(Locale.getDefault(), pct < 1 ? "%.2f %%" : "%.1f %%", pct);
         }
         return String.format(Locale.getDefault(), "≈ %.0f mAh", mah);
-    }
-
-    /** El informe del mes (MonthlyReportActivity): tu mes en cifras, para ver y compartir. */
-    private void reportCard() {
-        LinearLayout c = card(Str.get(R.string.hql_report_title));
-        c.addView(note(Str.get(R.string.hql_report_card_text)));
-        com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(act);
-        b.setText(Str.get(R.string.hql_report_open));
-        b.setOnClickListener(v -> act.startActivity(MonthlyReportActivity.intent(act, null)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        c.addView(b, lp);
-        addCard(c);
-    }
-
-    private void carCard(Data d) {
-        LinearLayout c = card(Str.get(R.string.hql_ins_car));
-        CarCloud.Snapshot s = d.cloud;
-        // Sin cuenta, con la sesión cerrada («Volver a entrar») o esperando el primer dato: se dice cuál, con su botón.
-        PhoneUi.Cloud gap = PhoneUi.cloud(d.account, s, d.relogin);
-        if (gap != PhoneUi.Cloud.DATA) {
-            c.addView(PhoneUi.cloudEmpty(act, gap, Str.get(R.string.hql_ins_no_cloud)));
-            addCard(c);
-            return;
-        }
-        LeapStatus st = s.status;
-        LinearLayout row = new LinearLayout(act);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        PhoneCharts.Ring ring = new PhoneCharts.Ring(act);
-        String state = st.charging() ? Str.get(R.string.hql_ins_charging, fmt0(Math.abs(st.powerKw())))
-                : st.pluggedIn() ? Str.get(R.string.hql_ins_plugged) : Str.get(R.string.hql_ins_parked);
-        ring.set(st.socBest(), state);
-        row.addView(ring, new LinearLayout.LayoutParams(dp(150), dp(150)));
-        LinearLayout facts = new LinearLayout(act);
-        facts.setOrientation(LinearLayout.VERTICAL);
-        facts.setPadding(dp(18), 0, 0, 0);
-        // Como el anillo de Coche › Estado: en un REEV, la autonomía eléctrica (LeapStatus.evRangeKm), no el 0 que manda.
-        double range = st.evRangeKm();
-        facts.addView(fact(Str.get(R.string.hql_ins_range), Double.isNaN(range) ? "—" : fmt0(range), "km"));
-        facts.addView(fact(Str.get(R.string.hql_ins_odo), Double.isNaN(st.odometerKm) ? "—" : fmtThousands(st.odometerKm), "km"));
-        if (st.charging() && !Double.isNaN(st.chargeRemainMin) && st.chargeRemainMin > 0) {
-            facts.addView(fact(Str.get(R.string.hql_ins_full_in), duration((long) st.chargeRemainMin), ""));
-        }
-        TextView ago = small(Str.get(R.string.hql_ins_ago, ago(s.ageMs(System.currentTimeMillis()))));
-        ago.setPadding(0, dp(6), 0, 0);
-        facts.addView(ago);
-        row.addView(facts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        c.addView(row);
-        addCard(c);
     }
 
     /**
@@ -348,7 +599,7 @@ final class PhoneInsights {
             }
         }
         if (n == 0) {
-            c.addView(PhoneUi.empty(act, R.drawable.hql_ic_efficiency, Str.get(R.string.hql_ins_no_drives)));
+            c.addView(PhoneUi.empty(act, R.drawable.hql_ph_chart_bar, Str.get(R.string.hql_ins_no_drives)));
             addCard(c);
             return;
         }
@@ -386,11 +637,11 @@ final class PhoneInsights {
 
     /** Con el coche parado (ParkedDrain): media de 30 días, lo normal en este coche y los últimos aparcamientos. */
     private void parkedCard(Data d) {
-        LinearLayout c = card(Str.get(R.string.hql_parked_title));
+        LinearLayout c = card(null);
         double cap = d.cloud != null && d.cloud.capacityKwh > 0 ? d.cloud.capacityKwh : CarSpec.current().usableKwh;
         List<ParkedDrain.Park> parks = ParkedDrain.parks(d.trips, cap);
         if (parks.isEmpty()) {
-            c.addView(PhoneUi.empty(act, R.drawable.hql_ln_parked, Str.get(R.string.hql_parked_none)));
+            c.addView(PhoneUi.empty(act, R.drawable.hql_ph_moon, Str.get(R.string.hql_parked_none)));
             addCard(c);
             return;
         }
@@ -470,14 +721,17 @@ final class PhoneInsights {
                 bn++;
             }
             per[b] = bk >= 1 ? be / bk * 100 : Double.NaN;
-            notes[b] = bn > 0 ? Str.plural(R.plurals.hql_ins_n_trips, bn) : "";
+            notes[b] = bn + "×";
         }
         TextView sub = small(Str.get(R.string.hql_ins_by_length));
         sub.setPadding(0, dp(16), 0, dp(6));
         c.addView(sub);
-        PhoneCharts.HBars hb = new PhoneCharts.HBars(act);
-        hb.set(labels, per, notes, avg);
-        c.addView(hb, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        double most = avg;
+        for (double p : per) if (!Double.isNaN(p)) most = Math.max(most, p);
+        for (int b = 0; b < 4; b++) {
+            if (Double.isNaN(per[b])) continue;
+            c.addView(PhoneUi.bar(act, labels[b] + " · " + notes[b], per[b] / most, avg / most, fmt1(per[b]), true));
+        }
         double shortV = per[0];
         double longV = !Double.isNaN(per[2]) ? per[2] : per[3];
         if (!Double.isNaN(shortV) && !Double.isNaN(longV) && shortV > longV * 1.1) {
@@ -511,10 +765,10 @@ final class PhoneInsights {
     }
 
     private void chargesCard(Data d) {
-        LinearLayout c = card(Str.get(R.string.hql_ins_charges));
+        LinearLayout c = card(null);
         List<ChargeSession> list = realCharges(d.charges);
         if (list.isEmpty()) {
-            c.addView(PhoneUi.empty(act, R.drawable.hql_ic_cw_cable, Str.get(R.string.hql_ins_no_charges)));
+            c.addView(PhoneUi.empty(act, R.drawable.hql_ph_charging_station, Str.get(R.string.hql_ins_no_charges)));
             addCard(c);
             return;
         }
@@ -641,11 +895,11 @@ final class PhoneInsights {
     }
 
     private void drivesCard(Data d) {
-        LinearLayout c = card(Str.get(R.string.hql_ins_drives));
+        LinearLayout c = card(null);
         List<TripLog.Trip> list = new ArrayList<>();
         for (TripLog.Trip t : d.trips) if (t.track != null && t.track.length >= 2 && t.km >= 1) list.add(t);
         if (list.isEmpty()) {
-            c.addView(PhoneUi.empty(act, R.drawable.hql_ic_route, Str.get(R.string.hql_ins_no_drives)));
+            c.addView(PhoneUi.empty(act, R.drawable.hql_ph_road_horizon, Str.get(R.string.hql_ins_no_drives)));
             if (!d.trips.isEmpty()) exportButton(c, d);
             addCard(c);
             return;
@@ -684,8 +938,7 @@ final class PhoneInsights {
             int gs = Math.round(24 * act.getResources().getDisplayMetrics().density);
             row.addView(go, new LinearLayout.LayoutParams(gs, gs));
             row.setBackgroundResource(selectable());
-            row.setOnClickListener(v -> act.startActivity(new Intent(act, TripMapActivity.class)
-                    .putExtra(TripMapActivity.EXTRA_START, t.startMs)));
+            row.setOnClickListener(v -> openMap(t));
             // Mantener pulsado: «Borrar» (en la demostración, nada: sus viajes no son ficheros).
             row.setOnLongClickListener(v -> {
                 if (DemoMode.active()) return false;
@@ -780,38 +1033,22 @@ final class PhoneInsights {
 
     // ------------------------------------------------------------------ piezas
 
-    /**
-     * Tarjeta de Material 3 (con contorno, en el color de superficie de la app) con su título; se devuelve el contenido
-     * y addCard la pone en la columna.
-     */
+    /** Ein Abschnitt ohne Rahmen, mit Überschrift (oder ohne, wenn sie schon als Titel der Seite dasteht). */
     private LinearLayout card(String title) {
-        com.google.android.material.card.MaterialCardView mc = new com.google.android.material.card.MaterialCardView(act, null,
-                com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        mc.setCardBackgroundColor(PhoneCharts.CARD);
-        mc.setStrokeColor(PhoneCharts.GRID);
-        mc.setRadius(dp(PhoneUi.RADIUS));
         LinearLayout c = new LinearLayout(act);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        mc.addView(c);
-        c.setTag(mc);
-        TextView t = new TextView(act);
-        t.setTextAppearance(R.style.HQL_Type_TitleMedium);
-        t.setText(title);
-        t.setTextColor(PhoneCharts.ACCENT);
-        t.setPadding(0, 0, 0, dp(12));
-        c.addView(t);
+        if (title != null) {
+            TextView t = headline(title);
+            t.setPadding(0, 0, 0, dp(10));
+            c.addView(t);
+        }
         return c;
     }
 
     private void addCard(LinearLayout content) {
-        col.addView((View) content.getTag(), cardLp());
-    }
-
-    private LinearLayout.LayoutParams cardLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(14);
-        return lp;
+        lp.bottomMargin = dp(22);
+        col.addView(content, lp);
     }
 
     private static LinearLayout.LayoutParams weight() {
@@ -895,12 +1132,9 @@ final class PhoneInsights {
         return String.format(Locale.getDefault(), "%.1f", v);
     }
 
-    private static String fmtThousands(double v) {
-        return String.format(Locale.getDefault(), "%,.0f", v);
-    }
-
     private static String day(long ms) {
-        return new SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(new Date(ms));
+        return new SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM"),
+                Locale.getDefault()).format(new Date(ms));
     }
 
     private static String time(long ms) {
@@ -912,11 +1146,4 @@ final class PhoneInsights {
         return String.format(Locale.getDefault(), "%d h %02d min", minutes / 60, minutes % 60);
     }
 
-    private static String ago(long ms) {
-        long s = Math.max(0, ms / 1000);
-        if (s < 90) return s + " s";
-        long m = s / 60;
-        if (m < 90) return m + " min";
-        return String.format(Locale.getDefault(), "%.1f h", m / 60.0);
-    }
 }

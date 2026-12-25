@@ -98,8 +98,66 @@ final class RouteMap {
         return w;
     }
 
+    /** Farben der Karte: CAR wie bisher auf dem Autobildschirm, phone() nach dem hellen oder dunklen Stil des Handys. */
+    static final class Look {
+        static final Look CAR = new Look("#17202B", true, "#5E6B78", "#00E5C7", "#0A0E14", "#4CFF9F", "#EAF2F7", "#FFB547", "#1A1203",
+                "⚡ ", 70);
+        final String bg;
+        final boolean dark;
+        final String done;
+        final String line;
+        final String ring;
+        final String end;
+        final String start;
+        final String stop;
+        final String onStop;
+        final String stopSign;
+        final int padding;
+
+        private Look(String bg, boolean dark, String done, String line, String ring, String end, String start, String stop, String onStop,
+                String stopSign, int padding) {
+            this.bg = bg;
+            this.dark = dark;
+            this.done = done;
+            this.line = line;
+            this.ring = ring;
+            this.end = end;
+            this.start = start;
+            this.stop = stop;
+            this.onStop = onStop;
+            this.stopSign = stopSign;
+            this.padding = padding;
+        }
+
+        static Look phone(Context c) {
+            PhoneCharts.use(c);
+            boolean dark = (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            String page = css(PhoneCharts.PAGE);
+            return new Look(css(PhoneCharts.SOFT), dark, css(PhoneCharts.FAINT), css(PhoneCharts.ACCENT), page, css(PhoneCharts.ACCENT),
+                    css(PhoneCharts.TEXT), page, css(PhoneCharts.TEXT), "", 44);
+        }
+
+        private static String css(int color) {
+            return String.format(Locale.US, "#%06X", color & 0xFFFFFF);
+        }
+
+        /** Kacheln: im Dunkeln umgekehrt wie im Auto, im Hellen leicht entsättigt. */
+        String tiles() {
+            // Auf dem Handy liegt das Blatt 16 px über dem unteren Rand: der Hinweis auf OpenStreetMap muss darüber stehen.
+            return (this == CAR ? "" : ".leaflet-bottom{bottom:18px}") + ".leaflet-tile-pane{filter:" + (dark ? this == CAR ? "invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)"
+                    : "invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.25)" : "saturate(.45)") + "}"
+                    + (dark ? ".leaflet-control-attribution{background:rgba(10,14,20,.7)!important;color:#8296A9!important;font-size:11px}"
+                    + ".leaflet-control-attribution a{color:#A3B3C2!important}" : ".leaflet-control-attribution{font-size:11px}");
+        }
+    }
+
     /** La página con los datos dentro: trazado, paradas, destino y la posición de ahora. */
     static String html(RoutePlanner.Plan p, ChargePlanner.Result charge, RoutePlanner planner) {
+        return html(p, charge, planner, Look.CAR);
+    }
+
+    static String html(RoutePlanner.Plan p, ChargePlanner.Result charge, RoutePlanner planner, Look k) {
         JSONObject d = new JSONObject();
         try {
             JSONArray line = new JSONArray();
@@ -124,12 +182,10 @@ final class RouteMap {
         return "<!doctype html><html><head><meta charset=\"utf-8\"/>"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\"/>"
                 + "<link rel=\"stylesheet\" href=\"./leaflet/leaflet.css\"/><script src=\"./leaflet/leaflet.js\"></script>"
-                + "<style>html,body,#map{height:100%;margin:0;padding:0;background:#17202B}"
-                + ".leaflet-container{background:#17202B;font:600 15px sans-serif}"
-                + ".leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}"
-                + ".leaflet-control-attribution{background:rgba(10,14,20,.7)!important;color:#8296A9!important;font-size:11px}"
-                + ".leaflet-control-attribution a{color:#A3B3C2!important}"
-                + ".stop{background:#FFB547;color:#1A1203;border-radius:14px;padding:4px 11px;font:700 17px sans-serif;"
+                + "<style>html,body,#map{height:100%;margin:0;padding:0;background:" + k.bg + "}"
+                + ".leaflet-container{background:" + k.bg + ";font:600 15px sans-serif}"
+                + k.tiles()
+                + ".stop{background:" + k.stop + ";color:" + k.onStop + ";border-radius:14px;padding:4px 11px;font:700 17px sans-serif;"
                 + "white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}.stop small{font:600 13px sans-serif;display:block;opacity:.8}"
                 + "</style></head><body><div id=\"map\"></div><script>"
                 + "var D=" + d + ";"
@@ -137,21 +193,21 @@ final class RouteMap {
                 + "if(D.tiles){L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,"
                 + "attribution:'&copy; OpenStreetMap'}).addTo(map);}"
                 // Lo ya hecho en gris y lo que falta en el color de la app.
-                + "var done=L.polyline([],{color:'#5E6B78',weight:6,opacity:.9}).addTo(map);"
-                + "var rest=L.polyline([],{color:'#00E5C7',weight:7,opacity:.95,lineJoin:'round'}).addTo(map);"
+                + "var done=L.polyline([],{color:'" + k.done + "',weight:6,opacity:.9}).addTo(map);"
+                + "var rest=L.polyline([],{color:'" + k.line + "',weight:7,opacity:.95,lineJoin:'round'}).addTo(map);"
                 + "function split(k){k=Math.max(0,Math.min(D.line.length-1,k));done.setLatLngs(D.line.slice(0,k+1));"
                 + "rest.setLatLngs(D.line.slice(k));}"
                 + "split(D.progress);"
                 + "var b=D.line[D.line.length-1];"
-                + "L.circleMarker(b,{radius:12,color:'#0A0E14',weight:3,fillColor:'#4CFF9F',fillOpacity:1}).addTo(map);"
+                + "L.circleMarker(b,{radius:12,color:'" + k.ring + "',weight:3,fillColor:'" + k.end + "',fillOpacity:1}).addTo(map);"
                 + "function esc(t){return String(t).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
                 + "D.stops.forEach(function(s,i){L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:"
-                + "'<div class=\"stop\">⚡ '+(D.stops.length>1?'P'+(i+1)+' · ':'')+esc(s.label)+'<small>'+esc(s.name)+'</small></div>',"
+                + "'<div class=\"stop\">" + k.stopSign + "'+(D.stops.length>1?'P'+(i+1)+' · ':'')+esc(s.label)+'<small>'+esc(s.name)+'</small></div>',"
                 + "iconSize:null,iconAnchor:[20,16]})}).addTo(map);});"
-                + "var me=null;function here(la,lo,k){if(!me){me=L.circleMarker([la,lo],{radius:10,color:'#0A0E14',weight:3,"
-                + "fillColor:'#EAF2F7',fillOpacity:1}).addTo(map);}else{me.setLatLng([la,lo]);}split(k);}"
+                + "var me=null;function here(la,lo,k){if(!me){me=L.circleMarker([la,lo],{radius:10,color:'" + k.ring + "',weight:3,"
+                + "fillColor:'" + k.start + "',fillOpacity:1}).addTo(map);}else{me.setLatLng([la,lo]);}split(k);}"
                 + "if(D.here)here(D.here[0],D.here[1],D.progress);"
-                + "map.fitBounds(L.polyline(D.line).getBounds(),{padding:[70,70]});"
+                + "map.fitBounds(L.polyline(D.line).getBounds(),{padding:[" + k.padding + "," + k.padding + "]});"
                 + "</script></body></html>";
     }
 

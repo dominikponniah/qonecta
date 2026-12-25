@@ -161,4 +161,20 @@
     <string name="hql_pc_photo">照片</string>
     <string name="hql_pc_no_trips">尚无行程记录</string>
     <string name="hql_pc_tyres">请检查胎压</string>
+    <string name="hql_pt_more">%1$s：能耗比平时高 %2$d%%</string>
+    <string name="hql_pt_less">%1$s：能耗比平时低 %2$d%%</string>
+    <string name="hql_pt_same">%1$s：能耗与平时差不多</string>
+    <string name="hql_pt_day">%1$s</string>
+    <string name="hql_pt_regen">回收</string>
+    <string name="hql_pt_style">驾驶风格</string>
+    <string name="hql_pt_saves">≈ 少 %1$s kWh</string>
+    <string name="hql_pt_longer">≈ 多 %1$d 分钟</string>
+    <string name="hql_pt_map">在地图上查看</string>
+    <string name="hql_pt_month">月</string>
+    <string name="hql_pt_arrival">到达</string>
+    <string name="hql_pt_battery_there">到达电量</string>
+    <string name="hql_pt_from">起点</string>
+    <string name="hql_pt_edit">修改路线</string>
+    <string name="hql_pt_show">显示已计算的路线</string>
+    <string name="hql_pt_gmaps">在 Google 地图中打开</string>
 </resources>

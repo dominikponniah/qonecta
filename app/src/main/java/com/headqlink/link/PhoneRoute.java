@@ -19,9 +19,6 @@ import android.widget.TextView;
 
 import com.andrerinas.openheadunit.R;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -54,7 +51,21 @@ final class PhoneRoute {
     private static final int[] SOC_CHOICES = {80, 90, 100};
     private final Activity act;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ScrollView root;
+    /** Zwei Seiten: planen (Ziel, Akku, Zeit) und die fertige Route mit der Karte. */
+    private final android.widget.FrameLayout root;
+    private final LinearLayout formPage;
+    private final LinearLayout planPage;
+    private final ScrollView formScroll;
+    private final ScrollView planScroll;
+    private final android.widget.FrameLayout mapBox;
+    private final LinearLayout planBody;
+    private final LinearLayout planBar;
+    /** Die fertige Route ist da, aber man ist zurück beim Planen. */
+    private boolean editing;
+    private boolean wasDeep;
+    /** Wird gerufen, wenn die Seite wechselt (HomeActivity: Zurück-Geste). */
+    Runnable onMoved = () -> {
+    };
     private final LinearLayout col;
     private boolean visible;
     private boolean cloudHeld;
@@ -111,14 +122,101 @@ final class PhoneRoute {
     PhoneRoute(Activity act) {
         this.act = act;
         PhoneCharts.use(act);
-        root = new ScrollView(act);
-        root.setFillViewport(true);
-        root.setBackgroundColor(0x00000000);
+        root = new android.widget.FrameLayout(act);
+        formPage = new LinearLayout(act);
+        formPage.setOrientation(LinearLayout.VERTICAL);
+        formScroll = new ScrollView(act);
+        formScroll.setFillViewport(true);
+        formPage.addView(formScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         PhoneUi.pad(col);
-        root.addView(col);
+        formScroll.addView(col);
+        root.addView(formPage);
+        // Die Route: oben die Karte, darüber ein Blatt mit runden Ecken, unten der Hauptknopf.
+        planPage = new LinearLayout(act);
+        planPage.setOrientation(LinearLayout.VERTICAL);
+        android.widget.FrameLayout top = new android.widget.FrameLayout(act);
+        mapBox = new android.widget.FrameLayout(act);
+        mapBox.setBackgroundColor(PhoneCharts.SOFT);
+        // Die Karte reicht 16 dp unter das Blatt, damit sie hinter seinen runden Ecken weitergeht.
+        android.widget.FrameLayout.LayoutParams mlp = new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
+        mlp.bottomMargin = -dp(16);
+        top.addView(mapBox, mlp);
+        top.setClipChildren(false);
+        planPage.setClipChildren(false);
+        top.addView(backButton(act, this::back));
+        planPage.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 42f));
+        LinearLayout sheet = sheet(act);
+        planScroll = new ScrollView(act);
+        planBody = new LinearLayout(act);
+        planBody.setOrientation(LinearLayout.VERTICAL);
+        planBody.setPadding(dp(PhoneUi.SIDE), dp(20), dp(PhoneUi.SIDE), dp(16));
+        planScroll.addView(planBody);
+        sheet.addView(planScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        planBar = new LinearLayout(act);
+        planBar.setOrientation(LinearLayout.VERTICAL);
+        sheet.addView(planBar);
+        planPage.addView(sheet, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 58f));
+        planPage.setVisibility(View.GONE);
+        root.addView(planPage);
         build();
+    }
+
+    /** Runder Zurück-Knopf auf der Karte. */
+    static View backButton(Activity act, Runnable tap) {
+        float d = act.getResources().getDisplayMetrics().density;
+        android.widget.ImageView iv = new android.widget.ImageView(act);
+        iv.setImageResource(R.drawable.ic_arrow_back);
+        iv.setImageTintList(ColorStateList.valueOf(PhoneCharts.TEXT));
+        iv.setContentDescription(Str.get(R.string.hql_back));
+        int p = Math.round(12 * d);
+        iv.setPadding(p, p, p, p);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(PhoneCharts.PAGE);
+        iv.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), bg, null));
+        iv.setOnClickListener(v -> tap.run());
+        int size = Math.round(48 * d);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(size, size);
+        lp.setMargins(Math.round(12 * d), Math.round(12 * d), 0, 0);
+        iv.setLayoutParams(lp);
+        return iv;
+    }
+
+    /** Das Blatt unter der Karte, oben mit runden Ecken. */
+    static LinearLayout sheet(Activity act) {
+        LinearLayout l = new LinearLayout(act);
+        l.setOrientation(LinearLayout.VERTICAL);
+        float r = 16 * act.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(PhoneCharts.PAGE);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        l.setBackground(bg);
+        return l;
+    }
+
+    /** Die Route mit der Karte ist offen (Zurück führt zum Planen). */
+    boolean deep() {
+        return plan != null && !busy && !editing;
+    }
+
+    void back() {
+        if (!deep()) return;
+        editing = true;
+        paintResult();
+    }
+
+    /** Zeigt die Seite, die zum Stand passt. */
+    private void swapPages() {
+        boolean deep = deep();
+        formPage.setVisibility(deep ? View.GONE : View.VISIBLE);
+        planPage.setVisibility(deep ? View.VISIBLE : View.GONE);
+        if (deep == wasDeep) return;
+        wasDeep = deep;
+        if (deep) planScroll.scrollTo(0, 0);
+        onMoved.run();
     }
 
     View view() {
@@ -188,17 +286,26 @@ final class PhoneRoute {
     // ------------------------------------------------------------------ pantalla
 
     private void build() {
-        col.addView(PhoneUi.title(act, Str.get(R.string.hql_pr_title), 4));
-        TextView intro = text(Str.get(R.string.hql_pr_intro), R.style.HQL_Type_BodyMedium,
-                PhoneCharts.DIM);
-        intro.setPadding(dp(4), 0, dp(4), dp(12));
-        col.addView(intro);
-
-        // ¿A dónde vas?
-        MaterialCardView where = card();
-        LinearLayout in = inner();
-        in.addView(cardTitle(Str.get(R.string.hql_pr_where)));
-        field = M3.field(act);
+        col.addView(PhoneUi.title(act, Str.get(R.string.hql_pr_title), 14));
+        // Suchfeld: Lupe und Text in einem Feld.
+        LinearLayout box = new LinearLayout(act);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(18), 0, dp(12), 0);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(PhoneCharts.TRACK);
+        bg.setCornerRadius(dp(28));
+        box.setBackground(bg);
+        android.widget.ImageView lens = new android.widget.ImageView(act);
+        lens.setImageResource(R.drawable.hql_ph_magnifying_glass);
+        lens.setImageTintList(ColorStateList.valueOf(PhoneCharts.DIM));
+        lens.setOnClickListener(v -> focusField());
+        box.addView(lens, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        field = new TextInputEditText(act);
+        field.setBackground(null);
+        field.setTextAppearance(R.style.HQL_Type_BodyLarge);
+        field.setTextColor(PhoneCharts.TEXT);
+        field.setHintTextColor(PhoneCharts.DIM);
+        field.setPadding(dp(12), 0, 0, 0);
         field.setHint(Str.get(R.string.hql_pr_search_hint));
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -211,31 +318,23 @@ final class PhoneRoute {
             }
             return false;
         });
-        in.addView(M3.outlined(field));
+        box.addView(field, new LinearLayout.LayoutParams(0, dp(54), 1f));
+        col.addView(box);
         whereBody = new LinearLayout(act);
         whereBody.setOrientation(LinearLayout.VERTICAL);
-        in.addView(whereBody);
-        where.addView(in);
-        col.addView(where);
-
-        // Salida: desde dónde, con cuánta batería y cuándo.
-        MaterialCardView depart = card();
-        LinearLayout din = inner();
-        din.addView(cardTitle(Str.get(R.string.hql_pr_depart)));
+        whereBody.setPadding(0, dp(8), 0, 0);
+        col.addView(whereBody);
+        // Abfahrt: von wo, mit wie viel Akku und wann.
         departBody = new LinearLayout(act);
         departBody.setOrientation(LinearLayout.VERTICAL);
-        din.addView(departBody);
-        calcButton = M3.button(act, Str.get(R.string.hql_pr_calc), true);
-        calcButton.setOnClickListener(v -> calculate());
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.topMargin = dp(14);
-        din.addView(calcButton, clp);
-        depart.addView(din);
-        col.addView(spaced(depart));
-
+        departBody.setPadding(0, dp(18), 0, 0);
+        col.addView(departBody);
         resultBody = new LinearLayout(act);
         resultBody.setOrientation(LinearLayout.VERTICAL);
         col.addView(resultBody);
+        calcButton = PhoneUi.primary(act, Str.get(R.string.hql_pr_calc), 0);
+        calcButton.setOnClickListener(v -> calculate());
+        formPage.addView(calcButton);
         paintWhere();
         paintDepart();
         paintResult();
@@ -246,111 +345,120 @@ final class PhoneRoute {
     private void paintWhere() {
         whereBody.removeAllViews();
         if (dest != null) {
-            whereBody.addView(placeRow("📍", dest, () -> {
+            whereBody.addView(placeRow(R.drawable.hql_ph_map_pin, null, dest, () -> {
                 dest = null;
                 vias.clear();
                 round = false;
+                searchingVia = false;
                 dropPlan();
                 paintWhere();
             }));
+            whereBody.addView(PhoneUi.line(act));
             for (int i = 0; i < vias.size(); i++) {
                 final int idx = i;
-                whereBody.addView(placeRow(Str.get(R.string.hql_pr_via_n, i + 1), vias.get(i), () -> {
+                whereBody.addView(placeRow(R.drawable.hql_ph_path, Str.get(R.string.hql_pr_via_n, i + 1), vias.get(i), () -> {
                     vias.remove(idx);
                     dropPlan();
                     paintWhere();
                 }));
+                whereBody.addView(PhoneUi.line(act));
             }
-            LinearLayout row = new LinearLayout(act);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(6), 0, 0);
             if (vias.size() < SavedPlaces.MAX_VIA) {
-                MaterialButton add = M3.button(act, (searchingVia ? "✓ " : "+ ") + Str.get(R.string.hql_pl_add_via), false);
-                add.setOnClickListener(v -> {
+                whereBody.addView(PhoneUi.row(act, searchingVia ? R.drawable.hql_ph_x : R.drawable.hql_ph_plus,
+                        Str.get(R.string.hql_pl_add_via), searchingVia ? Str.get(R.string.hql_pl_via_hint) : "", "", () -> {
                     searchingVia = !searchingVia;
                     results = null;
                     searchNote = null;
                     paintWhere();
                     if (searchingVia) focusField();
-                });
-                row.addView(add);
+                }));
+                whereBody.addView(PhoneUi.line(act));
             }
-            whereBody.addView(row);
             MaterialSwitch rt = new MaterialSwitch(act);
             rt.setText(Str.get(R.string.hql_pl_round_q));
-            rt.setTextColor(PhoneCharts.DIM);
+            rt.setTextAppearance(R.style.HQL_Type_BodyLarge);
+            rt.setTextColor(PhoneCharts.TEXT);
+            rt.setMinHeight(dp(56));
             rt.setChecked(round);
             rt.setOnCheckedChangeListener((b, on) -> {
                 round = on;
                 dropPlan();
             });
             whereBody.addView(rt);
-            if (searchingVia) {
-                TextView hint = small(Str.get(R.string.hql_pl_via_hint));
-                hint.setTextColor(PhoneCharts.ACCENT);
-                whereBody.addView(hint);
-            }
         }
-        // Los atajos (Casa, Trabajo, guardados y recientes) con la caja vacía y sin resultados.
-        if (results == null && !searching) {
-            ChipGroup chips = chipRow();
-            chips.setPadding(0, dp(8), 0, 0);
+        // Zuhause, Arbeit, Gespeicherte und Letzte: solange noch ein Ort zu wählen ist und nichts gesucht wird.
+        if (results == null && !searching && (dest == null || searchingVia)) {
             Config c = new Config(act);
             List<SavedPlaces.Saved> saved = SavedPlaces.parse(c.savedPlaces());
+            boolean any = false;
             for (SavedPlaces.Saved s : saved) {
-                String label = SavedPlaces.HOME.equals(s.tag) ? "🏠 " + Str.get(R.string.hql_pl_home)
-                        : SavedPlaces.WORK.equals(s.tag) ? "💼 " + Str.get(R.string.hql_pl_work) : "★ " + s.name;
-                chips.addView(chip(label, () -> chooseSaved(s)));
+                boolean home = SavedPlaces.HOME.equals(s.tag);
+                boolean work = SavedPlaces.WORK.equals(s.tag);
+                if (any) whereBody.addView(PhoneUi.line(act));
+                any = true;
+                whereBody.addView(shortcut(home ? R.drawable.hql_ph_house : work ? R.drawable.hql_ph_briefcase : R.drawable.hql_ph_star,
+                        home ? Str.get(R.string.hql_pl_home) : work ? Str.get(R.string.hql_pl_work) : s.name, "", () -> chooseSaved(s)));
             }
             int n = 0;
             for (RoutePlanner.Place p : PlaceSearch.recents(c.recentPlaces())) {
                 if (isSaved(saved, p)) continue; // Casa ya sale con su atajo: no otra vez como reciente
                 if (n++ >= 5) break;
-                chips.addView(chip("🕓 " + p.name, () -> choose(p)));
+                if (any) whereBody.addView(PhoneUi.line(act));
+                any = true;
+                whereBody.addView(shortcut(R.drawable.hql_ph_clock_counter_clockwise, p.name, p.detail == null || p.detail.equals(p.name) ? "" : p.detail,
+                        () -> choose(p)));
             }
-            if (chips.getChildCount() > 0) whereBody.addView(chips);
+            // Beim ersten Mal steht hier, wozu die Seite gut ist.
+            if (!any && dest == null) {
+                TextView intro = text(Str.get(R.string.hql_pr_intro), R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
+                intro.setPadding(0, dp(8), 0, 0);
+                whereBody.addView(intro);
+            }
         }
         if (searching) whereBody.addView(small(Str.get(R.string.hql_pr_searching)));
         if (searchNote != null) whereBody.addView(small(searchNote));
         if (results != null) {
+            boolean first = true;
             for (RoutePlanner.Place p : results) {
-                View r = row(p.name, p.detail == null ? "" : p.detail);
-                r.setClickable(true);
-                r.setBackgroundResource(android.R.drawable.list_selector_background);
-                r.setOnClickListener(v -> choose(p));
-                whereBody.addView(r);
+                if (!first) whereBody.addView(PhoneUi.line(act));
+                first = false;
+                whereBody.addView(shortcut(R.drawable.hql_ph_map_pin, p.name, p.detail == null ? "" : p.detail, () -> choose(p)));
             }
         }
     }
 
-    /** Un lugar elegido: el icono o «Parada 1», el nombre, su dirección y una ✕ para quitarlo. */
-    private View placeRow(String lead, RoutePlanner.Place p, Runnable remove) {
-        LinearLayout v = new LinearLayout(act);
-        v.setGravity(Gravity.CENTER_VERTICAL);
-        v.setPadding(0, dp(8), 0, 0);
-        TextView l = text(lead, R.style.HQL_Type_LabelLarge, PhoneCharts.ACCENT);
-        l.setPadding(0, 0, dp(10), 0);
-        v.addView(l);
-        LinearLayout t = new LinearLayout(act);
-        t.setOrientation(LinearLayout.VERTICAL);
-        TextView name = text(p.name, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(name);
-        if (p.detail != null && !p.detail.isEmpty() && !p.detail.equals(p.name)) {
-            TextView d = text(p.detail, R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
-            d.setSingleLine(true);
-            d.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            t.addView(d);
+    /** Ein Ort zum Antippen; lange Namen und Adressen werden gekürzt. */
+    private View shortcut(int icon, String name, String detail, Runnable tap) {
+        LinearLayout r = PhoneUi.row(act, icon, name, detail, "", tap);
+        LinearLayout t = (LinearLayout) r.getChildAt(1);
+        for (int i = 0; i < t.getChildCount(); i++) {
+            ((TextView) t.getChildAt(i)).setMaxLines(i == 0 ? 1 : 2);
+            ((TextView) t.getChildAt(i)).setEllipsize(android.text.TextUtils.TruncateAt.END);
         }
-        v.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView x = text("✕", R.style.HQL_Type_TitleMedium, PhoneCharts.FAINT);
-        x.setPadding(dp(14), dp(6), dp(6), dp(6));
-        x.setClickable(true);
-        x.setBackgroundResource(android.R.drawable.list_selector_background);
-        x.setOnClickListener(vv -> remove.run());
-        v.addView(x);
-        return v;
+        return r;
+    }
+
+    /** Ein gewählter Ort: Symbol, Name, Adresse (oder „Stopp 1") und ein X zum Entfernen. */
+    private View placeRow(int icon, String lead, RoutePlanner.Place p, Runnable remove) {
+        String detail = p.detail == null || p.detail.equals(p.name) ? "" : p.detail;
+        LinearLayout r = (LinearLayout) shortcut(icon, p.name, lead == null ? detail : detail.isEmpty() ? lead : lead + " · " + detail, null);
+        r.addView(removeButton(remove));
+        return r;
+    }
+
+    private View removeButton(Runnable remove) {
+        android.widget.ImageView x = new android.widget.ImageView(act);
+        x.setImageResource(R.drawable.hql_ph_x);
+        x.setImageTintList(ColorStateList.valueOf(PhoneCharts.DIM));
+        x.setContentDescription(Str.get(R.string.hql_pr_remove));
+        int p = dp(14);
+        x.setPadding(p, p, p, p);
+        x.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), null, null));
+        x.setOnClickListener(v -> remove.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        lp.setMarginEnd(-p);
+        x.setLayoutParams(lp);
+        return x;
     }
 
     /** Buscar lo escrito (al pulsar «Buscar» en el teclado, no con cada letra: normas de uso de los buscadores). */
@@ -498,6 +606,7 @@ final class PhoneRoute {
 
     /** Lo elegido ha cambiado: el plan de antes ya no vale. */
     private void dropPlan() {
+        editing = false;
         if (plan == null && error == null) return;
         plan = null;
         charge = null;
@@ -513,51 +622,60 @@ final class PhoneRoute {
         // Desde dónde: aquí (la última posición del móvil) o Casa.
         SavedPlaces.Saved home = SavedPlaces.tagged(SavedPlaces.parse(new Config(act).savedPlaces()), SavedPlaces.HOME);
         if (home == null) fromHome = false;
+        departBody.addView(text(Str.get(R.string.hql_pr_depart), R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
         if (home != null) {
-            ChipGroup from = chipRow();
-            from.setSingleSelection(true);
-            from.addView(choice(Str.get(R.string.hql_pr_from_here), !fromHome, () -> setFromHome(false)));
-            from.addView(choice(Str.get(R.string.hql_pr_from_home), fromHome, () -> setFromHome(true)));
-            departBody.addView(from);
+            departBody.addView(PhoneUi.row(act, R.drawable.hql_ph_navigation_arrow, Str.get(R.string.hql_pt_from), "",
+                    Str.get(fromHome ? R.string.hql_pr_from_home : R.string.hql_pr_from_here), this::askFrom));
+            departBody.addView(PhoneUi.line(act));
         }
-        // La batería al salir.
-        departBody.addView(subhead(Str.get(R.string.hql_pr_battery)));
-        double proposed = proposedSoc();
         departShown = proposedLine();
-        departBody.addView(small(departShown));
-        ChipGroup socs = chipRow();
-        socs.setSingleSelection(true);
-        double now = socNow();
-        if (!Double.isNaN(proposed)) {
-            long p = Math.round(proposed);
-            socs.addView(choice(p + " %", Double.isNaN(socChosen), () -> setSoc(Double.NaN)));
+        departBody.addView(PhoneUi.row(act, R.drawable.hql_ph_battery_medium, Str.get(R.string.hql_pr_battery), departShown,
+                Math.round(socNow()) + " %", this::chooseSoc));
+        departBody.addView(PhoneUi.line(act));
+        departBody.addView(PhoneUi.row(act, R.drawable.hql_ph_clock, Str.get(R.string.hql_pr_when), "", departAt == 0 ? Str.get(R.string.hql_pr_now)
+                : Str.get(sameDay(departAt, System.currentTimeMillis()) ? R.string.hql_pr_today_at : R.string.hql_pr_tomorrow_at, hhmm(departAt)),
+                this::askWhen));
+        if (calcButton != null) calcButton.setEnabled(!busy);
+    }
+
+    /** Eine kurze Liste zur Wahl; jede Zeile mit ihrer Wirkung. */
+    private void pick(int title, List<String> labels, List<Runnable> taps) {
+        new MaterialAlertDialogBuilder(act)
+                .setTitle(Str.get(title))
+                .setItems(labels.toArray(new String[0]), (d, i) -> taps.get(i).run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void askFrom() {
+        pick(R.string.hql_pt_from, java.util.Arrays.asList(Str.get(R.string.hql_pr_from_here), Str.get(R.string.hql_pr_from_home)),
+                java.util.Arrays.asList(() -> setFromHome(false), () -> setFromHome(true)));
+    }
+
+    /** Akku bei Abfahrt: der Stand des Autos, übliche Werte oder ein eigener. */
+    private void chooseSoc() {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> taps = new ArrayList<>();
+        if (!Double.isNaN(proposedSoc())) {
+            labels.add(proposedLine());
+            taps.add(() -> setSoc(Double.NaN));
         }
-        boolean other = !Double.isNaN(socChosen);
         for (int v : SOC_CHOICES) {
-            // Sin nube ni % indicado, el plan sale con el 80 %: marcado.
-            boolean on = Double.isNaN(socChosen) ? Double.isNaN(proposed) && v == 80 : Math.round(socChosen) == v;
-            if (on) other = false;
-            socs.addView(choice(v + " %", on, () -> setSoc(v)));
+            labels.add(v + " %");
+            taps.add(() -> setSoc(v));
         }
-        String otherLabel = other ? Math.round(now) + " %" : Str.get(R.string.hql_pr_battery_other);
-        socs.addView(choice(otherLabel, other, this::askSoc));
-        departBody.addView(socs);
-        // Cuándo.
-        departBody.addView(subhead(Str.get(R.string.hql_pr_when)));
-        ChipGroup when = chipRow();
-        when.setSingleSelection(true);
-        boolean tomorrow = departAt > 0 && !sameDay(departAt, System.currentTimeMillis());
-        when.addView(choice(Str.get(R.string.hql_pr_now), departAt == 0, () -> {
+        labels.add(Str.get(R.string.hql_pr_battery_other));
+        taps.add(this::askSoc);
+        pick(R.string.hql_pr_battery, labels, taps);
+    }
+
+    private void askWhen() {
+        pick(R.string.hql_pr_when, java.util.Arrays.asList(Str.get(R.string.hql_pr_now), Str.get(R.string.hql_pr_today_pick),
+                Str.get(R.string.hql_pr_tomorrow_pick)), java.util.Arrays.asList(() -> {
             departAt = 0;
             dropPlan();
             paintDepart();
-        }));
-        when.addView(choice(departAt > 0 && !tomorrow ? Str.get(R.string.hql_pr_today_at, hhmm(departAt)) : Str.get(R.string.hql_pr_today_pick),
-                departAt > 0 && !tomorrow, () -> pickTime(false)));
-        when.addView(choice(tomorrow ? Str.get(R.string.hql_pr_tomorrow_at, hhmm(departAt)) : Str.get(R.string.hql_pr_tomorrow_pick),
-                tomorrow, () -> pickTime(true)));
-        departBody.addView(when);
-        if (calcButton != null) calcButton.setEnabled(!busy);
+        }, () -> pickTime(false), () -> pickTime(true)));
     }
 
     private void setFromHome(boolean home) {
@@ -676,6 +794,7 @@ final class PhoneRoute {
         error = null;
         plan = null;
         charge = null;
+        editing = false;
         paintDepart();
         paintResult();
         RoutePlanner.Place to = dest;
@@ -711,8 +830,8 @@ final class PhoneRoute {
                 error = why == null ? null : why.isEmpty() ? Str.get(R.string.hql_pr_no_origin) : Str.get(R.string.hql_pr_failed, why);
                 paintDepart();
                 paintResult();
-                // El resultado sale debajo del botón, fuera de la vista: se baja hasta él.
-                root.post(() -> root.smoothScrollTo(0, resultBody.getTop()));
+                // Eine Meldung steht unter den Angaben: dorthin rollen.
+                if (plan == null) formScroll.post(() -> formScroll.smoothScrollTo(0, resultBody.getTop()));
             });
         }, "hql-phone-plan").start();
     }
@@ -795,27 +914,42 @@ final class PhoneRoute {
         ChargePlanner.Result cp = charge;
         paintedCharge = cp;
         paintedVersion = p == null ? -1 : p.chargerVersion;
+        paintForm(p);
+        if (p == null || busy) {
+            planBody.removeAllViews();
+            planBar.removeAllViews();
+            dropMap();
+        } else {
+            paintSheet(p, cp);
+        }
+        swapPages();
+    }
+
+    /** Unter den Angaben beim Planen: Rechnung läuft, Fehler, die schon berechnete und die vorgemerkte Route. */
+    private void paintForm(RoutePlanner.Plan p) {
         resultBody.removeAllViews();
+        if (busy) resultBody.addView(warn(Str.get(R.string.hql_pr_calculating), PhoneCharts.DIM));
+        else if (error != null) resultBody.addView(warn(error, PhoneCharts.WARN));
+        else if (p != null) {
+            resultBody.addView(PhoneUi.line(act));
+            resultBody.addView(PhoneUi.row(act, R.drawable.hql_ph_path, Str.get(R.string.hql_pt_show), p.destination, "", () -> {
+                editing = false;
+                paintResult();
+            }));
+        }
         PlannedTrip saved = PlannedTrip.peek(act);
-        if (saved != null) resultBody.addView(spaced(savedCard(saved)));
-        if (busy) {
-            resultBody.addView(spaced(message(Str.get(R.string.hql_pr_calculating), PhoneCharts.DIM)));
-            dropMap();
-            return;
+        if (saved != null) {
+            resultBody.addView(PhoneUi.line(act));
+            resultBody.addView(savedRow(saved));
         }
-        if (error != null) {
-            resultBody.addView(spaced(message(error, PhoneCharts.WARN)));
-            dropMap();
-            return;
-        }
-        if (p == null) {
-            dropMap();
-            return;
-        }
-        MaterialCardView card = card();
-        LinearLayout in = inner();
-        TextView title = text(p.destination, R.style.HQL_Type_TitleLarge, PhoneCharts.TEXT);
-        title.setSingleLine(true);
+    }
+
+    /** Das Blatt unter der Karte: Ziel, Ankunft, Akku und Wetter dort, Ladestopps und was man damit tun kann. */
+    private void paintSheet(RoutePlanner.Plan p, ChargePlanner.Result cp) {
+        LinearLayout in = planBody;
+        in.removeAllViews();
+        TextView title = text(p.destination, R.style.HQL_Type_HeadlineSmall, PhoneCharts.TEXT);
+        title.setMaxLines(2);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         in.addView(title);
         String drive = DriveTab.duration(p.totalSeconds);
@@ -824,45 +958,61 @@ final class PhoneRoute {
         String sum = stops ? Str.get(R.string.hql_pr_summary, p.totalKm, drive, DriveTab.duration(Math.round(cp.chargeMinutes * 60)))
                 : cp != null && cp.outcome == ChargePlanner.Outcome.NO_STOPS ? Str.get(R.string.hql_pr_summary_nostop, p.totalKm, drive)
                 : Str.get(R.string.hql_pr_summary_drive, p.totalKm, drive);
-        in.addView(text(sum, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT));
+        in.addView(text(sum, R.style.HQL_Type_BodyMedium, PhoneCharts.DIM));
+        // Drei Zahlen: wann man ankommt, mit wie viel Akku und welches Wetter dort ist.
+        List<String> f = new ArrayList<>();
+        long at = arriveAt(p.departAtMs, System.currentTimeMillis(), p.totalSeconds, stops ? cp.chargeMinutes : 0);
+        f.add("≈ " + hhmm(at));
+        f.add(Str.get(p.roundTrip ? R.string.hql_pl_back : R.string.hql_pt_arrival));
+        boolean low = false;
         if (cp != null && cp.outcome != ChargePlanner.Outcome.NO_CHARGER) {
-            TextView arrive = text(Str.get(R.string.hql_pr_arrive, cp.arrivalPct), R.style.HQL_Type_TitleMedium,
-                    cp.arrivalPct < new Config(act).planArrivePct() - 0.5 ? PhoneCharts.WARN : PhoneCharts.OK);
-            arrive.setPadding(0, dp(4), 0, 0);
-            in.addView(arrive);
+            f.add("≈ " + Math.round(cp.arrivalPct) + "\u00A0%");
+            f.add(Str.get(R.string.hql_pt_battery_there));
+            low = cp.arrivalPct < new Config(act).planArrivePct() - 0.5;
         }
-        // La salida y el tiempo en el destino a la hora de llegada.
-        String when = p.departAtMs > 0 ? Str.get(sameDay(p.departAtMs, System.currentTimeMillis()) ? R.string.hql_pr_today_at
-                : R.string.hql_pr_tomorrow_at, hhmm(p.departAtMs)) : Str.get(R.string.hql_pr_now);
-        String wx = p.destCode >= 0 && !Double.isNaN(p.destTemp)
-                ? " · " + Str.get(R.string.hql_pr_weather, RouteTab.weatherText(p.destCode), p.destTemp) : "";
-        in.addView(small(Str.get(R.string.hql_pr_depart) + ": " + when + wx));
-        TextView note = small(Str.get(R.string.hql_pr_osrm_note));
-        note.setPadding(0, dp(8), 0, 0);
-        in.addView(note);
-        if (p.flatElevation) in.addView(small(Str.get(R.string.hql_pr_flat)));
-
+        if (p.destCode >= 0 && !Double.isNaN(p.destTemp)) {
+            f.add(Math.round(p.destTemp) + "\u00A0°C");
+            f.add(RouteTab.weatherText(p.destCode));
+        }
+        LinearLayout figures = PhoneUi.figures(act, f.toArray(new String[0]));
+        figures.setPadding(0, dp(14), 0, dp(12));
+        if (low) ((TextView) ((ViewGroup) figures.getChildAt(1)).getChildAt(0)).setTextColor(PhoneCharts.WARN);
+        in.addView(figures);
+        if (p.departAtMs > 0) {
+            in.addView(small(Str.get(R.string.hql_pr_depart) + ": " + Str.get(sameDay(p.departAtMs, System.currentTimeMillis())
+                    ? R.string.hql_pr_today_at : R.string.hql_pr_tomorrow_at, hhmm(p.departAtMs))));
+        }
         if (cp == null) {
             boolean reev = CarSpec.current().reev || (CarCloud.car().hasData() && CarCloud.car().status.reev());
             if (reev) in.addView(warn(Str.get(R.string.hql_pr_reev), PhoneCharts.DIM));
         } else {
             paintPlan(in, p, cp);
         }
-        // El mapa: el trazado y las paradas (sin perfil de alturas).
-        in.addView(mapView(p, cp));
-        LinearLayout actions = new LinearLayout(act);
-        actions.setOrientation(LinearLayout.VERTICAL);
-        actions.setPadding(0, dp(12), 0, 0);
-        MaterialButton use = M3.button(act, Str.get(R.string.hql_pr_use_next), true);
-        use.setOnClickListener(v -> saveForNext());
-        actions.addView(use, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        // Sin paradas de carga, «Ir con las paradas» no tiene sentido: solo «Ir».
-        MaterialButton go = M3.button(act, Str.get(stops ? R.string.hql_plan_go : R.string.hql_go), false);
+        in.addView(PhoneUi.line(act));
+        in.addView(PhoneUi.row(act, R.drawable.hql_ph_bookmark_simple, Str.get(R.string.hql_pr_use_next), "", "", this::saveForNext));
+        PlannedTrip saved = PlannedTrip.peek(act);
+        if (saved != null) {
+            in.addView(PhoneUi.line(act));
+            in.addView(savedRow(saved));
+        }
+        in.addView(PhoneUi.line(act));
+        in.addView(PhoneUi.row(act, R.drawable.hql_ph_pencil_simple, Str.get(R.string.hql_pt_edit), "", "", this::back));
+        in.addView(small(Str.get(R.string.hql_pr_osrm_note)));
+        if (p.flatElevation) in.addView(small(Str.get(R.string.hql_pr_flat)));
+        View m = mapView(p, cp);
+        if (m.getParent() != mapBox) {
+            mapBox.removeAllViews();
+            mapBox.addView(m, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        planBar.removeAllViews();
+        MaterialButton go = PhoneUi.primary(act, Str.get(R.string.hql_pt_gmaps), R.drawable.hql_ph_navigation_arrow_fill);
         go.setOnClickListener(v -> NavApps.goWithStops(act, p, charge));
-        actions.addView(go, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        in.addView(actions);
-        card.addView(in);
-        resultBody.addView(spaced(card));
+        planBar.addView(go);
+    }
+
+    /** Ankunft (Uhrzeit in ms): Abfahrt oder jetzt, dazu Fahren und Laden. */
+    static long arriveAt(long departAtMs, long nowMs, long driveSeconds, double chargeMinutes) {
+        return Math.max(departAtMs, nowMs) + driveSeconds * 1000 + Math.round(chargeMinutes * 60_000);
     }
 
     /**
@@ -890,30 +1040,21 @@ final class PhoneRoute {
         PlannedTrip.save(act, t);
         if (RoutePlanner.get() != null) RoutePlanner.offerPlanned(act, 0);
         paintResult();
-        root.post(() -> root.smoothScrollTo(0, resultBody.getTop()));
     }
 
-    /** La ruta guardada para el próximo viaje: a dónde, con cuántas paradas, hasta cuándo vale y «Quitar». */
-    private View savedCard(PlannedTrip t) {
-        MaterialCardView card = card();
-        card.setStrokeColor(PhoneCharts.ACCENT);
-        LinearLayout in = inner();
-        in.addView(text("✓ " + Str.get(R.string.hql_pr_saved_title), R.style.HQL_Type_TitleMedium,
-                PhoneCharts.OK));
+    /** Die für die nächste Fahrt vorgemerkte Route: wohin, wie viele Stopps, bis wann, und ein X zum Entfernen. */
+    private View savedRow(PlannedTrip t) {
         String until = android.text.format.DateFormat.format(
                 android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEjmm"), t.expiresAtMs()).toString();
-        TextView body = text(Str.get(R.string.hql_pr_saved_text, t.dest.name, PlannedTrip.stopsText(t.stops.size()), until),
-                R.style.HQL_Type_BodyMedium, PhoneCharts.DIM);
-        body.setPadding(0, dp(4), 0, 0);
-        in.addView(body);
-        if (RoutePlanner.get() != null) in.addView(small(Str.get(R.string.hql_pr_saved_now)));
-        in.addView(textButton(Str.get(R.string.hql_pr_remove), () -> {
+        String body = Str.get(R.string.hql_pr_saved_text, t.dest.name, PlannedTrip.stopsText(t.stops.size()), until);
+        if (RoutePlanner.get() != null) body += "\n" + Str.get(R.string.hql_pr_saved_now);
+        LinearLayout r = PhoneUi.row(act, R.drawable.hql_ph_bookmark_simple, Str.get(R.string.hql_pr_saved_title), body, "", null);
+        r.addView(removeButton(() -> {
             PlannedTrip.clear(act);
             L.i("ruta del móvil: quitada la guardada para el próximo viaje");
             paintResult();
         }));
-        card.addView(in);
-        return card;
+        return r;
     }
 
     /** El plan de carga: el consejo de velocidad, los tramos del viaje y cada parada con «Cambiar» e «Ir». */
@@ -925,7 +1066,11 @@ final class PhoneRoute {
                     cp.kmMark(cp.stops.get(cp.stops.size() - 1).km)), PhoneCharts.WARN));
         }
         double cost = ChargePlanner.cost(cp, new Config(act).fastChargePrice());
-        if (!cp.stops.isEmpty() && cost >= 0.5) in.addView(small(Str.get(R.string.hql_pr_cost, Money.format(cost, 0))));
+        if (!cp.stops.isEmpty() && cost >= 0.5) {
+            TextView t = small(Str.get(R.string.hql_pr_cost, Money.format(cost, 0)));
+            t.setPadding(0, 0, 0, dp(12));
+            in.addView(t);
+        }
         // Consejo de velocidad, o la elegida con su «Quitar».
         if (cp.speedCap > 0) {
             in.addView(warn(Str.get(R.string.hql_speed_capped, cp.speedCap), PhoneCharts.OK));
@@ -956,54 +1101,53 @@ final class PhoneRoute {
             addStopControls(in, cp);
             return;
         }
-        in.addView(subhead(Str.get(R.string.hql_plan_title)));
         int n = 1;
         for (ChargePlanner.Stop st : cp.stops) {
             final int idx = n - 1;
-            LinearLayout block = new LinearLayout(act);
-            block.setOrientation(LinearLayout.VERTICAL);
-            block.setPadding(0, dp(10), 0, 0);
-            TextView name = text(n++ + ". " + (draft != null && draft.isPinned(st.charger) ? "📌 " : "") + RoutePlanner.chargerName(st.charger),
-                    R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
-            name.setSingleLine(true);
-            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            block.addView(name);
+            boolean mine = draft != null && draft.isAdded(st.charger);
             boolean low = ChargePlanner.lowVolts(st.charger, cp.carVolts);
             String line = Str.get(R.string.hql_plan_stop_line, cp.kmMark(st.km), st.arrivePct, st.departPct,
-                    DriveTab.duration(Math.round(st.minutes * 60))) + " · " + RouteTab.kwText(st.charger)
-                    + (low ? " · " + Str.get(R.string.hql_charger_low_volts, st.charger.maxVolts) : "");
-            block.addView(text(line, R.style.HQL_Type_BodyMedium, low ? PhoneCharts.WARN : PhoneCharts.ACCENT));
-            double kwh = Math.max(0, st.departPct - st.arrivePct) / 100.0 * cp.capacityKwh;
-            double stopCost = RouteTab.stopCost(st.charger, kwh, st.minutes);
+                    DriveTab.duration(Math.round(st.minutes * 60))) + " · " + RouteTab.kwText(st.charger);
             if (!Double.isNaN(st.charger.adHocKwh)) {
-                String price = RouteTab.adHocText(st.charger)
+                double kwh = Math.max(0, st.departPct - st.arrivePct) / 100.0 * cp.capacityKwh;
+                double stopCost = RouteTab.stopCost(st.charger, kwh, st.minutes);
+                line += "\n" + RouteTab.adHocText(st.charger)
                         + (Double.isNaN(stopCost) ? "" : " · " + Str.get(R.string.hql_adhoc_stop_cost, Money.formatEur(stopCost)));
-                block.addView(text(price, R.style.HQL_Type_BodySmall, PhoneCharts.DIM));
             }
-            LinearLayout btns = new LinearLayout(act);
-            btns.setGravity(Gravity.END);
-            if (draft != null && draft.isAdded(st.charger)) {
-                // Una parada añadida a mano no se «cambia»: se quita (y el plan vuelve a elegir).
-                block.addView(text(Str.get(R.string.hql_add_stop_mine), R.style.HQL_Type_LabelMedium,
-                        PhoneCharts.ACCENT));
-                MaterialButton drop = M3.button(act, Str.get(R.string.hql_add_stop_remove), false);
-                drop.setOnClickListener(v -> {
-                    draft.unpin(st.charger);
-                    refreshCharge();
-                });
-                btns.addView(drop);
-            } else {
-                MaterialButton change = M3.button(act, Str.get(R.string.hql_plan_change), false);
-                change.setOnClickListener(v -> openStopChange(idx));
-                btns.addView(change);
+            if (mine) line += "\n" + Str.get(R.string.hql_add_stop_mine);
+            in.addView(PhoneUi.line(act));
+            LinearLayout r = PhoneUi.row(act, R.drawable.hql_ph_charging_station, n++ + ". " + RoutePlanner.chargerName(st.charger), line, "",
+                    () -> openStop(idx, st, mine));
+            if (low) {
+                TextView w = text(Str.get(R.string.hql_charger_low_volts, st.charger.maxVolts), R.style.HQL_Type_BodySmall, PhoneCharts.WARN);
+                ((LinearLayout) r.getChildAt(1)).addView(w);
             }
-            MaterialButton go = M3.button(act, Str.get(R.string.hql_go), false);
-            go.setOnClickListener(v -> NavApps.go(act, st.charger.lat, st.charger.lon));
-            btns.addView(go);
-            block.addView(btns);
-            in.addView(block);
+            in.addView(r);
         }
         addStopControls(in, cp);
+    }
+
+    /** Ein Ladestopp angetippt: ändern (oder, selbst hinzugefügt, entfernen) oder nur dorthin fahren. */
+    private void openStop(int idx, ChargePlanner.Stop st, boolean mine) {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> taps = new ArrayList<>();
+        labels.add(Str.get(R.string.hql_pt_gmaps));
+        taps.add(() -> NavApps.go(act, st.charger.lat, st.charger.lon));
+        if (mine) {
+            labels.add(Str.get(R.string.hql_add_stop_remove));
+            taps.add(() -> {
+                if (draft != null) draft.unpin(st.charger);
+                refreshCharge();
+            });
+        } else {
+            labels.add(Str.get(R.string.hql_plan_change));
+            taps.add(() -> openStopChange(idx));
+        }
+        new MaterialAlertDialogBuilder(act)
+                .setTitle(RoutePlanner.chargerName(st.charger))
+                .setItems(labels.toArray(new String[0]), (d, i) -> taps.get(i).run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /** Las añadidas a las que no se llega (lo dice el plan) y el botón «Añadir parada de carga». */
@@ -1015,11 +1159,8 @@ final class PhoneRoute {
                 refreshCharge();
             }));
         }
-        MaterialButton add = M3.button(act, "+ " + Str.get(R.string.hql_add_stop), false);
-        add.setOnClickListener(v -> openAddStop());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        in.addView(add, lp);
+        in.addView(PhoneUi.line(act));
+        in.addView(PhoneUi.row(act, R.drawable.hql_ph_plus, Str.get(R.string.hql_add_stop), "", "", this::openAddStop));
     }
 
     /**
@@ -1237,14 +1378,12 @@ final class PhoneRoute {
         if (cp != null) for (ChargePlanner.Stop s : cp.stops) k.append('/').append(Math.round(s.km)).append(':').append(Math.round(s.departPct));
         String key = k.toString();
         if (map != null && key.equals(mapKey)) {
-            ViewGroup parent = (ViewGroup) map.getParent();
-            if (parent != null) parent.removeView(map);
+            return map;
         } else {
             dropMap();
             try {
-                // Dentro de la lista: deslizar arriba y abajo mueve la lista (el mapa ocupa casi la pantalla y, si se quedara
-                // el gesto, no se llegaría a los botones de debajo); de lado y con dos dedos, el mapa.
-                map = RouteMap.web(act, RouteMap.html(p, cp, draft));
+                map = RouteMap.web(act, RouteMap.html(p, cp, draft, RouteMap.Look.phone(act)));
+                map.setBackgroundColor(PhoneCharts.SOFT);
                 mapKey = key;
             } catch (RuntimeException e) {
                 L.w("ruta del móvil: sin WebView para el mapa (" + e.getClass().getSimpleName() + ")");
@@ -1253,9 +1392,6 @@ final class PhoneRoute {
                 return new View(act);
             }
         }
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260));
-        lp.topMargin = dp(12);
-        map.setLayoutParams(lp);
         return map;
     }
 
@@ -1293,46 +1429,6 @@ final class PhoneRoute {
         if (imm != null && field != null) imm.hideSoftInputFromWindow(field.getWindowToken(), 0);
     }
 
-    /**
-     * Una fila de fichas que fluye: varias por fila cuando caben, con poco hueco entre ellas (10-11: con la letra grande
-     * del móvil salían casi una por fila). Cada ficha ya guarda sus 48 dp de alto para el dedo: sin más hueco entre filas.
-     */
-    private ChipGroup chipRow() {
-        ChipGroup g = new ChipGroup(act);
-        g.setChipSpacingHorizontal(dp(6));
-        g.setChipSpacingVertical(0);
-        return g;
-    }
-
-    /** Ficha con menos relleno a los lados que la de serie, para que quepan más por fila. */
-    private Chip slim(String label) {
-        Chip c = new Chip(act, null, com.google.android.material.R.attr.chipStyle);
-        c.setText(label);
-        c.setTextStartPadding(dp(5));
-        c.setTextEndPadding(dp(5));
-        return c;
-    }
-
-    /** Un atajo (Casa, un guardado, un reciente): el nombre recortado a media fila, para que siempre quepan dos. */
-    private Chip chip(String label, Runnable tap) {
-        Chip c = slim(label);
-        c.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        // El ancho de la tarjeta: la pantalla menos el margen de la página y el relleno de la tarjeta (18 dp por lado).
-        int row = act.getResources().getDisplayMetrics().widthPixels - 2 * dp(PhoneUi.SIDE) - 2 * dp(18);
-        c.setMaxWidth(Math.min(dp(220), (row - dp(6)) / 2));
-        c.setOnClickListener(v -> tap.run());
-        return c;
-    }
-
-    /** Una opción de una fila de opciones (la elegida, marcada). */
-    private Chip choice(String label, boolean on, Runnable tap) {
-        Chip c = slim(label);
-        c.setCheckable(true);
-        c.setChecked(on);
-        c.setOnClickListener(v -> tap.run());
-        return c;
-    }
-
     private MaterialButton textButton(String label, Runnable tap) {
         MaterialButton b = M3.button(act, label, false);
         b.setOnClickListener(v -> tap.run());
@@ -1342,22 +1438,10 @@ final class PhoneRoute {
         return b;
     }
 
-    private View message(String s, int color) {
-        MaterialCardView card = card();
-        LinearLayout in = inner();
-        in.addView(text(s, R.style.HQL_Type_BodyMedium, color));
-        card.addView(in);
-        return card;
-    }
-
     private TextView warn(String s, int color) {
         TextView t = text(s, R.style.HQL_Type_BodyMedium, color);
         t.setPadding(0, dp(10), 0, 0);
         return t;
-    }
-
-    private TextView cardTitle(String s) {
-        return text(s, R.style.HQL_Type_TitleMedium, PhoneCharts.TEXT);
     }
 
     /** Título pequeño dentro de una tarjeta, con una raya encima (como en «Mi coche»). */
@@ -1374,50 +1458,10 @@ final class PhoneRoute {
         return v;
     }
 
-    private View row(String title, String line) {
-        LinearLayout v = new LinearLayout(act);
-        v.setOrientation(LinearLayout.VERTICAL);
-        v.setPadding(0, dp(8), 0, dp(4));
-        TextView t = text(title, R.style.HQL_Type_BodyLarge, PhoneCharts.TEXT);
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        v.addView(t);
-        if (!line.isEmpty()) {
-            TextView l = text(line, R.style.HQL_Type_BodySmall, PhoneCharts.DIM);
-            l.setMaxLines(2);
-            l.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            v.addView(l);
-        }
-        return v;
-    }
-
     private TextView small(String s) {
         TextView t = text(s, R.style.HQL_Type_BodySmall, PhoneCharts.FAINT);
         t.setPadding(0, dp(6), 0, 0);
         return t;
-    }
-
-    private LinearLayout inner() {
-        LinearLayout in = new LinearLayout(act);
-        in.setOrientation(LinearLayout.VERTICAL);
-        in.setPadding(dp(18), dp(16), dp(18), dp(16));
-        return in;
-    }
-
-    private View spaced(View v) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        v.setLayoutParams(lp);
-        return v;
-    }
-
-    private MaterialCardView card() {
-        MaterialCardView c = new MaterialCardView(act, null, com.google.android.material.R.attr.materialCardViewOutlinedStyle);
-        c.setCardBackgroundColor(PhoneCharts.CARD);
-        c.setStrokeColor(PhoneCharts.GRID);
-        c.setRadius(dp(PhoneUi.RADIUS));
-        c.setRippleColor(ColorStateList.valueOf(PhoneCharts.RIPPLE));
-        return c;
     }
 
     private TextView text(String s, int appearance, int color) {
