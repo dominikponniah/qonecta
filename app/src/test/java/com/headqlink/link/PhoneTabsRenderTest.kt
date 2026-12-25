@@ -102,7 +102,7 @@ class PhoneTabsRenderTest {
         Thread.sleep(500)
         idle(300)
         val d = PhoneInsights.Data()
-        d.trips = SampleRoute.trips(app)
+        d.trips = SampleRoute.trips()
         d.price = 0.27
         d.account = true
         d.cloud = CarCloud.car()

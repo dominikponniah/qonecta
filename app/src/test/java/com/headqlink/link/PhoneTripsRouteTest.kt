@@ -84,7 +84,7 @@ class PhoneTripsRouteTest {
     @Test
     fun everyPartOfTheOldPageIsReachable() {
         val pi = insights(PhoneInsights.Data().apply {
-            trips = SampleRoute.trips(app)
+            trips = SampleRoute.trips()
             price = 0.2
         })
         assertTrue(texts(pi.view()).contains(Str.get(R.string.hql_pt_style)))
@@ -157,13 +157,10 @@ class PhoneTripsRouteTest {
 /** Eine erfundene Route für Tests und Bilder. */
 internal object SampleRoute {
     /** Die Fahrten der Demonstration, bis gestern verschoben; die letzte mit Energieverteilung, Fahrstil und Tempo. */
-    fun trips(app: Application): List<TripLog.Trip> {
-        DemoMode.enable(false, 0.0)
-        val list = try {
-            TripLog.recent(app, 50)
-        } finally {
-            DemoMode.disable()
-        }
+    fun trips(): List<TripLog.Trip> {
+        // Direkt aus der Demofahrt: DemoMode.enable verweigert, wenn ein anderer Test die Sitzung als laufend hinterlässt.
+        val list = DemoDrive.trips(DemoDrive.SEED)
+        DemoMode.addCloudToTrips(list)
         val day = 86_400_000L
         val shift = (System.currentTimeMillis() - list[0].startMs) / day * day
         for (t in list) t.startMs += shift
