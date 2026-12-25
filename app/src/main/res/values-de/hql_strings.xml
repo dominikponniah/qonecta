@@ -25,7 +25,7 @@
     <string name="hql_nes_sub">Nestopia · deine Spiele, Gamepad oder Touch</string>
     <string name="hql_nes_folder">Spieleordner (NES, Mega Drive, SNES, PlayStation)</string>
     <string name="hql_nes_folder_set">Spieleordner gespeichert. Im Auto: Spiele › NES, Mega Drive, Super Nintendo oder PlayStation.</string>
-    <string name="hql_nes_no_folder">Wähle den Spieleordner auf dem Handy: Menü ⚙ › Spiele › „Spieleordner“. .zip-Dateien gehen auch.</string>
+    <string name="hql_nes_no_folder">Wähle den Spieleordner auf dem Handy: Mehr › Radio, TV und Videos › „Spieleordner“. .zip-Dateien gehen auch.</string>
     <string name="hql_nes_empty">Keine %1$s-Spiele in diesem Ordner (.zip-Dateien gehen auch).</string>
     <string name="hql_nes_pad_title">Gamepad mit dem Auto verbunden</string>
     <string name="hql_nes_pad_text">Spiele mit dem Gamepad auf dem Autobildschirm. Zurück verlässt diesen Bildschirm.</string>
@@ -259,7 +259,7 @@
     <string name="hql_radio_none">Keine Sender.</string>
     <string name="hql_radio_pick">Wähle einen Sender</string>
     <string name="hql_radio_popular">Beliebt</string>
-    <string name="hql_radio_setup_list">Richte deine Radioliste am Handy ein (URL oder M3U-Datei): Menü ⚙ › Inhalte des erweiterten Modus › Radioliste.</string>
+    <string name="hql_radio_setup_list">Richte deine Radioliste am Handy ein (URL oder M3U-Datei): Mehr › Radio, TV und Videos › Radioliste.</string>
     <string name="hql_range_charge">+18 % · Schnellladen</string>
     <string name="hql_range_cone">Pylone</string>
     <string name="hql_range_crash">Unfall</string>
@@ -352,7 +352,7 @@
     <string name="hql_tv_list">TV-Liste</string>
     <string name="hql_tv_loading">Lade die Senderliste…</string>
     <string name="hql_tv_read_failed">Liste konnte nicht gelesen werden: %1$s</string>
-    <string name="hql_tv_setup_list">Richte die TV-Liste am Handy ein (URL oder M3U-Datei): Menü ⚙ › Inhalte des erweiterten Modus › TV-Liste.</string>
+    <string name="hql_tv_setup_list">Richte die TV-Liste am Handy ein (URL oder M3U-Datei): Mehr › Radio, TV und Videos › TV-Liste.</string>
     <string name="hql_type2">Typ 2</string>
     <string name="hql_video_status">Fahrzeug verbunden · Video %1$d×%2$d</string>
     <string name="hql_videos">Videos</string>
@@ -904,7 +904,7 @@
     <string name="hql_ins_plugged">Eingesteckt</string>
     <string name="hql_ins_parked">Geparkt</string>
     <string name="hql_ins_ago">Daten von vor %1$s</string>
-    <string name="hql_ins_no_cloud">Verbinde dein Leapmotor-Konto (⚙ › Auto › Fahrzeugdaten), um Akku und Fahrtenverlauf zu sehen.</string>
+    <string name="hql_ins_no_cloud">Verbinde dein Leapmotor-Konto (Mehr › Fahrzeugdaten), um Akku und Fahrtenverlauf zu sehen.</string>
     <string name="hql_ins_cloud_wait">Lese die Fahrzeugdaten…</string>
     <string name="hql_ins_30d">Letzte 30 Tage</string>
     <string name="hql_ins_daily_legend">Balken: km pro Tag · Linie: Verbrauch</string>
@@ -993,8 +993,8 @@
     <string name="hql_ha_f_covers">Garage, Rollläden, Schlösser</string>
     <string name="hql_ha_f_scenes">Szenen und Skripte</string>
     <string name="hql_ha_f_sensors">Sensoren</string>
-    <string name="hql_ha_not_set">Richte Home Assistant auf dem Handy ein: Menü ⚙ › Inhalte des erweiterten Modus › Home Assistant.</string>
-    <string name="hql_ha_none_chosen">Wähle auf dem Handy, was hier erscheint: Menü ⚙ › Inhalte des erweiterten Modus › Home Assistant.</string>
+    <string name="hql_ha_not_set">Richte Home Assistant auf dem Handy ein: Mehr › Home Assistant.</string>
+    <string name="hql_ha_none_chosen">Wähle auf dem Handy, was hier erscheint: Mehr › Home Assistant.</string>
     <string name="hql_ha_loading">Lade…</string>
     <string name="hql_ha_error">Home Assistant: %1$s</string>
     <string name="hql_ha_on">An</string>
@@ -1093,7 +1093,7 @@
     <string name="hql_nes_resume_yes">Weiter</string>
     <string name="hql_nes_resume_no">Neu beginnen</string>
     <string name="hql_setup_car_question">Dein Auto</string>
-    <string name="hql_setup_car_help">Wähle deinen Leapmotor und die Version: Akku, Laden und Verbrauch hängen davon ab. Später änderbar unter ⚙ › Auto › Fahrzeugdaten.</string>
+    <string name="hql_setup_car_help">Wähle deinen Leapmotor und die Version: Akku, Laden und Verbrauch hängen davon ab. Später änderbar unter Mehr › Fahrzeugdaten.</string>
     <string name="hql_setup_car_missing">Wähle dein Auto, um fortzufahren</string>
     <string name="hql_setup_car_c10_detail">Der normale Elektrische: 84 kW Schnellladen, 420 km WLTP.</string>
     <string name="hql_setup_car_promax_detail">Großer 81,9-kWh-Akku mit 800 V: Schnellladen bis 180 kW.</string>
@@ -1325,7 +1325,7 @@
     <string name="hql_guide_say_near">In der Nähe, %2$s entfernt: %1$s.</string>
     <string name="hql_about_wikipedia">Reiseführer: Texte und Fotos aus Wikipedia und Wikimedia Commons (CC BY-SA)</string>
     <string name="hql_karaoke">Karaoke</string>
-    <string name="hql_karaoke_need_access">Um den Text der laufenden Musik zu sehen, braucht Qonecta+ den Benachrichtigungszugriff: am Handy, Menü ⚙ › „%1$s“.</string>
+    <string name="hql_karaoke_need_access">Um den Text der laufenden Musik zu sehen, braucht Qonecta+ den Benachrichtigungszugriff: am Handy, Mehr › „%1$s“.</string>
     <string name="hql_karaoke_nothing">Spiel Musik in Android Auto ab (Spotify, YouTube Music…), dann erscheint hier der Text.</string>
     <string name="hql_karaoke_searching">Suche den Text…</string>
     <string name="hql_karaoke_not_found">Ich finde den Text dieses Lieds nicht.</string>
@@ -1421,7 +1421,7 @@
         <item quantity="other">%d Fische</item>
     </plurals>
     <string name="hql_music_mine">Meine Musik</string>
-    <string name="hql_music_perm">Erteile Qonecta+ auf dem Handy die Berechtigung für Musik und Audio (ab Android 13): ⚙ › Prüfung.</string>
+    <string name="hql_music_perm">Erteile Qonecta+ auf dem Handy die Berechtigung für Musik und Audio (ab Android 13): Mehr › Voraussetzungen prüfen.</string>
     <string name="hql_music_loading">Deine Musik wird gelesen …</string>
     <string name="hql_music_none">Keine Titel auf dem Handy. Kopiere deine MP3- oder FLAC-Dateien in den Ordner „Music“.</string>
     <string name="hql_music_shuffle">Zufällig</string>

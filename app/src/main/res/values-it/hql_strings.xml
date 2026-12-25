@@ -25,7 +25,7 @@
     <string name="hql_nes_sub">Nestopia · i tuoi giochi, gamepad o touch</string>
     <string name="hql_nes_folder">Cartella giochi (NES, Mega Drive, SNES, PlayStation)</string>
     <string name="hql_nes_folder_set">Cartella giochi salvata. In auto: Giochi › NES, Mega Drive, Super Nintendo o PlayStation.</string>
-    <string name="hql_nes_no_folder">Scegli la cartella dei giochi sul telefono: menu ⚙ › Giochi › «Cartella giochi». Vanno bene anche i .zip.</string>
+    <string name="hql_nes_no_folder">Scegli la cartella dei giochi sul telefono: Altro › Radio, TV e video › «Cartella giochi». Vanno bene anche i .zip.</string>
     <string name="hql_nes_empty">Nessun gioco %1$s in questa cartella (vanno bene anche i .zip).</string>
     <string name="hql_nes_pad_title">Gamepad collegato all\'auto</string>
     <string name="hql_nes_pad_text">Gioca con il gamepad sullo schermo dell\'auto. Premi indietro per uscire da questa schermata.</string>
@@ -259,7 +259,7 @@
     <string name="hql_radio_none">Nessuna stazione.</string>
     <string name="hql_radio_pick">Scegli una stazione</string>
     <string name="hql_radio_popular">Popolari</string>
-    <string name="hql_radio_setup_list">Configura sul telefono la tua lista radio (URL o file M3U): menu ⚙ › Contenuti della modalità estesa › Lista radio.</string>
+    <string name="hql_radio_setup_list">Configura sul telefono la tua lista radio (URL o file M3U): Altro › Radio, TV e video › Lista radio.</string>
     <string name="hql_range_charge">+18 % · ricarica rapida</string>
     <string name="hql_range_cone">Cono</string>
     <string name="hql_range_crash">Scontro</string>
@@ -352,7 +352,7 @@
     <string name="hql_tv_list">Lista TV</string>
     <string name="hql_tv_loading">Caricamento della lista dei canali…</string>
     <string name="hql_tv_read_failed">Impossibile leggere la lista: %1$s</string>
-    <string name="hql_tv_setup_list">Configura sul telefono la lista TV (URL o file M3U): menu ⚙ › Contenuti della modalità estesa › Lista TV.</string>
+    <string name="hql_tv_setup_list">Configura sul telefono la lista TV (URL o file M3U): Altro › Radio, TV e video › Lista TV.</string>
     <string name="hql_type2">Tipo 2</string>
     <string name="hql_video_status">Auto connessa · video %1$d×%2$d</string>
     <string name="hql_videos">Video</string>
@@ -905,7 +905,7 @@
     <string name="hql_ins_plugged">Collegata</string>
     <string name="hql_ins_parked">Parcheggiata</string>
     <string name="hql_ins_ago">Dato di %1$s fa</string>
-    <string name="hql_ins_no_cloud">Collega il tuo account Leapmotor (⚙ › Auto › Dati dell\'auto) per vedere la batteria e lo storico dei viaggi.</string>
+    <string name="hql_ins_no_cloud">Collega il tuo account Leapmotor (Altro › Dati dell\'auto) per vedere la batteria e lo storico dei viaggi.</string>
     <string name="hql_ins_cloud_wait">Lettura dei dati dell\'auto…</string>
     <string name="hql_ins_30d">Ultimi 30 giorni</string>
     <string name="hql_ins_daily_legend">Barre: km di ogni giorno · linea: consumo</string>
@@ -994,8 +994,8 @@
     <string name="hql_ha_f_covers">Garage, tapparelle, serrature</string>
     <string name="hql_ha_f_scenes">Scene e script</string>
     <string name="hql_ha_f_sensors">Sensori</string>
-    <string name="hql_ha_not_set">Configura Home Assistant sul telefono: menu ⚙ › Contenuti della modalità estesa › Home Assistant.</string>
-    <string name="hql_ha_none_chosen">Scegli cosa vedere qui dal telefono: menu ⚙ › Contenuti della modalità estesa › Home Assistant.</string>
+    <string name="hql_ha_not_set">Configura Home Assistant sul telefono: Altro › Home Assistant.</string>
+    <string name="hql_ha_none_chosen">Scegli cosa vedere qui dal telefono: Altro › Home Assistant.</string>
     <string name="hql_ha_loading">Caricamento…</string>
     <string name="hql_ha_error">Home Assistant: %1$s</string>
     <string name="hql_ha_on">Acceso</string>
@@ -1094,7 +1094,7 @@
     <string name="hql_nes_resume_yes">Riprendi</string>
     <string name="hql_nes_resume_no">Ricomincia</string>
     <string name="hql_setup_car_question">La tua auto</string>
-    <string name="hql_setup_car_help">Scegli la tua Leapmotor e la versione: batteria, ricarica e consumi dipendono da questo. Puoi cambiarla dopo in ⚙ › Auto › Dati dell\'auto.</string>
+    <string name="hql_setup_car_help">Scegli la tua Leapmotor e la versione: batteria, ricarica e consumi dipendono da questo. Puoi cambiarla dopo in Altro › Dati dell\'auto.</string>
     <string name="hql_setup_car_missing">Scegli la tua auto per continuare</string>
     <string name="hql_setup_car_c10_detail">L\'elettrica standard: ricarica rapida a 84 kW, 420 km WLTP.</string>
     <string name="hql_setup_car_promax_detail">Batteria grande da 81,9 kWh e 800 V: ricarica rapida fino a 180 kW.</string>
@@ -1326,7 +1326,7 @@
     <string name="hql_guide_say_near">Qui vicino, a %2$s: %1$s.</string>
     <string name="hql_about_wikipedia">Guida di viaggio: testi e foto da Wikipedia e Wikimedia Commons (CC BY-SA)</string>
     <string name="hql_karaoke">Karaoke</string>
-    <string name="hql_karaoke_need_access">Per vedere il testo di ciò che suona, Qonecta+ ha bisogno dell\'accesso alle notifiche: sul telefono, menu ⚙ › «%1$s».</string>
+    <string name="hql_karaoke_need_access">Per vedere il testo di ciò che suona, Qonecta+ ha bisogno dell\'accesso alle notifiche: sul telefono, Altro › «%1$s».</string>
     <string name="hql_karaoke_nothing">Metti musica su Android Auto (Spotify, YouTube Music…) e qui comparirà il testo.</string>
     <string name="hql_karaoke_searching">Cerco il testo…</string>
     <string name="hql_karaoke_not_found">Non trovo il testo di questa canzone.</string>
@@ -1422,7 +1422,7 @@
         <item quantity="other">%d pesci</item>
     </plurals>
     <string name="hql_music_mine">La mia musica</string>
-    <string name="hql_music_perm">Concedi a Qonecta+ il permesso musica e audio sul telefono (Android 13 o successivo): ⚙ › Verifica.</string>
+    <string name="hql_music_perm">Concedi a Qonecta+ il permesso musica e audio sul telefono (Android 13 o successivo): Altro › Verifica requisiti.</string>
     <string name="hql_music_loading">Lettura della tua musica…</string>
     <string name="hql_music_none">Nessun brano sul telefono. Copia i tuoi MP3 o FLAC nella cartella Musica.</string>
     <string name="hql_music_shuffle">Casuale</string>

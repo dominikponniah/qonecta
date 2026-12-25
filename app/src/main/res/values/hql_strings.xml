@@ -25,7 +25,7 @@
     <string name="hql_nes_sub">Nestopia · your games, gamepad or touch</string>
     <string name="hql_nes_folder">Games folder (NES, Mega Drive, SNES, PlayStation)</string>
     <string name="hql_nes_folder_set">Games folder saved. In the car: Games › NES, Mega Drive, Super Nintendo or PlayStation.</string>
-    <string name="hql_nes_no_folder">Choose the games folder on the phone: ⚙ menu › Games › \"Games folder\". .zip files work too.</string>
+    <string name="hql_nes_no_folder">Choose the games folder on the phone: More › Radio, TV and videos › \"Games folder\". .zip files work too.</string>
     <string name="hql_nes_empty">No %1$s games in this folder (.zip files work too).</string>
     <string name="hql_nes_pad_title">Gamepad connected to the car</string>
     <string name="hql_nes_pad_text">Play with the gamepad on the car screen. Press back to leave this screen.</string>
@@ -259,7 +259,7 @@
     <string name="hql_radio_none">No stations.</string>
     <string name="hql_radio_pick">Choose a station</string>
     <string name="hql_radio_popular">Popular</string>
-    <string name="hql_radio_setup_list">Set up your radio list on the phone (URL or M3U file): ⚙ menu › Extended mode content › Radio list.</string>
+    <string name="hql_radio_setup_list">Set up your radio list on the phone (URL or M3U file): More › Radio, TV and videos › Radio list.</string>
     <string name="hql_range_charge">+18 % · fast charge</string>
     <string name="hql_range_cone">Cone</string>
     <string name="hql_range_crash">Crash</string>
@@ -352,7 +352,7 @@
     <string name="hql_tv_list">TV list</string>
     <string name="hql_tv_loading">Loading the channel list…</string>
     <string name="hql_tv_read_failed">Could not read the list: %1$s</string>
-    <string name="hql_tv_setup_list">Set up the TV list on the phone (URL or M3U file): ⚙ menu › Extended mode content › TV list.</string>
+    <string name="hql_tv_setup_list">Set up the TV list on the phone (URL or M3U file): More › Radio, TV and videos › TV list.</string>
     <string name="hql_type2">Type 2</string>
     <string name="hql_video_status">Car connected · video %1$d×%2$d</string>
     <string name="hql_videos">Videos</string>
@@ -904,7 +904,7 @@
     <string name="hql_ins_plugged">Plugged in</string>
     <string name="hql_ins_parked">Parked</string>
     <string name="hql_ins_ago">Data from %1$s ago</string>
-    <string name="hql_ins_no_cloud">Link your Leapmotor account (⚙ › Car › Car data) to see the battery and the car\'s trip history.</string>
+    <string name="hql_ins_no_cloud">Link your Leapmotor account (More › Car data) to see the battery and the car\'s trip history.</string>
     <string name="hql_ins_cloud_wait">Reading the car data…</string>
     <string name="hql_ins_30d">Last 30 days</string>
     <string name="hql_ins_daily_legend">Bars: km each day · line: consumption</string>
@@ -993,8 +993,8 @@
     <string name="hql_ha_f_covers">Garage, blinds, locks</string>
     <string name="hql_ha_f_scenes">Scenes and scripts</string>
     <string name="hql_ha_f_sensors">Sensors</string>
-    <string name="hql_ha_not_set">Set up Home Assistant on the phone: ⚙ menu › Extended mode content › Home Assistant.</string>
-    <string name="hql_ha_none_chosen">Choose what to show here on the phone: ⚙ menu › Extended mode content › Home Assistant.</string>
+    <string name="hql_ha_not_set">Set up Home Assistant on the phone: More › Home Assistant.</string>
+    <string name="hql_ha_none_chosen">Choose what to show here on the phone: More › Home Assistant.</string>
     <string name="hql_ha_loading">Loading…</string>
     <string name="hql_ha_error">Home Assistant: %1$s</string>
     <string name="hql_ha_on">On</string>
@@ -1098,7 +1098,7 @@
     <string name="hql_nes_resume_yes">Continue</string>
     <string name="hql_nes_resume_no">Start over</string>
     <string name="hql_setup_car_question">Your car</string>
-    <string name="hql_setup_car_help">Choose your Leapmotor and its version: the battery, charging and consumption depend on it. You can change it later in ⚙ › Car › Car data.</string>
+    <string name="hql_setup_car_help">Choose your Leapmotor and its version: the battery, charging and consumption depend on it. You can change it later in More › Car data.</string>
     <string name="hql_setup_car_missing">Choose your car to continue</string>
     <string name="hql_setup_car_c10_detail">The standard electric one: 84 kW fast charging, 420 km WLTP.</string>
     <string name="hql_setup_car_promax_detail">Larger 81.9 kWh, 800 V battery: fast charging up to 180 kW.</string>
@@ -1330,7 +1330,7 @@
     <string name="hql_guide_say_near">Nearby, %2$s away: %1$s.</string>
     <string name="hql_about_wikipedia">Road guide: text and photos from Wikipedia and Wikimedia Commons (CC BY-SA)</string>
     <string name="hql_karaoke">Karaoke</string>
-    <string name="hql_karaoke_need_access">To show the lyrics of what is playing, Qonecta+ needs notification access: on the phone, menu ⚙ › “%1$s”.</string>
+    <string name="hql_karaoke_need_access">To show the lyrics of what is playing, Qonecta+ needs notification access: on the phone, More › “%1$s”.</string>
     <string name="hql_karaoke_nothing">Play music in Android Auto (Spotify, YouTube Music…) and its lyrics will show up here.</string>
     <string name="hql_karaoke_searching">Looking for the lyrics…</string>
     <string name="hql_karaoke_not_found">I can\'t find the lyrics of this song.</string>
@@ -1426,7 +1426,7 @@
         <item quantity="other">%d fish</item>
     </plurals>
     <string name="hql_music_mine">My music</string>
-    <string name="hql_music_perm">Give Qonecta+ the music and audio permission on the phone (Android 13 or later): ⚙ › Check.</string>
+    <string name="hql_music_perm">Give Qonecta+ the music and audio permission on the phone (Android 13 or later): More › Requirements check.</string>
     <string name="hql_music_loading">Reading your music…</string>
     <string name="hql_music_none">No songs on the phone. Copy your MP3 or FLAC files to the Music folder.</string>
     <string name="hql_music_shuffle">Shuffle</string>

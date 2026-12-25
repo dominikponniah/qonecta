@@ -70,17 +70,17 @@
     <string name="hql_cloud_expired_short">Leapmotor-sessie verlopen: log opnieuw in op de telefoon.</string>
     <string name="hql_cloud_server_key_short">Nieuw servercertificaat: controleer het op de telefoon.</string>
     <string name="hql_cloud_none_title">Geen Leapmotor-account ingesteld</string>
-    <string name="hql_cloud_none_body">Dit is optioneel. Hiermee toont dit tabblad de werkelijke accu, actieradius, laadstatus, bandenspanning en deuren, en gebruiken Route, Efficiëntie en Ritten het werkelijke accupercentage. Stel het in op de telefoon: ⚙ › Autogegevens (Leapmotor-account).</string>
+    <string name="hql_cloud_none_body">Dit is optioneel. Hiermee toont dit tabblad de werkelijke accu, actieradius, laadstatus, bandenspanning en deuren, en gebruiken Route, Efficiëntie en Ritten het werkelijke accupercentage. Stel het in op de telefoon: Meer › Autogegevens (Leapmotor-account).</string>
     <string name="hql_cloud_off_title">Uitlezen van het Leapmotor-account staat uit</string>
-    <string name="hql_cloud_off_body">Zet het aan op de telefoon: ⚙ › Autogegevens (Leapmotor-account).</string>
+    <string name="hql_cloud_off_body">Zet het aan op de telefoon: Meer › Autogegevens (Leapmotor-account).</string>
     <string name="hql_cloud_unsupported_title">Vereist Android 6 of hoger</string>
     <string name="hql_cloud_unsupported_body">Het clientcertificaat en de sessie worden versleuteld opgeslagen met de Android Keystore, die oudere versies niet hebben.</string>
     <string name="hql_cloud_waiting_title">Status van de auto ophalen…</string>
     <string name="hql_cloud_waiting_body">Even geduld: de Leapmotor-cloud doet er een paar seconden over.</string>
     <string name="hql_cloud_expired_title">De Leapmotor-sessie is verlopen</string>
-    <string name="hql_cloud_expired_body">Log opnieuw in op de telefoon: ⚙ › Autogegevens (Leapmotor-account).</string>
+    <string name="hql_cloud_expired_body">Log opnieuw in op de telefoon: Meer › Autogegevens (Leapmotor-account).</string>
     <string name="hql_cloud_server_key_title">De Leapmotor-server heeft een ander certificaat</string>
-    <string name="hql_cloud_server_key_body_car">Voor de veiligheid maakt Qonecta+ geen verbinding tot je het hebt gecontroleerd op de telefoon: ⚙ › Autogegevens.</string>
+    <string name="hql_cloud_server_key_body_car">Voor de veiligheid maakt Qonecta+ geen verbinding tot je het hebt gecontroleerd op de telefoon: Meer › Autogegevens.</string>
     <string name="hql_cloud_error_title">Nog geen autogegevens</string>
     <string name="hql_cloud_error_body">De cloud kon niet worden uitgelezen (geen verbinding of geen antwoord). Nieuwe poging over %1$d min.</string>
     <string name="hql_cloud_trip_real">Rit · echt</string>
@@ -90,7 +90,7 @@
     <string name="hql_cloud_power_real">auto: %1$s kW · %2$s</string>
     <string name="hql_cloud_real_tag">echt</string>
 
-    <!-- Phone: ⚙ › Car data (Leapmotor account) -->
+    <!-- Phone: More › Car data (Leapmotor account) -->
     <string name="hql_cloud_menu">Autogegevens (Leapmotor-account)</string>
     <string name="hql_cloud_label">Leapmotor-account · optioneel</string>
     <string name="hql_cloud_intro">Qonecta+ kan met je account de status van je auto uit de Leapmotor-cloud lezen (accu, actieradius, laden, bandenspanning, deuren en kilometerstand) en die tonen in de uitgebreide modus: het tabblad Status, en het werkelijke accupercentage in Route, Efficiëntie en Ritten.\n\n• Alleen-lezen: er worden nooit opdrachten naar de auto gestuurd.\n• Onofficiële API: kan op elk moment stoppen met werken.\n• Je gegevens gaan alleen naar de servers van Leapmotor. Het certificaat en de sessie worden versleuteld op deze telefoon opgeslagen; het wachtwoord wordt niet opgeslagen.\n• Er is hetzelfde clientcertificaat nodig als voor de app LMB10.</string>
@@ -199,7 +199,7 @@
     <string name="hql_cc_windows_vent">Ramen op een kier zetten</string>
     <string name="hql_cc_windows_close">Ramen sluiten</string>
     <string name="hql_cc_disabled_title">Opdrachten aan de auto staan uit</string>
-    <string name="hql_cc_disabled_text">Zet ze aan in ⚙ › Auto › Autogegevens, met de pincode van de auto opgeslagen.</string>
+    <string name="hql_cc_disabled_text">Zet ze aan in Meer › Autogegevens, met de pincode van de auto opgeslagen.</string>
     <string name="hql_cc_open_settings">Instellingen openen</string>
     <string name="hql_cc_voice_prompt">Zeg: vergrendel, open, kofferbak, klimaat op 21, ontwasem, klimaat uit of zoek de auto</string>
     <string name="hql_cc_no_voice">Deze telefoon heeft geen spraakherkenning.</string>

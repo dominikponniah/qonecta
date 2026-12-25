@@ -70,17 +70,17 @@
     <string name="hql_cloud_expired_short">Sessione Leapmotor scaduta: accedi di nuovo dal telefono.</string>
     <string name="hql_cloud_server_key_short">Nuovo certificato del server: controllalo sul telefono.</string>
     <string name="hql_cloud_none_title">Nessun account Leapmotor configurato</string>
-    <string name="hql_cloud_none_body">È facoltativo. Con l\'account, questa scheda mostra batteria, autonomia, ricarica, pressione dei pneumatici e porte reali, e Percorso, Efficienza e Viaggi usano la % reale. Si configura sul telefono: ⚙ › Dati dell\'auto (account Leapmotor).</string>
+    <string name="hql_cloud_none_body">È facoltativo. Con l\'account, questa scheda mostra batteria, autonomia, ricarica, pressione dei pneumatici e porte reali, e Percorso, Efficienza e Viaggi usano la % reale. Si configura sul telefono: Altro › Dati dell\'auto (account Leapmotor).</string>
     <string name="hql_cloud_off_title">Lettura dell\'account Leapmotor disattivata</string>
-    <string name="hql_cloud_off_body">Attivala sul telefono: ⚙ › Dati dell\'auto (account Leapmotor).</string>
+    <string name="hql_cloud_off_body">Attivala sul telefono: Altro › Dati dell\'auto (account Leapmotor).</string>
     <string name="hql_cloud_unsupported_title">Richiede Android 6 o successivo</string>
     <string name="hql_cloud_unsupported_body">Il certificato client e la sessione vengono salvati cifrati con l\'Android Keystore, che le versioni precedenti non hanno.</string>
     <string name="hql_cloud_waiting_title">Lettura dello stato dell\'auto…</string>
     <string name="hql_cloud_waiting_body">Un momento: il cloud di Leapmotor impiega qualche secondo.</string>
     <string name="hql_cloud_expired_title">La sessione Leapmotor è scaduta</string>
-    <string name="hql_cloud_expired_body">Accedi di nuovo dal telefono: ⚙ › Dati dell\'auto (account Leapmotor).</string>
+    <string name="hql_cloud_expired_body">Accedi di nuovo dal telefono: Altro › Dati dell\'auto (account Leapmotor).</string>
     <string name="hql_cloud_server_key_title">Il server di Leapmotor ha cambiato certificato</string>
-    <string name="hql_cloud_server_key_body_car">Per sicurezza Qonecta+ non si connette finché non lo controlli sul telefono: ⚙ › Dati dell\'auto.</string>
+    <string name="hql_cloud_server_key_body_car">Per sicurezza Qonecta+ non si connette finché non lo controlli sul telefono: Altro › Dati dell\'auto.</string>
     <string name="hql_cloud_error_title">Ancora nessun dato dell\'auto</string>
     <string name="hql_cloud_error_body">Impossibile leggere il cloud (nessuna connessione o non risponde). Nuovo tentativo tra %1$d min.</string>
     <string name="hql_cloud_trip_real">Viaggio · reale</string>
@@ -90,7 +90,7 @@
     <string name="hql_cloud_power_real">auto: %1$s kW · %2$s</string>
     <string name="hql_cloud_real_tag">reale</string>
 
-    <!-- Móvil: ⚙ › Datos del coche (cuenta Leapmotor) -->
+    <!-- Móvil: Altro › Datos del coche (cuenta Leapmotor) -->
     <string name="hql_cloud_menu">Dati dell\'auto (account Leapmotor)</string>
     <string name="hql_cloud_label">Account Leapmotor · facoltativo</string>
     <string name="hql_cloud_intro">Qonecta+ può leggere lo stato della tua auto dal cloud di Leapmotor con il tuo account (batteria, autonomia, ricarica, pressione dei pneumatici, porte e contachilometri) e mostrarlo nella modalità estesa: la scheda Stato e la % reale in Percorso, Efficienza e Viaggi.\n\n• Sola lettura: non invia mai comandi all\'auto.\n• API non ufficiale: potrebbe smettere di funzionare in qualsiasi momento.\n• I tuoi dati vanno solo ai server di Leapmotor. Il certificato e la sessione vengono salvati cifrati su questo telefono; la password non viene salvata.\n• Serve lo stesso certificato client dell\'app LMB10.</string>
@@ -199,7 +199,7 @@
     <string name="hql_cc_windows_vent">Aprire un po\' i finestrini</string>
     <string name="hql_cc_windows_close">Chiudere i finestrini</string>
     <string name="hql_cc_disabled_title">Comandi all\'auto disattivati</string>
-    <string name="hql_cc_disabled_text">Attivali in ⚙ › Auto › Dati dell\'auto, con il PIN dell\'auto salvato.</string>
+    <string name="hql_cc_disabled_text">Attivali in Altro › Dati dell\'auto, con il PIN dell\'auto salvato.</string>
     <string name="hql_cc_open_settings">Apri impostazioni</string>
     <string name="hql_cc_voice_prompt">Di\': chiudi, apri, bagagliaio, clima a 21, sbrina, spegni il clima o trova l\'auto</string>
     <string name="hql_cc_no_voice">Questo telefono non ha il riconoscimento vocale.</string>

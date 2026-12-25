@@ -25,7 +25,7 @@
     <string name="hql_nes_sub">Nestopia · je spellen, controller of aanraken</string>
     <string name="hql_nes_folder">Spellenmap (NES, Mega Drive, SNES, PlayStation)</string>
     <string name="hql_nes_folder_set">Spellenmap opgeslagen. In de auto: Spellen › NES, Mega Drive, Super Nintendo of PlayStation.</string>
-    <string name="hql_nes_no_folder">Kies de spellenmap op de telefoon: menu ⚙ › Spellen › \"Spellenmap\". .zip-bestanden werken ook.</string>
+    <string name="hql_nes_no_folder">Kies de spellenmap op de telefoon: Meer › Radio, tv en video\'s › \"Spellenmap\". .zip-bestanden werken ook.</string>
     <string name="hql_nes_empty">Geen %1$s-spellen in deze map (.zip-bestanden werken ook).</string>
     <string name="hql_nes_pad_title">Gamepad verbonden met de auto</string>
     <string name="hql_nes_pad_text">Speel met de gamepad op het autoscherm. Druk op terug om dit scherm te verlaten.</string>
@@ -259,7 +259,7 @@
     <string name="hql_radio_none">Geen zenders.</string>
     <string name="hql_radio_pick">Kies een zender</string>
     <string name="hql_radio_popular">Populair</string>
-    <string name="hql_radio_setup_list">Stel je radiolijst in op de telefoon (URL of M3U-bestand): menu ⚙ › Inhoud van de uitgebreide modus › Radiolijst.</string>
+    <string name="hql_radio_setup_list">Stel je radiolijst in op de telefoon (URL of M3U-bestand): Meer › Radio, tv en video\'s › Radiolijst.</string>
     <string name="hql_range_charge">+18 % · snelladen</string>
     <string name="hql_range_cone">Pion geraakt</string>
     <string name="hql_range_crash">Botsing</string>
@@ -352,7 +352,7 @@
     <string name="hql_tv_list">Tv-lijst</string>
     <string name="hql_tv_loading">Zenderlijst ophalen…</string>
     <string name="hql_tv_read_failed">Kon de lijst niet lezen: %1$s</string>
-    <string name="hql_tv_setup_list">Stel de tv-lijst in op de telefoon (URL of M3U-bestand): menu ⚙ › Inhoud van de uitgebreide modus › Tv-lijst.</string>
+    <string name="hql_tv_setup_list">Stel de tv-lijst in op de telefoon (URL of M3U-bestand): Meer › Radio, tv en video\'s › Tv-lijst.</string>
     <string name="hql_type2">Type 2</string>
     <string name="hql_video_status">Auto verbonden · video %1$d×%2$d</string>
     <string name="hql_videos">Video\'s</string>
@@ -904,7 +904,7 @@
     <string name="hql_ins_plugged">Aangesloten</string>
     <string name="hql_ins_parked">Geparkeerd</string>
     <string name="hql_ins_ago">Gegevens van %1$s geleden</string>
-    <string name="hql_ins_no_cloud">Koppel je Leapmotor-account (⚙ › Auto › Autogegevens) om de accu en de rittengeschiedenis te zien.</string>
+    <string name="hql_ins_no_cloud">Koppel je Leapmotor-account (Meer › Autogegevens) om de accu en de rittengeschiedenis te zien.</string>
     <string name="hql_ins_cloud_wait">Autogegevens lezen…</string>
     <string name="hql_ins_30d">Laatste 30 dagen</string>
     <string name="hql_ins_daily_legend">Balken: km per dag · lijn: verbruik</string>
@@ -993,8 +993,8 @@
     <string name="hql_ha_f_covers">Garage, rolluiken, sloten</string>
     <string name="hql_ha_f_scenes">Scènes en scripts</string>
     <string name="hql_ha_f_sensors">Sensoren</string>
-    <string name="hql_ha_not_set">Stel Home Assistant in op de telefoon: menu ⚙ › Inhoud van de uitgebreide modus › Home Assistant.</string>
-    <string name="hql_ha_none_chosen">Kies op de telefoon wat hier komt: menu ⚙ › Inhoud van de uitgebreide modus › Home Assistant.</string>
+    <string name="hql_ha_not_set">Stel Home Assistant in op de telefoon: Meer › Home Assistant.</string>
+    <string name="hql_ha_none_chosen">Kies op de telefoon wat hier komt: Meer › Home Assistant.</string>
     <string name="hql_ha_loading">Laden…</string>
     <string name="hql_ha_error">Home Assistant: %1$s</string>
     <string name="hql_ha_on">Aan</string>
@@ -1093,7 +1093,7 @@
     <string name="hql_nes_resume_yes">Verdergaan</string>
     <string name="hql_nes_resume_no">Opnieuw beginnen</string>
     <string name="hql_setup_car_question">Je auto</string>
-    <string name="hql_setup_car_help">Kies je Leapmotor en de versie: accu, laden en verbruik hangen ervan af. Later te wijzigen via ⚙ › Auto › Autogegevens.</string>
+    <string name="hql_setup_car_help">Kies je Leapmotor en de versie: accu, laden en verbruik hangen ervan af. Later te wijzigen via Meer › Autogegevens.</string>
     <string name="hql_setup_car_missing">Kies je auto om verder te gaan</string>
     <string name="hql_setup_car_c10_detail">De gewone elektrische: 84 kW snelladen, 420 km WLTP.</string>
     <string name="hql_setup_car_promax_detail">Grote accu van 81,9 kWh en 800 V: snelladen tot 180 kW.</string>
@@ -1325,7 +1325,7 @@
     <string name="hql_guide_say_near">Dichtbij, op %2$s: %1$s.</string>
     <string name="hql_about_wikipedia">Reisgids: teksten en foto\'s van Wikipedia en Wikimedia Commons (CC BY-SA)</string>
     <string name="hql_karaoke">Karaoke</string>
-    <string name="hql_karaoke_need_access">Om de songtekst van wat er speelt te zien, heeft Qonecta+ toegang tot meldingen nodig: op de telefoon, menu ⚙ › ‘%1$s’.</string>
+    <string name="hql_karaoke_need_access">Om de songtekst van wat er speelt te zien, heeft Qonecta+ toegang tot meldingen nodig: op de telefoon, Meer › ‘%1$s’.</string>
     <string name="hql_karaoke_nothing">Speel muziek af in Android Auto (Spotify, YouTube Music…) en de songtekst verschijnt hier.</string>
     <string name="hql_karaoke_searching">Songtekst zoeken…</string>
     <string name="hql_karaoke_not_found">Ik vind de songtekst van dit nummer niet.</string>
@@ -1421,7 +1421,7 @@
         <item quantity="other">%d vissen</item>
     </plurals>
     <string name="hql_music_mine">Mijn muziek</string>
-    <string name="hql_music_perm">Geef Qonecta+ op de telefoon toestemming voor muziek en audio (Android 13 of hoger): ⚙ › Controle.</string>
+    <string name="hql_music_perm">Geef Qonecta+ op de telefoon toestemming voor muziek en audio (Android 13 of hoger): Meer › Controle van vereisten.</string>
     <string name="hql_music_loading">Je muziek wordt gelezen…</string>
     <string name="hql_music_none">Geen nummers op de telefoon. Kopieer je MP3- of FLAC-bestanden naar de map Muziek.</string>
     <string name="hql_music_shuffle">Shuffle</string>

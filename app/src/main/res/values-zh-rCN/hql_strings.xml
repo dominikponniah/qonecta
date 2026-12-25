@@ -25,7 +25,7 @@
     <string name="hql_nes_sub">Nestopia · 你的游戏，手柄或触控</string>
     <string name="hql_nes_folder">游戏文件夹（NES、Mega Drive、SNES、PlayStation）</string>
     <string name="hql_nes_folder_set">游戏文件夹已保存。在车上：游戏 › NES、Mega Drive、Super Nintendo 或 PlayStation。</string>
-    <string name="hql_nes_no_folder">请在手机上选择游戏文件夹：⚙ 菜单 › 游戏 › “游戏文件夹”。也支持 .zip 文件。</string>
+    <string name="hql_nes_no_folder">请在手机上选择游戏文件夹：更多 › 广播、电视和视频 › “游戏文件夹”。也支持 .zip 文件。</string>
     <string name="hql_nes_empty">此文件夹中没有 %1$s 游戏（也支持 .zip 文件）。</string>
     <string name="hql_nes_pad_title">手柄已连接到车机</string>
     <string name="hql_nes_pad_text">在车机屏幕上用手柄游戏。按返回键离开此页面。</string>
@@ -259,7 +259,7 @@
     <string name="hql_radio_none">没有电台。</string>
     <string name="hql_radio_pick">选择电台</string>
     <string name="hql_radio_popular">热门</string>
-    <string name="hql_radio_setup_list">请在手机上设置电台列表（URL 或 M3U 文件）：⚙ 菜单 › 扩展模式内容 › 电台列表。</string>
+    <string name="hql_radio_setup_list">请在手机上设置电台列表（URL 或 M3U 文件）：更多 › 广播、电视和视频 › 电台列表。</string>
     <string name="hql_range_charge">+18 % · 快充</string>
     <string name="hql_range_cone">锥桶</string>
     <string name="hql_range_crash">撞车</string>
@@ -352,7 +352,7 @@
     <string name="hql_tv_list">电视列表</string>
     <string name="hql_tv_loading">正在加载频道列表…</string>
     <string name="hql_tv_read_failed">无法读取列表：%1$s</string>
-    <string name="hql_tv_setup_list">请在手机上设置电视列表（URL 或 M3U 文件）：⚙ 菜单 › 扩展模式内容 › 电视列表。</string>
+    <string name="hql_tv_setup_list">请在手机上设置电视列表（URL 或 M3U 文件）：更多 › 广播、电视和视频 › 电视列表。</string>
     <string name="hql_type2">Type 2</string>
     <string name="hql_video_status">车辆已连接 · 视频 %1$d×%2$d</string>
     <string name="hql_videos">视频</string>
@@ -903,7 +903,7 @@
     <string name="hql_ins_plugged">已插枪</string>
     <string name="hql_ins_parked">已停车</string>
     <string name="hql_ins_ago">%1$s 前的数据</string>
-    <string name="hql_ins_no_cloud">关联你的 Leapmotor 账户（⚙ › 车辆 › 车辆数据），即可查看电量和车辆的行程历史。</string>
+    <string name="hql_ins_no_cloud">关联你的 Leapmotor 账户（更多 › 车辆数据），即可查看电量和车辆的行程历史。</string>
     <string name="hql_ins_cloud_wait">正在读取车辆数据…</string>
     <string name="hql_ins_30d">最近 30 天</string>
     <string name="hql_ins_daily_legend">柱：每天的公里数 · 线：能耗</string>
@@ -992,8 +992,8 @@
     <string name="hql_ha_f_covers">车库、窗帘、门锁</string>
     <string name="hql_ha_f_scenes">场景和脚本</string>
     <string name="hql_ha_f_sensors">传感器</string>
-    <string name="hql_ha_not_set">请在手机上设置 Home Assistant：⚙ 菜单 › 扩展模式内容 › Home Assistant。</string>
-    <string name="hql_ha_none_chosen">请在手机上选择这里显示的内容：⚙ 菜单 › 扩展模式内容 › Home Assistant。</string>
+    <string name="hql_ha_not_set">请在手机上设置 Home Assistant：更多 › Home Assistant。</string>
+    <string name="hql_ha_none_chosen">请在手机上选择这里显示的内容：更多 › Home Assistant。</string>
     <string name="hql_ha_loading">正在加载…</string>
     <string name="hql_ha_error">Home Assistant：%1$s</string>
     <string name="hql_ha_on">开</string>
@@ -1097,7 +1097,7 @@
     <string name="hql_nes_resume_yes">继续</string>
     <string name="hql_nes_resume_no">重新开始</string>
     <string name="hql_setup_car_question">你的车辆</string>
-    <string name="hql_setup_car_help">请选择你的 Leapmotor 车型及版本：电池、充电和能耗都取决于此。之后可以在 ⚙ › 车辆 › 车辆数据中更改。</string>
+    <string name="hql_setup_car_help">请选择你的 Leapmotor 车型及版本：电池、充电和能耗都取决于此。之后可以在 更多 › 车辆数据中更改。</string>
     <string name="hql_setup_car_missing">请选择车辆以继续</string>
     <string name="hql_setup_car_c10_detail">标准纯电版：84 kW 快充，WLTP 续航 420 km。</string>
     <string name="hql_setup_car_promax_detail">更大的 81.9 kWh 800 V 电池：快充最高 180 kW。</string>
@@ -1329,7 +1329,7 @@
     <string name="hql_guide_say_near">附近 %2$s 处：%1$s。</string>
     <string name="hql_about_wikipedia">沿途导览：文字和图片来自维基百科和维基共享资源（CC BY-SA）</string>
     <string name="hql_karaoke">卡拉OK</string>
-    <string name="hql_karaoke_need_access">要显示正在播放歌曲的歌词，Qonecta+ 需要通知使用权：在手机上，菜单 ⚙ ›「%1$s」。</string>
+    <string name="hql_karaoke_need_access">要显示正在播放歌曲的歌词，Qonecta+ 需要通知使用权：在手机上，更多 ›「%1$s」。</string>
     <string name="hql_karaoke_nothing">在 Android Auto 中播放音乐（Spotify、YouTube Music…），歌词就会显示在这里。</string>
     <string name="hql_karaoke_searching">正在查找歌词…</string>
     <string name="hql_karaoke_not_found">找不到这首歌的歌词。</string>
@@ -1424,7 +1424,7 @@
         <item quantity="other">%d 条鱼</item>
     </plurals>
     <string name="hql_music_mine">我的音乐</string>
-    <string name="hql_music_perm">请在手机上授予 Qonecta+ 音乐和音频权限（Android 13 或更高版本）：⚙ › 检查。</string>
+    <string name="hql_music_perm">请在手机上授予 Qonecta+ 音乐和音频权限（Android 13 或更高版本）：更多 › 条件检查。</string>
     <string name="hql_music_loading">正在读取你的音乐…</string>
     <string name="hql_music_none">手机上没有歌曲。请把 MP3 或 FLAC 复制到“音乐”文件夹。</string>
     <string name="hql_music_shuffle">随机播放</string>
