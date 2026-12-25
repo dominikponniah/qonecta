@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">Modifier l’itinéraire</string>
     <string name="hql_pt_show">Afficher l’itinéraire calculé</string>
     <string name="hql_pt_gmaps">Ouvrir dans Google Maps</string>
+    <string name="hql_pa_title">Que veux-tu savoir ?</string>
+    <string name="hql_pa_ask">Question ou destination</string>
+    <string name="hql_pa_more">Autre question</string>
+    <string name="hql_pa_driving">En route, voix seulement</string>
+    <string name="hql_pa_send">Envoyer la question</string>
+    <string name="hql_pa_weather">Météo</string>
+    <string name="hql_pa_ex_trip">La batterie suffit-elle jusqu\'à l\'aéroport ?</string>
+    <string name="hql_pa_need">L\'assistant répond sur la voiture, la batterie et les trajets, et prépare destinations, appels et commandes pour la voiture. Tu confirmes toi-même les appels et les commandes.\n\nIl lui faut ta propre clé d\'API Claude. Anthropic facture chaque question sur ton compte.</string>
+    <string name="hql_pa_need_button">Ajouter la clé d\'API</string>
+    <string name="hql_pa_direct">Dicter une commande à la voiture</string>
+    <string name="hql_pa_direct_sub">Fonctionne sans clé, par exemple « verrouiller »</string>
+    <string name="hql_pa_open">Ouvrir l\'itinéraire</string>
+    <string name="hql_pa_open_direct">Ouvrir l\'itinéraire sans recharge</string>
+    <string name="hql_pa_open_stops">Ouvrir l\'itinéraire avec recharge</string>
+    <string name="hql_pa_preheat">Lancer la clim avant le départ</string>
+    <string name="hql_pa_where">Sur le téléphone, l\'assistant est dans l\'onglet Voiture, dans le champ du bas.</string>
 </resources>

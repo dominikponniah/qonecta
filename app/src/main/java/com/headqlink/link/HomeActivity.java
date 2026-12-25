@@ -176,6 +176,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         if (phoneCar != null && tab == 3) phoneCar.show();
         if (phoneRoute != null && tab == 4) phoneRoute.show();
         if (phoneMore != null && tab == PAGE_MORE) phoneMore.show();
+        if (assistant != null && tab == PAGE_ASSISTANT) assistant.show();
         // Si este móvil ha planificado rutas por Alemania, el registro oficial de allí al día (con Wi-Fi; barato si no toca).
         BnetzaChargers.refreshIfDue(this);
         // Lo que ha gastado la app en reposo hasta ahora (para la tarjeta de Viajes).
@@ -235,6 +236,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         if (phoneHome != null) phoneHome.hide();
         if (phoneCar != null) phoneCar.hide();
         if (phoneRoute != null) phoneRoute.hide();
+        if (assistant != null) assistant.hide();
         LinkState.removeListener(this);
         pulse(false);
         super.onPause();
@@ -591,11 +593,13 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
     private PhoneCar phoneCar;
     /** Reiter „Route" (PhoneRoute): Route und Laden für die nächste Fahrt planen. */
     private PhoneRoute phoneRoute;
+    /** Assistent, Unterseite von „Auto". */
+    private PhoneAssistant assistant;
     /** Reiter „Mehr" (PhoneMore). */
     private PhoneMore phoneMore;
     /** Modus, Verbindung und Messwerte (hql_activity_home.xml), Unterseite von „Auto" und „Mehr". */
     private View connectionPage;
-    /** Seiten: 0 Verbindung, 1 Fahrten, 2 Home Assistant, 3 Auto, 4 Route, 5 Mehr. */
+    /** Seiten: 0 Verbindung, 1 Fahrten, 2 Home Assistant, 3 Auto, 4 Route, 5 Mehr, 6 Assistent. */
     private int tab;
     static final int PAGE_CONNECTION = 0;
     static final int PAGE_TRIPS = 1;
@@ -603,6 +607,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
     static final int PAGE_CAR = 3;
     static final int PAGE_ROUTE = 4;
     static final int PAGE_MORE = 5;
+    static final int PAGE_ASSISTANT = 6;
     private static final String K_PAGE = "page";
     private static final String K_PARENT = "page_parent";
     /** Reiter, von dem aus eine Unterseite geöffnet wurde. */
@@ -617,9 +622,9 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
     /** Zurück-Geste ab Android 13; nur auf Unterseiten angemeldet, sonst schliesst das System die App wie gewohnt. */
     private Object backCallback;
 
-    /** Rein: der Reiter, der zu einer Seite leuchtet. Verbindung und Home Assistant gehören zu dem, der sie geöffnet hat. */
+    /** Rein: der Reiter, der zu einer Seite leuchtet. Verbindung, Home Assistant und Assistent gehören zu dem, der sie geöffnet hat. */
     static int navFor(int page, int parent) {
-        return page == PAGE_CONNECTION || page == PAGE_HOME ? parent : page;
+        return page == PAGE_CONNECTION || page == PAGE_HOME || page == PAGE_ASSISTANT ? parent : page;
     }
 
     /**
@@ -627,7 +632,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
      * Sprache) dort, wo man war.
      */
     static int startPage(int saved, int parent, boolean fresh) {
-        if (saved < PAGE_CONNECTION || saved > PAGE_MORE) return PAGE_CAR;
+        if (saved < PAGE_CONNECTION || saved > PAGE_ASSISTANT) return PAGE_CAR;
         return fresh ? navFor(saved, parent) : saved;
     }
 
@@ -656,6 +661,23 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         phoneRoute = new PhoneRoute(this);
         phoneRoute.onMoved = this::syncBack;
         pages.addView(phoneRoute.view());
+        assistant = new PhoneAssistant(this, new PhoneAssistant.Host() {
+            @Override
+            public void route(RoutePlanner.Place to, java.util.List<RoutePlanner.Place> via, boolean round) {
+                selectTab(PAGE_ROUTE);
+                phoneRoute.plan(to, via, round);
+            }
+
+            @Override
+            public void back() {
+                goBack();
+            }
+        });
+        pages.addView(assistant.view());
+        phoneCar.onAsk = listen -> {
+            openPage(PAGE_ASSISTANT);
+            assistant.start(listen);
+        };
         phoneMore = new PhoneMore(this, this);
         pages.addView(phoneMore.view());
         shell.addView(pages, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -790,7 +812,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
     private void selectTab(int i) {
         if (i == tab) return;
         tab = i;
-        if (i != PAGE_CONNECTION && i != PAGE_HOME) parent = i;
+        if (navFor(i, -1) == i) parent = i;
         savePage();
         applyTab();
     }
@@ -813,6 +835,7 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         phoneHome.view().setVisibility(tab == PAGE_HOME ? View.VISIBLE : View.GONE);
         phoneCar.view().setVisibility(tab == PAGE_CAR ? View.VISIBLE : View.GONE);
         phoneRoute.view().setVisibility(tab == PAGE_ROUTE ? View.VISIBLE : View.GONE);
+        assistant.view().setVisibility(tab == PAGE_ASSISTANT ? View.VISIBLE : View.GONE);
         phoneMore.view().setVisibility(tab == PAGE_MORE ? View.VISIBLE : View.GONE);
         // „Mehr" zeigt Gruppen auf grauem Grund, alles andere steht auf Weiss.
         shell.setBackgroundColor(getColor(tab == PAGE_MORE ? R.color.hql_group_page : R.color.hql_page));
@@ -830,12 +853,14 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         else phoneCar.hide();
         if (tab == PAGE_ROUTE) phoneRoute.show();
         else phoneRoute.hide();
+        if (tab == PAGE_ASSISTANT) assistant.show();
+        else assistant.hide();
         if (tab == PAGE_MORE) phoneMore.show();
         syncBack();
     }
 
     private boolean canGoBack() {
-        return tab == PAGE_CONNECTION || tab == PAGE_HOME || (tab == PAGE_MORE && phoneMore.deep())
+        return tab == PAGE_CONNECTION || tab == PAGE_HOME || tab == PAGE_ASSISTANT || (tab == PAGE_MORE && phoneMore.deep())
                 || (tab == PAGE_CAR && phoneCar.deep())
                 || (tab == PAGE_TRIPS && insights.deep()) || (tab == PAGE_ROUTE && phoneRoute.deep());
     }
@@ -892,6 +917,20 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
         syncBack();
     }
 
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == PhoneAssistant.REQ_MIC && assistant != null && results.length > 0) {
+            assistant.onMicAnswer(results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (assistant != null) assistant.destroy();
+        super.onDestroy();
+    }
+
     private int selectable() {
         android.util.TypedValue tv = new android.util.TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
@@ -938,7 +977,9 @@ public class HomeActivity extends Activity implements LinkState.Listener, PhoneM
                 startActivity(new Intent(this, HomeAssistantActivity.class));
                 break;
             case 22:
-                CompanionSetup.show(this);
+                CompanionSetup.show(this, () -> {
+                    if (phoneMore != null) phoneMore.show();
+                });
                 break;
             case 15:
                 // Acceso a notificaciones para leer la de navegación de Google Maps (ruta en metros y hora de llegada).

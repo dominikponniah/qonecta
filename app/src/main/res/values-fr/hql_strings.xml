@@ -1466,7 +1466,7 @@
     <string name="hql_trivia_none">Pas encore assez de lieux autour pour poser des questions. Réessaie dans quelques kilomètres.</string>
     <string name="hql_companion">Compagnon</string>
     <string name="hql_companion_title">Compagnon vocal</string>
-    <string name="hql_companion_menu">Compagnon vocal (IA)</string>
+    <string name="hql_companion_menu">Assistant</string>
     <string name="hql_companion_tap">Touche pour parler</string>
     <string name="hql_companion_listening">Je t\'écoute…</string>
     <string name="hql_companion_thinking">Je réfléchis…</string>
@@ -1474,8 +1474,8 @@
     <string name="hql_companion_new">Nouvelle conversation</string>
     <string name="hql_companion_you">Toi : %1$s</string>
     <string name="hql_companion_nothing">Je n\'ai pas compris. Touche et réessaie.</string>
-    <string name="hql_companion_no_key">Saisis ta clé d\'API Claude sur le téléphone : menu ⚙ › Compagnon vocal (IA).</string>
-    <string name="hql_companion_bad_key">La clé d\'API ne fonctionne pas. Vérifie-la sur le téléphone : menu ⚙ › Compagnon vocal (IA).</string>
+    <string name="hql_companion_no_key">Saisis ta clé d\'API Claude sur le téléphone : Plus › Assistant.</string>
+    <string name="hql_companion_bad_key">La clé d\'API ne fonctionne pas. Vérifie-la sur le téléphone : Plus › Assistant.</string>
     <string name="hql_companion_rate">Trop de questions d\'affilée. Attends un instant.</string>
     <string name="hql_companion_busy">Claude est saturé en ce moment. Réessaie dans un instant.</string>
     <string name="hql_companion_offline">Pas de connexion avec Claude. Vérifie les données mobiles du téléphone.</string>

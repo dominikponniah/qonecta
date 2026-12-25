@@ -126,6 +126,8 @@ Neue Berechtigungen für Weg 1 mit Reserve 2: `ANSWER_PHONE_CALLS`, `CALL_PHONE`
 
 **Stand Phase 6, Schritt 3 (Fahrten und Route):** „Fahrten“ (`PhoneInsights`) hat die Reiter Fahrt, Vergleich und Monat. „Fahrt“ zeigt für die letzte Fahrt ab 2 km eine Schlagzeile, drei Zahlen, die Energieverteilung und den grössten Tipp (Rechnung aus `DriveReview`, wie im Auto). Alle Fahrten, Ladungen, geparktes Auto und Handy-Akku sind Unterseiten; der Monatsbericht folgt den Farben der App. „Route“ (`PhoneRoute`) hat zwei Seiten: planen und die fertige Route mit der Karte oben und einem Blatt darunter. Die Karten auf dem Handy folgen hell und dunkel (`RouteMap.Look`), die im Auto sind unverändert. Es folgt der Assistent.
 
+**Stand Phase 6, Schritt 4 (Assistent auf dem Handy):** Das Feld unten auf „Auto“ öffnet mit hinterlegtem API-Schlüssel den Assistenten (`PhoneAssistant`, Unterseite von „Auto“): Frage als Überschrift, woher die Zahlen kommen, Antwort, eine Hauptaktion. Gespräch, Werkzeuge und Sperre sind dieselben wie im Auto (`ClaudeCompanion`, `AssistantTools`, `AssistantGate`); Anrufe und Befehle laufen nur nach Antippen oder „Ja“. Neu und nur auf dem Handy ist das Werkzeug `check_trip`: Es rechnet eine Route zur Probe, geöffnet wird sie erst auf Antippen. Der gefundene Ort geht nur mit Standort-Einwilligung an Claude. Während der Fahrt gibt es keine Tastatur; mit dem Auto verbunden gilt ein unbekannter Fahrzustand als „fährt“. Ohne Schlüssel bleibt der bisherige Sprachbefehl (`CarControlActivity`). Damit ist die Handy-App nach Entwurf E umgebaut.
+
 ## 6. Phasen
 
 1. Designsystem, Spalte, Panels, Apps, Fahrzustand, Umschalter alt/neu

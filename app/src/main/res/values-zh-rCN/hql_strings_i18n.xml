@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">修改路线</string>
     <string name="hql_pt_show">显示已计算的路线</string>
     <string name="hql_pt_gmaps">在 Google 地图中打开</string>
+    <string name="hql_pa_title">你想了解什么？</string>
+    <string name="hql_pa_ask">提问或说出目的地</string>
+    <string name="hql_pa_more">继续提问</string>
+    <string name="hql_pa_driving">行驶中仅限语音</string>
+    <string name="hql_pa_send">发送问题</string>
+    <string name="hql_pa_weather">天气</string>
+    <string name="hql_pa_ex_trip">电量够开到机场吗？</string>
+    <string name="hql_pa_need">助手可回答有关车辆、电量和行程的问题，并准备目的地、通话和车辆指令。通话和指令始终由你确认。\n\n需要你自己的 Claude API 密钥。Anthropic 会按每个问题向你的账户计费。</string>
+    <string name="hql_pa_need_button">添加 API 密钥</string>
+    <string name="hql_pa_direct">说出车辆指令</string>
+    <string name="hql_pa_direct_sub">无需密钥，例如“锁车”</string>
+    <string name="hql_pa_open">打开路线</string>
+    <string name="hql_pa_open_direct">打开无需充电的路线</string>
+    <string name="hql_pa_open_stops">打开含充电的路线</string>
+    <string name="hql_pa_preheat">出发前启动空调</string>
+    <string name="hql_pa_where">在手机上，助手位于“车辆”标签页底部的输入栏。</string>
 </resources>

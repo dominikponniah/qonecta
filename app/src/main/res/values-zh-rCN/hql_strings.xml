@@ -1467,7 +1467,7 @@
     <string name="hql_trivia_none">附近的地点还不够出题。过几公里再试试。</string>
     <string name="hql_companion">旅伴</string>
     <string name="hql_companion_title">语音旅伴</string>
-    <string name="hql_companion_menu">语音旅伴（AI）</string>
+    <string name="hql_companion_menu">助手</string>
     <string name="hql_companion_tap">点按说话</string>
     <string name="hql_companion_listening">正在聆听…</string>
     <string name="hql_companion_thinking">思考中…</string>
@@ -1475,8 +1475,8 @@
     <string name="hql_companion_new">新对话</string>
     <string name="hql_companion_you">你：%1$s</string>
     <string name="hql_companion_nothing">没听清。请点按后再试一次。</string>
-    <string name="hql_companion_no_key">请在手机上填写你的 Claude API 密钥：菜单 ⚙ › 语音旅伴（AI）。</string>
-    <string name="hql_companion_bad_key">API 密钥无效。请在手机上检查：菜单 ⚙ › 语音旅伴（AI）。</string>
+    <string name="hql_companion_no_key">请在手机上填写你的 Claude API 密钥：更多 › 助手。</string>
+    <string name="hql_companion_bad_key">API 密钥无效。请在手机上检查：更多 › 助手。</string>
     <string name="hql_companion_rate">提问太频繁了，请稍等。</string>
     <string name="hql_companion_busy">Claude 现在太忙了，请稍后再试。</string>
     <string name="hql_companion_offline">无法连接 Claude。请检查手机的移动数据。</string>

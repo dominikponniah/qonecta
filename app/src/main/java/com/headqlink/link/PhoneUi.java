@@ -147,6 +147,37 @@ final class PhoneUi {
         return r;
     }
 
+    /** Das runde Feld für Fragen, fest über der Leiste; Inhalt kommt vom Aufrufer. */
+    static LinearLayout askBar(Context c) {
+        LinearLayout bar = new LinearLayout(c);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(c, 20), dp(c, 4), dp(c, 4), dp(c, 4));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(PhoneCharts.TRACK);
+        bg.setCornerRadius(dp(c, 28));
+        bar.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 56));
+        lp.setMargins(dp(c, SIDE), dp(c, 8), dp(c, SIDE), dp(c, 12));
+        bar.setLayoutParams(lp);
+        return bar;
+    }
+
+    /** Der blaue runde Knopf rechts im Feld. */
+    static ImageView askButton(Context c, int icon) {
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        ColorStateList on = ColorStateList.valueOf(c.getColor(R.color.hql_on_primary));
+        iv.setImageTintList(on);
+        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        dot.setColor(c.getColor(R.color.hql_primary));
+        iv.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), dot, null));
+        int p = dp(c, 12);
+        iv.setPadding(p, p, p, p);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
+        return iv;
+    }
+
     /** Der blaue Hauptknopf einer Seite, unten in voller Breite. */
     static MaterialButton primary(Context c, String label, int icon) {
         MaterialButton b = new MaterialButton(c);

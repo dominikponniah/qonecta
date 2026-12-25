@@ -45,7 +45,7 @@ import java.util.Map;
  * - La conversación solo crece (el historial no se edita): al llegar a MAX_TURNS, empieza otra.
  * - La clave va cifrada con el Keystore de Android (como la cuenta de Leapmotor), fuera de las copias de seguridad.
  * - El SDK usa java.time: solo Android 8 o más (supported()).
- * - Im neuen Panel (AssistantSheet) darf Claude Werkzeuge benutzen (AssistantTools); die klassische Ansicht bleibt reine
+ * - Im neuen Panel (AssistantSheet) und auf dem Handy (PhoneAssistant) darf Claude Werkzeuge benutzen (AssistantTools); die klassische Ansicht bleibt reine
  *   Unterhaltung.
  * El registro no lleva lo que se dice ni lo que contesta.
  */
@@ -94,7 +94,7 @@ final class ClaudeCompanion {
 
     // ------------------------------------------------------------------ la clave y el modelo
 
-    private static File keyFile(Context c) {
+    static File keyFile(Context c) {
         return new File(c.getNoBackupFilesDir(), F_KEY);
     }
 
@@ -193,7 +193,8 @@ final class ClaudeCompanion {
 
     static synchronized Reply converse(Sender sender, boolean fast, String said, String context, AssistantTools tools) {
         boolean location = tools != null && tools.locationAllowed();
-        String now = fast + "|" + (tools != null) + "|" + location;
+        boolean phone = tools != null && tools.phone;
+        String now = fast + "|" + (tools != null) + "|" + location + "|" + phone;
         // Werkzeuge und Anweisungen gehören zum Gespräch: mitten darin dürfen sie sich nicht ändern.
         if (turns >= MAX_TURNS || !now.equals(setup)) reset();
         setup = now;
@@ -203,7 +204,7 @@ final class ClaudeCompanion {
         try {
             history.add(BetaMessageParam.ofUser(context.isEmpty() ? said : context + "\n\n" + said));
             for (int round = 0; round <= MAX_ROUNDS; round++) {
-                BetaMessage msg = sender.send(request(fast, tools != null, location));
+                BetaMessage msg = sender.send(request(fast, tools != null, location, phone));
                 BetaStopReason stop = msg.stopReason().orElse(null);
                 if (BetaStopReason.REFUSAL.equals(stop)) {
                     L.i("compañero: Claude no responde a eso (negativa)");
@@ -229,7 +230,7 @@ final class ClaudeCompanion {
                     history.add(BetaMessageParam.ofUserOfContentBlockParams(results));
                     if (!tools.done()) continue;
                 }
-                String out = uses.isEmpty() ? speakable(text.toString()) : "";
+                String out = uses.isEmpty() ? (phone ? readable(text.toString()) : speakable(text.toString())) : "";
                 if (out.isEmpty() && uses.isEmpty()) break;
                 answered = true;
                 turns++;
@@ -265,15 +266,15 @@ final class ClaudeCompanion {
         }
     }
 
-    private static MessageCreateParams request(boolean fast, boolean tools, boolean location) {
+    private static MessageCreateParams request(boolean fast, boolean tools, boolean location, boolean phone) {
         MessageCreateParams.Builder b = MessageCreateParams.builder()
                 .model(fast ? MODEL_FAST : MODEL)
                 .maxTokens(MAX_TOKENS)
-                .system(tools ? assistantPrompt(location) : systemPrompt())
+                .system(tools ? assistantPrompt(location, phone) : systemPrompt())
                 .outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.LOW).build());
         // Con Opus, una negativa de seguridad se reintenta en el modelo que recomiende Anthropic (Haiku no tiene).
         if (!fast) b.addBeta(FALLBACK_BETA).fallbacksDefault();
-        if (tools) for (BetaTool t : tools(location)) b.addTool(t);
+        if (tools) for (BetaTool t : tools(location, phone)) b.addTool(t);
         for (BetaMessageParam m : history) b.addMessage(m);
         return b.build();
     }
@@ -295,7 +296,7 @@ final class ClaudeCompanion {
     // ------------------------------------------------------------------ die Werkzeuge
 
     /** Immer in derselben Reihenfolge und mit demselben Wortlaut, solange die Einwilligung gleich bleibt. */
-    static List<BetaTool> tools(boolean location) {
+    static List<BetaTool> tools(boolean location, boolean phone) {
         List<BetaTool> t = new ArrayList<>();
         t.add(tool(AssistantTools.CAR, "Reads the car: battery percent, range, charging, locked, cabin temperature, tyre pressure warning, "
                 + "moving. Use it for any question about the state of the car.", new HashMap<>()));
@@ -304,6 +305,14 @@ final class ClaudeCompanion {
         if (location) {
             t.add(tool(AssistantTools.LOCATION, "Reads the approximate position of the car, rounded to about 1 km. Use it only when the "
                     + "question depends on where the car is.", new HashMap<>()));
+        }
+        if (phone) {
+            Map<String, Object> place = new HashMap<>();
+            place.put("place", schema("string", "The place as the user said it: a saved place such as home or work, an address, a business or "
+                    + "a town. No filler words."));
+            t.add(tool(AssistantTools.CHECK, "Calculates a trip from here to a place without changing anything: distance, driving time, battery "
+                    + "at arrival without charging, recommended charging stops and the temperature there. Use it for questions such as "
+                    + "whether the battery is enough for a trip or how long it takes.", place));
         }
         Map<String, Object> q = new HashMap<>();
         q.put("query", schema("string", "The place as the user said it: a saved place such as home or work, an address, a business or a town. "
@@ -352,8 +361,8 @@ final class ClaudeCompanion {
     }
 
     /** Wie systemPrompt, aber mit Werkzeugen. Die Bestätigung erzwingt die App (AssistantGate), nicht dieser Text. */
-    static String assistantPrompt(boolean location) {
-        return prompt("Use the tools for facts about the car and the trip instead of guessing, and to set a destination, prepare a call "
+    static String assistantPrompt(boolean location, boolean phone) {
+        String abilities = "Use the tools for facts about the car and the trip instead of guessing, and to set a destination, prepare a call "
                 + "or prepare a car command, but only when the user asks for it.\n"
                 + "You only prepare calls and car commands: the app asks the user to confirm and carries them out. Never say that a call "
                 + "was made or a command was sent unless an app note says so. Unlocking, the trunk, the windows, the charging cable and "
@@ -361,7 +370,21 @@ final class ClaudeCompanion {
                 + "Names of contacts and places found are kept on the phone and not shown to you."
                 + (location ? " The user allows you to see place names and the approximate position."
                 : " The user has not allowed sharing the location: if a question needs it, say that it can be switched on in the phone app.")
-                + "\n");
+                + "\n";
+        return phone ? phonePrompt(abilities) : prompt(abilities);
+    }
+
+    /** Auf dem Handy wird gelesen: zuerst die Antwort in einem Satz, dann das Nötigste dazu. */
+    private static String phonePrompt(String abilities) {
+        return "You are the assistant inside Qonecta+, a phone app for a Leapmotor electric car. The user types or speaks to you (speech "
+                + "recognition, so expect small transcription mistakes) and reads your answer on the phone; it may also be read aloud.\n\n"
+                + "Always answer in " + Str.locale().getDisplayLanguage(Locale.ENGLISH) + ", the language of the app.\n"
+                + "Start with the direct answer in one short sentence of its own paragraph. Then, only if it helps, add one or two short "
+                + "paragraphs, separated by a blank line. No lists, headings, markdown, emojis or URLs. Say that estimates are estimates.\n"
+                + "If the context says the car is moving, answer in one or two short sentences.\n" + abilities
+                + "The app shows buttons to open a checked trip; do not explain how to open it.\n"
+                + "Each message may start with a line of car context (time, battery, range, moving or parked) that the app "
+                + "adds; use it only when it helps, and never mention that it was added.";
     }
 
     private static String prompt(String abilities) {
@@ -386,6 +409,17 @@ final class ClaudeCompanion {
         if (s == null) return "";
         String t = s.replaceAll("(?m)^\\s*[-*•#]+\\s*", "").replaceAll("[*_`#]+", "").replaceAll("\\s+", " ");
         return t.trim();
+    }
+
+    /** Zum Lesen: ohne Markdown-Zeichen, die Absätze bleiben. */
+    static String readable(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (String part : s.split("\\n+")) {
+            String t = speakable(part);
+            if (!t.isEmpty()) b.append(b.length() > 0 ? "\n\n" : "").append(t);
+        }
+        return b.toString();
     }
 
     /** «(Contexto: 21:30; batería 54 %; autonomía 230 km; en marcha.)», con lo que se sepa. Sin la posición. */

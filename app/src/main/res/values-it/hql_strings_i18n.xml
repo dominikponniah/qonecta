@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">Modifica percorso</string>
     <string name="hql_pt_show">Mostra il percorso calcolato</string>
     <string name="hql_pt_gmaps">Apri in Google Maps</string>
+    <string name="hql_pa_title">Cosa vuoi sapere?</string>
+    <string name="hql_pa_ask">Chiedi o indica una meta</string>
+    <string name="hql_pa_more">Altra domanda</string>
+    <string name="hql_pa_driving">In marcia solo a voce</string>
+    <string name="hql_pa_send">Invia domanda</string>
+    <string name="hql_pa_weather">Meteo</string>
+    <string name="hql_pa_ex_trip">La batteria basta fino all\'aeroporto?</string>
+    <string name="hql_pa_need">L\'assistente risponde su auto, batteria e viaggi e prepara mete, chiamate e comandi per l\'auto. Chiamate e comandi li confermi tu.\n\nServe la tua chiave API di Claude. Anthropic addebita ogni domanda sul tuo account.</string>
+    <string name="hql_pa_need_button">Aggiungi chiave API</string>
+    <string name="hql_pa_direct">Di\' un comando all\'auto</string>
+    <string name="hql_pa_direct_sub">Funziona senza chiave, per esempio «chiudi»</string>
+    <string name="hql_pa_open">Apri percorso</string>
+    <string name="hql_pa_open_direct">Apri percorso senza soste</string>
+    <string name="hql_pa_open_stops">Apri percorso con ricarica</string>
+    <string name="hql_pa_preheat">Avvia il clima prima di partire</string>
+    <string name="hql_pa_where">Sul telefono trovi l\'assistente nella scheda Auto, nel campo in basso.</string>
 </resources>

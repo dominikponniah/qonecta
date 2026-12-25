@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">Route wijzigen</string>
     <string name="hql_pt_show">Berekende route tonen</string>
     <string name="hql_pt_gmaps">Openen in Google Maps</string>
+    <string name="hql_pa_title">Wat wil je weten?</string>
+    <string name="hql_pa_ask">Vraag of bestemming</string>
+    <string name="hql_pa_more">Nog een vraag</string>
+    <string name="hql_pa_driving">Tijdens het rijden alleen spraak</string>
+    <string name="hql_pa_send">Vraag versturen</string>
+    <string name="hql_pa_weather">Weer</string>
+    <string name="hql_pa_ex_trip">Is de accu genoeg tot het vliegveld?</string>
+    <string name="hql_pa_need">De assistent beantwoordt vragen over auto, accu en ritten en bereidt bestemmingen, oproepen en autocommando\'s voor. Oproepen en commando\'s bevestig je altijd zelf.\n\nDaarvoor is je eigen Claude-API-sleutel nodig. Anthropic rekent elke vraag af op je account.</string>
+    <string name="hql_pa_need_button">API-sleutel toevoegen</string>
+    <string name="hql_pa_direct">Autocommando inspreken</string>
+    <string name="hql_pa_direct_sub">Werkt zonder sleutel, bijvoorbeeld ‘vergrendelen’</string>
+    <string name="hql_pa_open">Route openen</string>
+    <string name="hql_pa_open_direct">Route zonder laadstop openen</string>
+    <string name="hql_pa_open_stops">Route met laadstop openen</string>
+    <string name="hql_pa_preheat">Klimaat starten voor vertrek</string>
+    <string name="hql_pa_where">Op de telefoon vind je de assistent op het tabblad Auto, in het veld onderaan.</string>
 </resources>

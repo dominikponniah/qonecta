@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">Change route</string>
     <string name="hql_pt_show">Show the calculated route</string>
     <string name="hql_pt_gmaps">Open in Google Maps</string>
+    <string name="hql_pa_title">What would you like to know?</string>
+    <string name="hql_pa_ask">Ask or name a destination</string>
+    <string name="hql_pa_more">Another question</string>
+    <string name="hql_pa_driving">Voice only while driving</string>
+    <string name="hql_pa_send">Send question</string>
+    <string name="hql_pa_weather">Weather</string>
+    <string name="hql_pa_ex_trip">Will the battery last to the airport?</string>
+    <string name="hql_pa_need">The assistant answers questions about the car, battery and trips, and prepares destinations, calls and car commands. You confirm calls and commands yourself.\n\nIt needs your own Claude API key. Anthropic bills each question to your account.</string>
+    <string name="hql_pa_need_button">Add API key</string>
+    <string name="hql_pa_direct">Speak a car command</string>
+    <string name="hql_pa_direct_sub">Works without a key, for example “lock”</string>
+    <string name="hql_pa_open">Open route</string>
+    <string name="hql_pa_open_direct">Open route without charging</string>
+    <string name="hql_pa_open_stops">Open route with charging</string>
+    <string name="hql_pa_preheat">Start climate before leaving</string>
+    <string name="hql_pa_where">On the phone, you find the assistant on the Car tab, in the field at the bottom.</string>
 </resources>

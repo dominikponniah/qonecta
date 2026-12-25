@@ -22,6 +22,11 @@ final class CompanionSetup {
     }
 
     static void show(Activity a) {
+        show(a, null);
+    }
+
+    /** changed (oder null) wird nach dem Speichern oder Löschen gerufen. */
+    static void show(Activity a, Runnable changed) {
         if (!ClaudeCompanion.supported()) {
             ToastUtils.showToast(a, Str.get(R.string.hql_companion_old_android), Toast.LENGTH_LONG, true);
             return;
@@ -67,7 +72,7 @@ final class CompanionSetup {
         });
         col.addView(get);
         TextView where = new TextView(a);
-        where.setText(Str.get(R.string.hql_companion_enable_hint));
+        where.setText(Str.get(R.string.hql_pa_where) + "\n" + Str.get(R.string.hql_companion_enable_hint));
         where.setTextColor(a.getColor(R.color.hql_text_faint));
         where.setPadding(0, Math.round(6 * d), 0, 0);
         col.addView(where);
@@ -82,6 +87,7 @@ final class CompanionSetup {
             b.setNeutralButton(Str.get(R.string.hql_companion_delete), (x, w) -> {
                 ClaudeCompanion.saveKey(a, "");
                 ToastUtils.showToast(a, Str.get(R.string.hql_companion_deleted), Toast.LENGTH_SHORT, true);
+                if (changed != null) changed.run();
             });
         }
         androidx.appcompat.app.AlertDialog dlg = b.show();
@@ -101,6 +107,7 @@ final class CompanionSetup {
                 ToastUtils.showToast(a, Str.get(R.string.hql_companion_key_saved), Toast.LENGTH_SHORT, true);
             }
             dlg.dismiss();
+            if (changed != null) changed.run();
         });
     }
 }

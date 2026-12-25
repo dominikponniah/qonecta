@@ -132,6 +132,7 @@ class PhoneTabsRenderTest {
         route.back()
         idle(100)
         save(a, File(dir, "handy_route_ziel_$tag.png"))
+        assistant(app, a, nav, car, dir, tag)
         a.onMore(PhoneMore.PAGE_CONNECTION)
         idle(300)
         save(a, File(dir, "handy_verbindung_$tag.png"))
@@ -146,6 +147,48 @@ class PhoneTabsRenderTest {
             idle(600)
             save(s, File(dir, "handy_${name}_$tag.png"))
         }
+    }
+
+    /** Der Assistent: ohne Schlüssel, leer, mit Antwort, mit Rückfrage. Kein echter Schlüssel, keine Anfrage. */
+    private fun assistant(app: Application, a: HomeActivity, nav: BottomNavigationView, car: PhoneCar, dir: File, tag: String) {
+        val key = ClaudeCompanion.keyFile(app)
+        nav.selectedItemId = 3
+        idle(300)
+        car.onAsk.accept(false)
+        idle(200)
+        save(a, File(dir, "handy_assistent_ohne_$tag.png"))
+        key.parentFile!!.mkdirs()
+        key.writeBytes(byteArrayOf(1))
+        a.onBackPressed()
+        idle(200)
+        save(a, File(dir, "handy_auto_frage_$tag.png"))
+        car.onAsk.accept(false)
+        idle(200)
+        save(a, File(dir, "handy_assistent_leer_$tag.png"))
+        val p = HomeActivity::class.java.getDeclaredField("assistant").apply { isAccessible = true }.get(a) as PhoneAssistant
+        fun field(n: String) = PhoneAssistant::class.java.getDeclaredField(n).apply { isAccessible = true }
+        fun tool(n: String) = AssistantTools::class.java.getDeclaredField(n).apply { isAccessible = true }
+        val t = field("tools").get(p) as AssistantTools
+        field("said").set(p, "Reicht der Akku bis nach Beispielstadt?")
+        @Suppress("UNCHECKED_CAST")
+        (tool("sources").get(t) as MutableMap<String, AssistantTools.Source>).apply {
+            put("car", AssistantTools.Source(com.andrerinas.openheadunit.R.drawable.hql_ph_car, com.andrerinas.openheadunit.R.string.hql_menu_car, "82\u00A0%, 377\u00A0km"))
+            put("route", AssistantTools.Source(com.andrerinas.openheadunit.R.drawable.hql_ph_path, com.andrerinas.openheadunit.R.string.hql_tab_route, "Beispielstadt, 236\u00A0km"))
+            put("weather", AssistantTools.Source(com.andrerinas.openheadunit.R.drawable.hql_ph_thermometer_simple, com.andrerinas.openheadunit.R.string.hql_pa_weather, "4\u00A0°C"))
+        }
+        val place = RoutePlanner.Place().apply { name = "Beispielstadt" }
+        tool("offer").set(t, AssistantTools.Offer(place, PhoneAssistant.trip(SampleRoute.plan(), SampleRoute.charge(0))))
+        p.answered(ClaudeCompanion.Reply(ClaudeCompanion.Outcome.OK, "Ja, es reicht ohne Ladestopp. Du kommst mit etwa 28 % an.\n\n" +
+            "Die Strecke braucht rund 54 % des Akkus. Das ist eine Schätzung.\n\nMit Reserve für die Rückfahrt lohnt es sich, am Ziel zu laden."))
+        idle(200)
+        save(a, File(dir, "handy_assistent_antwort_$tag.png"))
+        field("said").set(p, "Heize das Auto auf 22 Grad vor")
+        t.gate.propose(CarCommand(CarCommand.Kind.CLIMATE_ON), android.os.SystemClock.elapsedRealtime())
+        p.answered(ClaudeCompanion.Reply(ClaudeCompanion.Outcome.OK, ""))
+        idle(200)
+        save(a, File(dir, "handy_assistent_frage_$tag.png"))
+        key.delete()
+        nav.selectedItemId = 5
     }
 
     private fun cfgPlaces(app: Application) {

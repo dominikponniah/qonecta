@@ -177,4 +177,20 @@
     <string name="hql_pt_edit">Alterar a rota</string>
     <string name="hql_pt_show">Ver a rota calculada</string>
     <string name="hql_pt_gmaps">Abrir no Google Maps</string>
+    <string name="hql_pa_title">O que quer saber?</string>
+    <string name="hql_pa_ask">Pergunte ou diga um destino</string>
+    <string name="hql_pa_more">Outra pergunta</string>
+    <string name="hql_pa_driving">A conduzir, só por voz</string>
+    <string name="hql_pa_send">Enviar pergunta</string>
+    <string name="hql_pa_weather">Meteorologia</string>
+    <string name="hql_pa_ex_trip">A bateria chega até ao aeroporto?</string>
+    <string name="hql_pa_need">O assistente responde sobre o carro, a bateria e as viagens e prepara destinos, chamadas e comandos para o carro. As chamadas e os comandos são confirmados por si.\n\nPrecisa da sua própria chave de API do Claude. A Anthropic cobra cada pergunta na sua conta.</string>
+    <string name="hql_pa_need_button">Adicionar chave de API</string>
+    <string name="hql_pa_direct">Dizer um comando ao carro</string>
+    <string name="hql_pa_direct_sub">Funciona sem chave, por exemplo «trancar»</string>
+    <string name="hql_pa_open">Abrir rota</string>
+    <string name="hql_pa_open_direct">Abrir rota sem carregar</string>
+    <string name="hql_pa_open_stops">Abrir rota com carregamento</string>
+    <string name="hql_pa_preheat">Ligar o clima antes de sair</string>
+    <string name="hql_pa_where">No telemóvel, o assistente está no separador Carro, no campo em baixo.</string>
 </resources>

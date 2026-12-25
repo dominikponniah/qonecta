@@ -332,24 +332,10 @@ final class AssistantSheet implements CarScreen {
     }
 
     private void call(PhoneBook.Entry e) {
-        switch (PhoneBook.dial(c, e.number)) {
-            case OK:
-                note += "The user confirmed; the call was started. ";
-                answer = Str.get(R.string.hql_ph_calling, e.name);
-                build();
-                return;
-            case EMERGENCY:
-                answer = Str.get(R.string.hql_ph_emergency);
-                break;
-            case NO_PERMISSION:
-                answer = Str.get(R.string.hql_ph_no_dial);
-                break;
-            default:
-                answer = Str.get(R.string.hql_ph_on_phone);
-                break;
-        }
-        note += "The call could not be started. ";
-        say(answer, false);
+        AssistantTools.Done d = AssistantTools.call(c, e);
+        note += d.note;
+        answer = d.text;
+        if (!d.ok) say(answer, false);
         build();
     }
 
@@ -364,30 +350,13 @@ final class AssistantSheet implements CarScreen {
         answer = Str.get(R.string.hql_cc_sending, cmd.label());
         build();
         new Thread(() -> {
-            String result;
-            boolean good = false;
-            boolean sent = true;
-            try {
-                good = CarOrders.send(c, cmd);
-                result = good ? Str.get(R.string.hql_as_done, cmd.label()) : Str.get(R.string.hql_cc_sent, cmd.label());
-                if (cmd.kind == CarCommand.Kind.CLIMATE_ON || cmd.kind == CarCommand.Kind.CLIMATE_OFF || cmd.kind == CarCommand.Kind.DEFROST) {
-                    CarOrders.noteClimate(c, cmd);
-                }
-            } catch (Exception e) {
-                sent = false;
-                L.w("Assistent: Befehl " + cmd + " fehlgeschlagen: " + Http.safeError(e));
-                result = CarControlActivity.failureText(cmd, e);
-            }
-            String text = result;
-            String forClaude = good ? "The user confirmed and the car carried out the command. "
-                    : sent ? "The user confirmed and the command was sent, but the car has not acknowledged it. "
-                    : "The user confirmed, but the command failed. ";
+            AssistantTools.Done d = AssistantTools.command(c, cmd);
             host.post(() -> {
                 busy = false;
                 if (destroyed) return;
-                note += forClaude;
-                answer = text;
-                say(text, false);
+                note += d.note;
+                answer = d.text;
+                say(d.text, false);
                 build();
             });
         }, "assistant-command").start();

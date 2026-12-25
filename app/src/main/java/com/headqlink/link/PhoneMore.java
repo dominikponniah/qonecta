@@ -109,13 +109,13 @@ final class PhoneMore {
         return l;
     }
 
-    static List<Item> car(Config cfg) {
+    static List<Item> car(Config cfg, boolean key) {
         List<Item> l = new ArrayList<>();
         if (extended(cfg)) {
             l.add(new Item(LOOK, R.drawable.hql_ph_squares_four, R.string.hql_look, Look.name(cfg.carLook())));
             l.add(new Item(CONTENT, R.drawable.hql_ph_television_simple, R.string.hql_more_content, ""));
-            l.add(new Item(22, R.drawable.hql_ph_microphone, R.string.hql_companion_menu, ""));
         }
+        l.add(new Item(22, R.drawable.hql_ph_microphone, R.string.hql_companion_menu, key ? "Claude" : ""));
         l.add(new Item(11, R.drawable.hql_ph_monitor_play, R.string.hql_sim_menu, ""));
         return l;
     }
@@ -171,7 +171,7 @@ final class PhoneMore {
         }
         col.addView(PhoneUi.title(act, Str.get(R.string.hql_tab_more), 16));
         group(Str.get(R.string.hql_tab_home), home(act));
-        group(Str.get(R.string.hql_more_car), car(cfg));
+        group(Str.get(R.string.hql_more_car), car(cfg, ClaudeCompanion.hasKey(act)));
         group(Str.get(R.string.hql_tab_connection), link(act, cfg));
         group(Str.get(R.string.hql_menu_app), app(android.os.Build.VERSION.SDK_INT));
         TextView version = new TextView(act);

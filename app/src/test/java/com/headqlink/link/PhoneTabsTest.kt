@@ -141,7 +141,7 @@ class PhoneTabsTest {
         val cfg = com.headqlink.link.Config(app)
         cfg.setMode(com.headqlink.link.Config.MODE_AA_EXT)
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val items = PhoneMore.home(a) + PhoneMore.car(cfg) + PhoneMore.link(a, cfg) + PhoneMore.app(35) + PhoneMore.content()
+        val items = PhoneMore.home(a) + PhoneMore.car(cfg, false) + PhoneMore.link(a, cfg) + PhoneMore.app(35) + PhoneMore.content()
         val ids = items.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
         for (id in listOf(2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24)) {

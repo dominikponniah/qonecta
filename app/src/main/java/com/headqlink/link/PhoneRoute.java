@@ -774,6 +774,18 @@ final class PhoneRoute {
 
     // ------------------------------------------------------------------ cálculo
 
+    /** Vom Assistenten: dieses Ziel eintragen und gleich rechnen. */
+    void plan(RoutePlanner.Place to, List<RoutePlanner.Place> via, boolean rt) {
+        if (busy) return;
+        searchingVia = false;
+        choose(to);
+        vias.clear();
+        if (via != null) vias.addAll(via);
+        round = rt;
+        paintWhere();
+        calculate();
+    }
+
     /** «Calcular ruta»: el borrador desde aquí (o Casa) al destino, en otro hilo. */
     private void calculate() {
         if (busy) return;
@@ -808,7 +820,7 @@ final class PhoneRoute {
             ChargePlanner.Result cp = null;
             String fail = null;
             try {
-                RoutePlanner.Place origin = origin(home);
+                RoutePlanner.Place origin = origin(act, home);
                 if (origin == null) throw new NoOriginException();
                 p = d.planDraft(origin, to, via, rt, at);
                 cp = chargeFor(d, soc);
@@ -847,7 +859,7 @@ final class PhoneRoute {
      * La salida (fuera del hilo principal): la última posición conocida del móvil o, si no tiene ninguna reciente, una
      * nueva (como mucho FIX_WAIT_MS); si no, o elegida, Casa. null si nada.
      */
-    private RoutePlanner.Place origin(boolean fromHome) {
+    static RoutePlanner.Place origin(android.content.Context act, boolean fromHome) {
         SavedPlaces.Saved home = SavedPlaces.tagged(SavedPlaces.parse(new Config(act).savedPlaces()), SavedPlaces.HOME);
         double[] me = fromHome ? null : RoutePlanner.lastKnown(act);
         if (me == null && !fromHome) me = freshFix(act, FIX_WAIT_MS);
@@ -898,7 +910,7 @@ final class PhoneRoute {
     }
 
     /** El plan de carga del borrador con el % elegido y la capacidad del coche (la de la nube, si la hay). */
-    private static ChargePlanner.Result chargeFor(RoutePlanner d, double soc) {
+    static ChargePlanner.Result chargeFor(RoutePlanner d, double soc) {
         CarCloud.Snapshot cs = CarCloud.car();
         boolean data = cs.hasData();
         double cap = data && cs.capacityKwh > 0 ? cs.capacityKwh : EnergyModel.usableKwh();

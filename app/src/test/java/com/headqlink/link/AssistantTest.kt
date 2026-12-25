@@ -177,13 +177,13 @@ class AssistantTest {
         assertTrue(tools.run(AssistantTools.LOCATION, mapOf()).error)
         assertFalse(tools.run(AssistantTools.DESTINATION, mapOf("query" to "Hallenbad")).text.contains("Beispielstadt"))
         assertFalse(tools.run(AssistantTools.ROUTE, mapOf()).text.contains("Beispielstadt"))
-        assertFalse(ClaudeCompanion.tools(false).any { it.name() == AssistantTools.LOCATION })
+        assertFalse(ClaudeCompanion.tools(false, false).any { it.name() == AssistantTools.LOCATION })
         env.allowed = true
         val l = tools.run(AssistantTools.LOCATION, mapOf()).text
         assertTrue(l, l.contains("47.12") && !l.contains("47.123"))
         assertTrue(tools.run(AssistantTools.DESTINATION, mapOf("query" to "Hallenbad")).text.contains("Beispielstadt"))
         assertTrue(tools.run(AssistantTools.ROUTE, mapOf()).text.contains("Beispielstadt"))
-        assertTrue(ClaudeCompanion.tools(true).any { it.name() == AssistantTools.LOCATION })
+        assertTrue(ClaudeCompanion.tools(true, true).any { it.name() == AssistantTools.LOCATION })
         assertFalse("Einwilligung ist von Haus aus aus", ClaudeCompanion.location(RuntimeEnvironment.getApplication()))
     }
 
@@ -285,7 +285,7 @@ class AssistantTest {
 
     @Test
     fun theSchemasAreClosedAndOfferNoBlockedCommand() {
-        for (t in ClaudeCompanion.tools(true)) {
+        for (t in ClaudeCompanion.tools(true, true)) {
             val json = jsonMapper().writeValueAsString(t)
             assertTrue(json, json.contains("\"additionalProperties\":false") && json.contains("\"strict\":true"))
             for (w in listOf("\"unlock", "\"trunk", "\"windows", "\"cable")) assertFalse(json, json.contains(w))

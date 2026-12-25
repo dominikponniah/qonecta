@@ -51,8 +51,11 @@ final class PhoneCar {
     Runnable onMoved = () -> { };
     private final LinearLayout root;
     private final ScrollView scroll;
-    /** „Mit dem Auto sprechen", fest über der Leiste. */
+    /** Fest über der Leiste: das Feld zum Assistenten. */
     private final View ask;
+    private TextView askText;
+    /** Zum Assistenten; true: gleich zuhören. */
+    androidx.core.util.Consumer<Boolean> onAsk = listen -> { };
     private final LinearLayout col;
     private boolean visible;
     private WebView car3d;
@@ -212,7 +215,9 @@ final class PhoneCar {
         healthBody = null;
         // Ohne Konto (was es ist und „Konto verbinden"), mit abgelaufener Sitzung oder vor den ersten Daten.
         PhoneUi.Cloud gap = PhoneUi.cloud(act, snap);
-        ask.setVisibility(gap == PhoneUi.Cloud.DATA && page == Page.OVERVIEW ? View.VISIBLE : View.GONE);
+        boolean key = ClaudeCompanion.hasKey(act);
+        askText.setText(Str.get(key ? R.string.hql_pa_ask : R.string.hql_cw_voice));
+        ask.setVisibility((key || gap == PhoneUi.Cloud.DATA) && page == Page.OVERVIEW ? View.VISIBLE : View.GONE);
         if (gap != PhoneUi.Cloud.DATA) {
             col.addView(PhoneUi.title(act, CarSpec.current().name, 4));
             addStage();
@@ -371,31 +376,23 @@ final class PhoneCar {
         return v;
     }
 
-    /** Das Feld unten: antippen und einen Befehl ans Auto sprechen (CarControlActivity, mit Rückfrage und PIN). */
+    /**
+     * Das Feld unten. Mit API-Schlüssel führt es zum Assistenten (Text: tippen, Mikrofon: sprechen). Ohne Schlüssel nimmt das
+     * Mikrofon wie bisher einen Fahrzeugbefehl auf (CarControlActivity, mit Rückfrage und PIN).
+     */
     private View askBar() {
-        LinearLayout bar = new LinearLayout(act);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(20), dp(5), dp(5), dp(5));
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(PhoneCharts.TRACK);
-        bg.setCornerRadius(dp(28));
-        bar.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(PhoneCharts.RIPPLE), bg, null));
-        bar.setOnClickListener(v -> order(CarControlActivity.VOICE));
-        bar.addView(text(Str.get(R.string.hql_cw_voice), R.style.HQL_Type_BodyLarge, PhoneCharts.DIM),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        ImageView mic = new ImageView(act);
-        mic.setImageResource(R.drawable.hql_ph_microphone_fill);
-        mic.setImageTintList(ColorStateList.valueOf(act.getColor(R.color.hql_on_primary)));
-        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
-        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        dot.setColor(act.getColor(R.color.hql_primary));
-        mic.setBackground(dot);
-        int p = dp(11);
-        mic.setPadding(p, p, p, p);
-        bar.addView(mic, new LinearLayout.LayoutParams(dp(46), dp(46)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
-        lp.setMargins(dp(PhoneUi.SIDE), dp(8), dp(PhoneUi.SIDE), dp(12));
-        bar.setLayoutParams(lp);
+        LinearLayout bar = PhoneUi.askBar(act);
+        askText = text("", R.style.HQL_Type_BodyLarge, PhoneCharts.DIM);
+        askText.setGravity(Gravity.CENTER_VERTICAL);
+        askText.setOnClickListener(v -> onAsk.accept(false));
+        bar.addView(askText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        ImageView mic = PhoneUi.askButton(act, R.drawable.hql_ph_microphone_fill);
+        mic.setContentDescription(Str.get(R.string.hql_as_speak));
+        mic.setOnClickListener(v -> {
+            if (ClaudeCompanion.hasKey(act)) onAsk.accept(true);
+            else order(CarControlActivity.VOICE);
+        });
+        bar.addView(mic);
         return bar;
     }
 
