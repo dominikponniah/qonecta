@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono de HeadQLink («Eléctrico»): una Q formada por un anillo cian→verde cuya cola es un rayo.
-     Mismo trazo en hql_launcher_mono, hql_logo, hql_splash_vec y hql_ic_notif (generados juntos). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+<!-- App-Symbol: ein Q aus einem blauen Ring, dessen Strich ein weisser Blitz ist. Einfarbig, ohne Verlauf.
+     Gleiche Form in hql_launcher_mono, hql_logo, hql_logo_widget, hql_splash_vec und hql_ic_notif. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
@@ -9,29 +9,12 @@
     <path
         android:pathData="M52.78,67.53 A19.1,19.1 0 1 1 67.48,52.83"
         android:strokeWidth="8.02"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="29.71" android:startY="29.76" android:endX="67.9" android:endY="67.95">
-                <item android:color="#FF00E5C7" android:offset="0" />
-                <item android:color="#FF4CFF9F" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:strokeLineCap="round"
+        android:strokeColor="#FF5B8CF5" />
     <path
         android:pathData="M75.69,52.39 L58.83,68.83 L66.64,70.49 L61.65,83.52 L78.8,65.65 L70.99,64 Z"
         android:strokeWidth="0.92"
-        android:strokeLineJoin="round">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="58.83" android:startY="52.38" android:endX="78.8" android:endY="83.53">
-                <item android:color="#FFFFFFFF" android:offset="0" />
-                <item android:color="#FFB8FFDF" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="58.83" android:startY="52.38" android:endX="78.8" android:endY="83.53">
-                <item android:color="#FFFFFFFF" android:offset="0" />
-                <item android:color="#FFB8FFDF" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:strokeLineJoin="round"
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF" />
 </vector>

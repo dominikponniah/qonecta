@@ -40,7 +40,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/hql_logo" />
+                android:src="@drawable/hql_logo_widget" />
 
             <TextView
                 android:id="@+id/hql_w_brand_text"

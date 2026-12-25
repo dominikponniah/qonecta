@@ -9,6 +9,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 import org.robolectric.annotation.GraphicsMode
+import com.andrerinas.openheadunit.R
 import java.io.File
 import java.util.Locale
 
@@ -56,5 +57,32 @@ class WidgetRenderTest {
             val ctx = app.createConfigurationContext(conf)
             WidgetShots.save(WidgetShots.renderPreview(ctx), File(dir, "hql_widget_preview_$tag.png"))
         }
+    }
+
+    /** Das App-Symbol, rund zugeschnitten: gross, in echter Grösse und einfarbig (hql_app_symbol.png). */
+    @Test
+    fun renderAppIcon() {
+        assumeTrue(System.getProperty("hql.preview") == "1")
+        val dir = File(System.getProperty("hql.preview.dir")!!).apply { mkdirs() }
+        val app: Application = RuntimeEnvironment.getApplication()
+        val out = android.graphics.Bitmap.createBitmap(1160, 480, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(out).apply { drawColor(0xFFC9CDD2.toInt()) }
+        fun draw(x: Int, size: Int, mono: Boolean) {
+            val icon = app.getDrawable(R.mipmap.hql_launcher) as android.graphics.drawable.AdaptiveIconDrawable
+            cv.save()
+            cv.clipPath(android.graphics.Path().apply { addCircle(x + size / 2f, 240f, size / 2f, android.graphics.Path.Direction.CW) })
+            // Die Ebenen sind 108 dp gross, sichtbar sind die mittleren 72.
+            val pad = size / 4
+            for (d in if (mono) listOf(icon.monochrome!!) else listOf(icon.background, icon.foreground)) {
+                if (mono) cv.drawColor(0xFF33456B.toInt())
+                d.setBounds(x - pad, 240 - size / 2 - pad, x + size + pad, 240 + size / 2 + pad)
+                d.draw(cv)
+            }
+            cv.restore()
+        }
+        draw(40, 400, false)
+        draw(480, 144, false)
+        draw(680, 400, true)
+        WidgetShots.save(out, File(dir, "hql_app_symbol.png"))
     }
 }
